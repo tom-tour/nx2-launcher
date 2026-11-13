@@ -104,27 +104,43 @@ fn merge_into_real(base: &std::collections::BTreeMap<(String, String), String>, 
     save(&real, &lines, crlf)
 }
 
-/// Emulators that know the "reload-controls" request apply new controls during the game: the players' controls
-/// go to their file at once, and the request asks them to read it again. They remove the request once done.
+/// The text of a "reload-controls" request: every [Controls] line of the players whose controls differ between
+/// the two files, in the emulators' own format. None when no player changed.
+fn controls_request(base: &[String], want: &[String]) -> Option<String> {
+    let player_of = |k: &str| k.strip_prefix("player_")?.split_once('_')?.0.parse::<usize>().ok();
+    let lines = |file: &[String]| -> std::collections::BTreeMap<String, String> {
+        values(file).into_iter().filter(|((s, k), _)| s == "Controls" && player_of(k).is_some()).map(|((_, k), l)| (k, l)).collect()
+    };
+    let (base, want) = (lines(base), lines(want));
+    let changed: std::collections::BTreeSet<usize> = base.keys().chain(want.keys())
+        .filter(|k| base.get(*k) != want.get(*k)).filter_map(|k| player_of(k)).collect();
+    if changed.is_empty() { return None; }
+    let mut out = String::from("[Controls]\n");
+    for (k, l) in &want {
+        if player_of(k).is_some_and(|p| changed.contains(&p)) { out.push_str(l); out.push('\n'); }
+    }
+    Some(out)
+}
+
+/// Emulators that know the "reload-controls" request apply new controls during the game: the request holds the
+/// controls of the players that changed, they apply them, save them in their own file and remove the request.
 /// The waiting copy stays: it still brings the other settings when they close. Returns whether it was applied.
 pub(crate) fn push_controls_live() -> bool {
     if !pending() || !crate::emu::any_running() { return false; }
     // Asked once already during this game and not taken: the emulator does not know the request.
     let unknown = pending_dir().join("no-reload-request");
     if unknown.exists() { return false; }
-    {
+    let text = {
         let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
         let dir = pending_dir();
         let (base, _) = load(&dir.join("base.ini"));
         let (want, _) = load(&dir.join("qt-config.ini"));
-        let player = |k: &(String, String)| k.0 == "Controls" && k.1.starts_with("player_");
-        let base = values(&base);
-        let want: std::collections::BTreeMap<_, _> = values(&want).into_iter().filter(|(k, _)| player(k)).collect();
-        let base = base.into_iter().filter(|(k, _)| player(k)).collect();
-        if let Err(e) = merge_into_real(&base, &want) { crate::log::error(&format!("controls during the game: {e}")); return false; }
-    }
-    let request = data_path().join("config").join("reload-controls");
-    if fs::write(&request, b"").is_err() { return false; }
+        match controls_request(&base, &want) { Some(t) => t, None => return true }
+    };
+    // Written aside then renamed, so the emulator never reads a request half written.
+    let config = data_path().join("config");
+    let (request, part) = (config.join("reload-controls"), config.join("reload-controls.part"));
+    if fs::write(&part, text).is_err() || fs::rename(&part, &request).is_err() { let _ = fs::remove_file(&part); return false; }
     for _ in 0..20 {
         std::thread::sleep(std::time::Duration::from_millis(100));
         if !request.exists() { return true; }
@@ -512,6 +528,15 @@ mod tests {
     use super::*;
 
     fn text(lines: &[String]) -> String { lines.join("\n") }
+
+    #[test]
+    fn controls_request_has_whole_changed_players() {
+        let file = |t: &str| t.lines().map(str::to_string).collect::<Vec<_>>();
+        let base = file("[Controls]\nplayer_0_button_a=\"code:1\"\nplayer_0_button_b=\"code:2\"\nplayer_1_button_a=\"code:3\"\nplayer_10_x=1\n[System]\nplayer_0_y=1");
+        assert_eq!(controls_request(&base, &base), None);
+        let want = file("[Controls]\nplayer_0_button_a=\"code:9\"\nplayer_0_button_b=\"code:2\"\nplayer_1_button_a=\"code:3\"\nplayer_10_x=1\n[System]\nplayer_0_y=2");
+        assert_eq!(controls_request(&base, &want).unwrap(), "[Controls]\nplayer_0_button_a=\"code:9\"\nplayer_0_button_b=\"code:2\"\n");
+    }
 
     #[test]
     fn game_value_then_common_again() {
