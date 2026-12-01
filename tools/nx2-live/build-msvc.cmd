@@ -4,7 +4,10 @@ setlocal
 set HERE=%~dp0
 set QT=%HERE%..\..\target\qt\6.8.3\msvc2022_64
 set OUT=%HERE%out\msvc
-call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
+rem The newest Visual Studio (or Build Tools) with the C++ tools, wherever it is installed.
+for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VS=%%i
+if not defined VS (echo No Visual Studio with the C++ tools found. & exit /b 1)
+call "%VS%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 if not exist "%OUT%" mkdir "%OUT%"
 cl /nologo /O2 /MD /EHsc /std:c++17 /permissive- /Zc:__cplusplus /utf-8 /DUNICODE /D_UNICODE /DQT_NO_DEBUG ^
   /I"%QT%\include" /I"%QT%\include\QtCore" /I"%QT%\include\QtGui" /I"%QT%\include\QtWidgets" ^
