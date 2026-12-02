@@ -86,6 +86,24 @@ pub fn switch2e(name: &str) -> Option<Value> {
     }))
 }
 
+const STATS: &str = "https://raw.githubusercontent.com/tom-tour/forkbay-compat/main/data/stats.json";
+
+/// What every source's reports say about a game, counted by NX2 Compat several times a day:
+/// per emulator and graphics card maker, with the range of each share. None when no source names the game.
+pub fn stats(id: Option<&str>, name: &str) -> Option<Value> {
+    let d = get_json_cached(STATS, 3 * 3600).ok()?;
+    let games = d["games"].as_object()?;
+    let ours = fold(name);
+    let game = id.map(str::to_uppercase).and_then(|id| games.values().find(|g| g["ids"].as_array().is_some_and(|l| l.iter().any(|x| x.as_str() == Some(id.as_str())))))
+        .or_else(|| (ours.len() >= 3).then(|| games.values().find(|g| { let t = fold(g["name"].as_str().unwrap_or("")); !t.is_empty() && (t == ours || ours.contains(&t) || t.contains(&ours)) })).flatten())?;
+    let names: serde_json::Map<String, Value> = d["sources"].as_object().map(|m| m.iter().map(|(k, v)| (k.clone(), v["name"].clone())).collect()).unwrap_or_default();
+    Some(json!({
+        "forks": game["forks"], "sourceNames": names, "generated": d["generated"], "recentDays": d["recentDays"],
+        "minReports": d["minReports"], "worksLow": d["worksLow"], "failsHigh": d["failsHigh"],
+        "url": "https://tom-tour.github.io/forkbay-compat/#/stats",
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -93,7 +93,7 @@ pub fn game(s: &Setup) -> Value {
         Err(e) => json!({ "error": format!("Le site de rapports de Lichii ne répond pas : {e}") }),
     };
     let projects = s.id.as_deref().map(crate::projects::for_game).unwrap_or_default();
-    json!({ "lichii": lichii, "gpu": crate::compat::gpu_vendor(), "site": site, "form": form_url(s, &gpu, &cpu, &os), "projects": projects, "switch2e": crate::projects::switch2e(s.name) })
+    json!({ "lichii": lichii, "gpu": crate::compat::gpu_vendor(), "site": site, "form": form_url(s, &gpu, &cpu, &os), "projects": projects, "switch2e": crate::projects::switch2e(s.name), "stats": crate::projects::stats(s.id.as_deref(), s.name) })
 }
 
 #[cfg(test)]

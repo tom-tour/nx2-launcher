@@ -682,7 +682,18 @@
   "Voir sa page": "打开其页面",
   "Abandonné selon switch2e": "switch2e 标记为已停止维护",
   "Projets dédiés à ce jeu": "专门针对此游戏的项目",
-  "Archivé": "已归档"
+  "Archivé": "已归档",
+  "Jouable ou parfait :": "可游玩或完美：",
+  "rapport(s)": "份报告",
+  "Fiable : jouable": "可靠：可游玩",
+  "Fiable : ne marche pas": "可靠：无法运行",
+  "Pas assez de rapports pour conclure": "报告不足，无法得出结论",
+  "Toutes les cartes": "所有显卡",
+  "Ce que disent les rapports": "报告结果",
+  "Comptés par NX2 Compat à partir de toutes les sources, sur les 3 dernières semaines. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "由 NX2 Compat 统计所有来源最近 3 周的报告。只有报告数量足以得出结论时才会标为“可靠”。",
+  "Voir les sources": "查看来源",
+  "Depuis le début :": "自开始以来：",
+  "Problèmes ouverts signalés :": "已报告的未解决问题："
  },
  "uiPatterns": [
   [

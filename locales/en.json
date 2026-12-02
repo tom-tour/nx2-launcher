@@ -682,7 +682,18 @@
   "Voir sa page": "Open its page",
   "Abandonné selon switch2e": "Discontinued according to switch2e",
   "Projets dédiés à ce jeu": "Projects dedicated to this game",
-  "Archivé": "Archived"
+  "Archivé": "Archived",
+  "Jouable ou parfait :": "Playable or perfect:",
+  "rapport(s)": "report(s)",
+  "Fiable : jouable": "Reliable: playable",
+  "Fiable : ne marche pas": "Reliable: does not work",
+  "Pas assez de rapports pour conclure": "Not enough reports to conclude",
+  "Toutes les cartes": "All cards",
+  "Ce que disent les rapports": "What the reports say",
+  "Comptés par NX2 Compat à partir de toutes les sources, sur les 3 dernières semaines. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "Counted by NX2 Compat from every source, over the last 3 weeks. \"Reliable\" only when there are enough reports to conclude.",
+  "Voir les sources": "See the sources",
+  "Depuis le début :": "Since the start:",
+  "Problèmes ouverts signalés :": "Open problems reported:"
  },
  "uiPatterns": [
   [
