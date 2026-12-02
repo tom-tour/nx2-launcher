@@ -1,9 +1,9 @@
 // Games page: the list, the game being played, recommendations.
 // Time played and last game, as NX2 Launcher counts them.
 function durHtml(s){const m=Math.round(s/60);if(m<1)return'<span>moins d\'une minute</span>';const h=Math.floor(m/60),r=m%60;return`<span translate="no">${h?h+' h'+(r?' '+String(r).padStart(2,'0'):''):r+' min'}</span>`}
-// When a project followed by NX2 Compat last changed: active within 14 days, slowing down within 45, inactive after.
-function projState(p){if(!p)return null;if(p.archived)return{k:'inactive',t:0};const t=Date.parse(p.lastChange||'');if(!t)return null;const d=Math.floor((Date.now()-t)/864e5);return{k:d<=14?'active':d<=45?'slow':'inactive',t}}
-function projPill(p,onlyBad){const s=projState(p);if(!s||onlyBad&&s.k=='active')return '';return `<span class="pill ${s.k=='active'?'ok':s.k=='slow'?'warn':'bad'}">${{active:'Projet actif',slow:'Projet ralenti',inactive:'Projet inactif'}[s.k]}</span>${s.t?` <span class="muted small"><span>Dernier changement :</span> ${agoHtml(s.t/1000)}</span>`:''}`}
+// When a project followed by NX2 Compat last changed: a fact, not a verdict. A project that changes often is not always better.
+// quiet: only when it has not changed for 2 weeks, or is archived.
+function projPill(p,quiet){if(!p)return '';if(p.archived)return '<span class="pill bad">Archivé</span>';const t=Date.parse(p.lastChange||'');if(!t||quiet&&Date.now()-t<14*864e5)return '';return `<span class="muted small"><span>Dernier changement :</span> ${agoHtml(t/1000)}</span>`}
 function agoHtml(t){const d=new Date(t*1000),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());const n=Math.round((day(new Date())-day(d))/864e5);if(n<=0)return'<span>aujourd\'hui</span>';if(n==1)return'<span>hier</span>';if(n<30)return`<span>il y a ${n} jours</span>`;return`<span translate="no">${esc(d.toLocaleDateString(lang=='fr'?'fr-FR':lang,{day:'numeric',month:'short',year:'numeric'}))}</span>`}
 function playHtml(g){return g.played?`<p class="muted small playt" title="Temps de jeu · Dernière partie">${durHtml(g.played)} · ${agoHtml(g.last)}</p>`:''}
 function renderGames(){const missing=[];if(!S.keys)missing.push('les clés');if(!S.firmware)missing.push('le firmware');if(!S.emulators.some(e=>e.present))missing.push('un émulateur');
