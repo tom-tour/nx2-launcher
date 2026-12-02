@@ -83,6 +83,8 @@ pub(crate) fn apply_pending() -> Result<()> {
     let (want, _) = load(&want_path);
     let (base, want) = (values(&base), values(&want));
     merge_into_real(&base, &want)?;
+    // A request no emulator took: what it held is now in the file, and an old one must not be applied at next start.
+    let _ = fs::remove_file(request_path());
     fs::remove_dir_all(&dir)?;
     crate::log::info("waiting settings applied");
     Ok(())
@@ -127,9 +129,12 @@ fn controls_request(base: &[String], want: &[String]) -> Option<String> {
 /// The waiting copy stays: it still brings the other settings when they close. Returns whether it was applied.
 pub(crate) fn push_controls_live() -> bool {
     if !pending() || !crate::emu::any_running() { return false; }
-    // Asked once already during this game and not taken: the emulator does not know the request.
-    let unknown = pending_dir().join("no-reload-request");
-    if unknown.exists() { return false; }
+    let request = request_path();
+    // A request not taken in time stays where it is: an emulator busy with its own settings window takes it later.
+    // Until it does, the next ones replace it without waiting, since it may not know the request at all.
+    let not_taken = pending_dir().join("no-reload-request");
+    let waiting = not_taken.exists() && request.exists();
+    if !waiting { let _ = fs::remove_file(&not_taken); }
     let text = {
         let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
         let dir = pending_dir();
@@ -138,17 +143,21 @@ pub(crate) fn push_controls_live() -> bool {
         match controls_request(&base, &want) { Some(t) => t, None => return true }
     };
     // Written aside then renamed, so the emulator never reads a request half written.
-    let config = data_path().join("config");
-    let (request, part) = (config.join("reload-controls"), config.join("reload-controls.part"));
+    let part = request.with_file_name("reload-controls.part");
     if fs::write(&part, text).is_err() || fs::rename(&part, &request).is_err() { let _ = fs::remove_file(&part); return false; }
+    if waiting { return false; }
     for _ in 0..20 {
         std::thread::sleep(std::time::Duration::from_millis(100));
         if !request.exists() { return true; }
     }
-    // This emulator does not know the request yet: the controls wait for it to close, as the other settings.
-    let _ = fs::remove_file(&request);
-    let _ = fs::write(&unknown, b"");
+    // Not taken yet: the controls also wait for the emulator to close, as the other settings.
+    let _ = fs::write(&not_taken, b"");
     false
+}
+
+/// The "reload-controls" request in the emulators' config folder.
+fn request_path() -> PathBuf {
+    data_path().join("config").join("reload-controls")
 }
 
 /// The program id in the file name, such as "[0100000000010000]".
