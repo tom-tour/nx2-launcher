@@ -178,6 +178,7 @@ $r = Lang 'de-DE' 'install_keys' @{ path = "$work\bad.txt" }; Check 'translated 
 $r = Lang 'de-DE' 'install_firmware' @{ path = "$work\empty.zip" }; Check 'missing text falls back to English' ($r.error -match 'not a firmware') ($r | ConvertTo-Json -Compress)
 $r = Lang 'ja-JP' 'state'; Check 'unknown language gives English' ($r.value.language -eq 'en')
 $r = Lang 'fr-CA' 'state'; Check 'french detected' ($r.value.language -eq 'fr')
+$r = Lang 'zh-CN' 'state'; Check 'chinese detected' ($r.value.language -eq 'zh')
 $r = Lang 'en-US' 'locale'; Check 'page locale' ($r.value.tables[0].ui.'Jeux' -eq 'Games')
 $env:FORKBAY_LANG = 'fr'
 "-- wichforks"

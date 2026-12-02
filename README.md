@@ -55,7 +55,7 @@ One window for your Switch 2 emulators on Windows and Linux: launch games, keep 
 - **Running games:** a game in progress shows as running, with a button to close it.
 - **Per-game suggestions:** the [wichforks](https://github.com/riyadhHDA/wichforks) community guide, filtered by your graphics card. You choose; nothing changes on its own.
 - **Cloud saves (optional):** syncs before and after each play session, with a choice of version when both sides changed.
-- **Languages:** English and French, following your system language. [Adding one](locales/README.md) takes a single file.
+- **Languages:** English, French and Simplified Chinese, following your system language. [Adding one](locales/README.md) takes a single file.
 - **Self-updates** from GitHub releases, with an About page for the license and links.
 - **Themes:** a dark, light or black mode with a theme on top, gradients on or off, your own colors, and themes you can import and export.
 - **Full screen:** games start in full screen unless you turn it off. The tool's Steam shortcut is full screen in Big Picture and Gaming Mode, and a window on the desktop. F11 switches.
@@ -162,7 +162,7 @@ Les captures d'écran sont [en haut de la page](#nx2-launcher).
 - **Jeux en cours :** un jeu lancé est indiqué comme en cours, avec un bouton pour le fermer.
 - **Conseils par jeu :** le guide communautaire [wichforks](https://github.com/riyadhHDA/wichforks), filtré selon ta carte graphique. C'est toi qui choisis, rien ne change tout seul.
 - **Sauvegardes dans le cloud (facultatives) :** synchronise avant et après chaque partie, et te laisse choisir si les deux versions ont changé.
-- **Langues :** anglais et français, selon la langue de ton système. [En ajouter une](locales/README.md) demande un seul fichier.
+- **Langues :** anglais, français et chinois simplifié, selon la langue de ton système. [En ajouter une](locales/README.md) demande un seul fichier.
 - **Mise à jour de l'outil lui-même** depuis les versions publiées sur GitHub, avec une page À propos pour la licence et les liens.
 - **Thèmes :** un mode sombre, clair ou noir avec un thème par-dessus, dégradés activables, tes propres couleurs, et des thèmes à importer et exporter.
 - **Plein écran :** les jeux démarrent en plein écran, sauf si tu le désactives. Le raccourci Steam de l'outil est en plein écran dans Big Picture et en mode Jeu, et en fenêtre sur le bureau. F11 passe de l'un à l'autre.
