@@ -12,6 +12,23 @@ use std::path::{Path, PathBuf};
 
 const LOG_LINES: usize = 200;
 
+/// The name the emulators hide in their logs, read as they read it. They turn each copy of it into
+/// "user", even inside other words: with the name "S", "H:\\Switch 2" is written "H:\\userwitch 2".
+fn emulator_hidden_name() -> Option<String> {
+    ["LOGNAME", "USERNAME", "USER"].iter().find_map(|v| std::env::var(v).ok().filter(|s| !s.is_empty()))
+}
+
+/// A path as it can appear in a text: with either slash, and as an emulator log writes it.
+fn path_variants(path: &str, hidden: Option<&str>) -> Vec<String> {
+    let mut out: Vec<String> = vec![];
+    for p in [path.to_string(), path.replace('\\', "/"), path.replace('/', "\\")] {
+        if let Some(h) = hidden { out.push(p.replace(h, "user")); }
+        out.push(p);
+    }
+    out.dedup();
+    out
+}
+
 /// Removes paths, names, addresses and secrets from a text.
 pub fn sanitize(text: &str) -> String {
     let mut out = text.to_string();
@@ -23,9 +40,10 @@ pub fn sanitize(text: &str) -> String {
         (home().to_string_lossy().into_owned(), "<Home>"),
     ];
     known.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
+    let hidden = emulator_hidden_name();
     for (path, label) in &known {
         if path.len() < 4 { continue; }
-        for variant in [path.clone(), path.replace('\\', "/"), path.replace('/', "\\")] {
+        for variant in path_variants(path, hidden.as_deref()) {
             // Only a whole folder name: C:\Users\S must not swallow the start of C:\Users\Sam.
             let re = Regex::new(&format!(r"(?i){}(\W|$)", regex::escape(&variant))).unwrap();
             out = re.replace_all(&out, |c: &regex::Captures| format!("{label}{}", &c[1])).into_owned();
@@ -114,5 +132,14 @@ mod tests {
         for kept in ["<email>", "C:\\Users\\<user>\\game.nsp", "/home/<user>/game.nsp", "driver 31.0.15.5222", "<ip>", "BCF5E512"] {
             assert!(out.contains(kept), "{kept} missing from: {out}");
         }
+    }
+
+    #[test]
+    fn paths_are_found_as_an_emulator_log_writes_them() {
+        // The emulator wrote "user" for each "S" of the name: the path no longer looks like itself.
+        let v = super::path_variants(r"H:\Emulateur\Switch 2\Files", Some("S"));
+        assert!(v.contains(&r"H:\Emulateur\userwitch 2\Files".to_string()));
+        assert!(v.contains(&"H:/Emulateur/Switch 2/Files".to_string()));
+        assert!(v.contains(&r"H:\Emulateur\Switch 2\Files".to_string()));
     }
 }
