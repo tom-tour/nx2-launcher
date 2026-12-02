@@ -669,7 +669,22 @@
   "Page précédente": "上一页",
   "Page suivante": "下一页",
   "Sur une liste de choix, appuie sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.": "在选项列表上，按“确认”打开，然后按左或右进行选择。“确认”保留选择，“返回”取消。",
-  "Gauche ou droite pour choisir, A pour garder, B pour annuler.": "按左或右选择，按 A 保留，按 B 取消。"
+  "Gauche ou droite pour choisir, A pour garder, B pour annuler.": "按左或右选择，按 A 保留，按 B 取消。",
+  "Projet actif": "项目活跃",
+  "Projet ralenti": "项目更新放缓",
+  "Projet inactif": "项目不活跃",
+  "Dernier changement :": "最近更新：",
+  "Projets faits pour ce jeu": "专为此游戏打造的项目",
+  "Un portage natif fait tourner le jeu sans émulateur, construit depuis ta propre copie.": "原生移植无需模拟器即可运行游戏，由你自己的游戏副本构建。",
+  "Portage natif": "原生移植",
+  "Émulateur adapté à ce jeu": "针对此游戏调整的模拟器",
+  "Signalé par les développeurs": "由开发者报告",
+  "Non vérifié": "未经验证",
+  "Annuaire switch2e": "switch2e 目录",
+  "D'après ce que disent les développeurs, pas d'après des tests.": "依据开发者的说法，而非实际测试。",
+  "Voir sa page": "打开其页面",
+  "Abandonné selon switch2e": "switch2e 标记为已停止维护",
+  "Projets dédiés à ce jeu": "专门针对此游戏的项目"
  },
  "uiPatterns": [
   [
@@ -751,7 +766,7 @@
    {
     "Fork Lichii de Frizti : le plus polyvalent": "Frizti 的 Lichii 分支：功能最全面",
     "Fork Eglantine conseillé pour Mario Kart World": "Eglantine 分支，推荐用于 Mario Kart World",
-    "Fork Eglantine conseillé pour Donkey Kong Bananza, optimisé pour les processeurs Zen 3": "Eglantine 分支，推荐用于 Donkey Kong Bananza，针对 Zen 3 处理器优化",
+    "Fork Eglantine optimisé pour les processeurs Zen 3 et pour Zelda Ocarina of Time": "针对 Zen 3 处理器和《塞尔达传说 时之笛》优化的 Eglantine 分支",
     "Eglantine corrigé pour le Steam Deck": "针对 Steam Deck 修正的 Eglantine",
     "Fork centré sur Pokopia": "专注于 Pokopia 的分支",
     "Projet Lichii d'origine, sorties fréquentes": "Lichii 原版项目，更新频繁",

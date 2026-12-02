@@ -21,6 +21,7 @@ mod params;
 mod controls;
 mod hotkeys;
 mod playtime;
+mod projects;
 mod reports;
 mod sdl;
 mod report;

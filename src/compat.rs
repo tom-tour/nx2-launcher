@@ -83,7 +83,7 @@ fn repo_of(e: &crate::emu::Emu) -> String {
 }
 
 /// The repository and the ones it was published under before: the guide may still use an old address.
-fn repos_of(e: &crate::emu::Emu) -> Vec<String> {
+pub fn repos_of(e: &crate::emu::Emu) -> Vec<String> {
     std::iter::once(repo_of(e)).chain(e.old_repos.iter().map(|r| norm_repo(&format!("https://github.com/{r}")))).collect()
 }
 
@@ -101,7 +101,8 @@ fn picks(cell: &str, forks: &[Value], vendor: &str) -> Vec<Value> {
         let platform = if cfg!(windows) { "windows" } else { "linux" };
         let os_ok = f["platforms"].as_array().is_none_or(|p| p.iter().any(|x| x.as_str().unwrap_or("").to_lowercase().contains(platform)));
         let can_add = repo.starts_with("https://github.com/");
-        out.push(json!({ "id": f["id"], "name": f["name"], "repo": f["repo"], "known": known, "installed": installed, "gpuOk": gpu_ok, "osOk": os_ok, "canAdd": can_add, "confidence": f["confidence"] }));
+        let project = crate::projects::for_repo(std::slice::from_ref(&repo));
+        out.push(json!({ "id": f["id"], "name": f["name"], "repo": f["repo"], "known": known, "installed": installed, "gpuOk": gpu_ok, "osOk": os_ok, "canAdd": can_add, "confidence": f["confidence"], "project": project }));
     }
     out
 }

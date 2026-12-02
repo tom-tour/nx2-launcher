@@ -669,7 +669,22 @@
   "Page précédente": "Previous page",
   "Page suivante": "Next page",
   "Sur une liste de choix, appuie sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.": "On a list of choices, press Confirm to open it, then left or right to choose. Confirm keeps the choice, Back cancels it.",
-  "Gauche ou droite pour choisir, A pour garder, B pour annuler.": "Left or right to choose, A to keep, B to cancel."
+  "Gauche ou droite pour choisir, A pour garder, B pour annuler.": "Left or right to choose, A to keep, B to cancel.",
+  "Projet actif": "Active project",
+  "Projet ralenti": "Project slowing down",
+  "Projet inactif": "Inactive project",
+  "Dernier changement :": "Last change:",
+  "Projets faits pour ce jeu": "Projects made for this game",
+  "Un portage natif fait tourner le jeu sans émulateur, construit depuis ta propre copie.": "A native port runs the game without an emulator, built from your own copy.",
+  "Portage natif": "Native port",
+  "Émulateur adapté à ce jeu": "Emulator tuned for this game",
+  "Signalé par les développeurs": "Reported by the developers",
+  "Non vérifié": "Not verified",
+  "Annuaire switch2e": "switch2e directory",
+  "D'après ce que disent les développeurs, pas d'après des tests.": "From what the developers say, not from tests.",
+  "Voir sa page": "Open its page",
+  "Abandonné selon switch2e": "Discontinued according to switch2e",
+  "Projets dédiés à ce jeu": "Projects dedicated to this game"
  },
  "uiPatterns": [
   [
@@ -751,7 +766,7 @@
    {
     "Fork Lichii de Frizti : le plus polyvalent": "Frizti's Lichii fork: the most versatile",
     "Fork Eglantine conseillé pour Mario Kart World": "Eglantine fork recommended for Mario Kart World",
-    "Fork Eglantine conseillé pour Donkey Kong Bananza, optimisé pour les processeurs Zen 3": "Eglantine fork recommended for Donkey Kong Bananza, tuned for Zen 3 processors",
+    "Fork Eglantine optimisé pour les processeurs Zen 3 et pour Zelda Ocarina of Time": "Eglantine fork tuned for Zen 3 processors and for Zelda Ocarina of Time",
     "Eglantine corrigé pour le Steam Deck": "Eglantine with fixes for the Steam Deck",
     "Fork centré sur Pokopia": "Fork focused on Pokopia",
     "Projet Lichii d'origine, sorties fréquentes": "Original Lichii project, frequent releases",

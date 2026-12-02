@@ -238,6 +238,7 @@ pub fn status() -> Value {
         let outside = folder.join("outside.txt").exists();
         let inst = installed(&e.name);
         let mut row = json!({ "name": e.name, "about": e.about, "present": present, "installed": inst, "latest": "", "date": "", "size": 0, "page": page_url(e), "upToDate": false, "error": "", "user": e.user, "local": local, "notes": "", "old": old_versions(&e.name), "shaders": shader_cache_size(&data_path(), &e.name), "outside": outside });
+        if !local && !e.repo.is_empty() { row["project"] = json!(crate::projects::for_repo(&crate::compat::repos_of(e))); }
         if !local {
             match rels {
                 Ok(r) => {

@@ -1,5 +1,6 @@
 // Game reports: the Lichii report site, read live, and the shared report site of NX2 Launcher (forkbay-compat),
-// where a report is sent through a GitHub form that NX2 Launcher fills in.
+// where a report is sent through a GitHub form that NX2 Launcher fills in. With them, the projects made for
+// the game (native ports, tuned emulators) and what the switch2e directory lists for it.
 
 use crate::net::encode;
 use anyhow::Result;
@@ -91,7 +92,8 @@ pub fn game(s: &Setup) -> Value {
         Ok(v) => json!({ "game": v }),
         Err(e) => json!({ "error": format!("Le site de rapports de Lichii ne répond pas : {e}") }),
     };
-    json!({ "lichii": lichii, "gpu": crate::compat::gpu_vendor(), "site": site, "form": form_url(s, &gpu, &cpu, &os) })
+    let projects = s.id.as_deref().map(crate::projects::for_game).unwrap_or_default();
+    json!({ "lichii": lichii, "gpu": crate::compat::gpu_vendor(), "site": site, "form": form_url(s, &gpu, &cpu, &os), "projects": projects, "switch2e": crate::projects::switch2e(s.name) })
 }
 
 #[cfg(test)]
