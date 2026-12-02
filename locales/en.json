@@ -693,7 +693,21 @@
   "Comptés par NX2 Compat à partir de toutes les sources, sur les 3 dernières semaines. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "Counted by NX2 Compat from every source, over the last 3 weeks. \"Reliable\" only when there are enough reports to conclude.",
   "Voir les sources": "See the sources",
   "Depuis le début :": "Since the start:",
-  "Problèmes ouverts signalés :": "Open problems reported:"
+  "Problèmes ouverts signalés :": "Open problems reported:",
+  "Conseil": "Advice",
+  "D'après les rapports, l'émulateur choisi ne marche pas pour ce jeu sur ta carte graphique :": "According to the reports, the chosen emulator does not work for this game on your graphics card:",
+  "Sur ta marque de carte graphique, ces 3 dernières semaines.": "On your graphics card maker, over the last 3 weeks.",
+  "Toutes cartes graphiques confondues, ces 3 dernières semaines.": "All graphics cards together, over the last 3 weeks.",
+  "Émulateur choisi :": "Chosen emulator:",
+  "fiable : jouable": "reliable: playable",
+  "fiable : ne marche pas": "reliable: does not work",
+  "pas assez de rapports": "not enough reports",
+  "Aucun émulateur fiable pour ce jeu": "No reliable emulator for this game",
+  "Aucun autre émulateur n'a assez de rapports pour être conseillé. Regarde l'onglet Rapports de la fiche du jeu.": "No other emulator has enough reports to be suggested. See the Reports tab of the game sheet.",
+  "Guide : ": "Guide: ",
+  "Pas assez de rapports récents pour conclure : c'est le choix du guide wichforks.": "Not enough recent reports to conclude: this is the wichforks guide's pick.",
+  "Mis à jour le": "Updated on",
+  "Nouveau conseil d'après les rapports : regarde sous tes jeux.": "New advice from the reports: look under your games."
  },
  "uiPatterns": [
   [

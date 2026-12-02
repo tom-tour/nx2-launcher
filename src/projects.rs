@@ -91,7 +91,7 @@ const STATS: &str = "https://raw.githubusercontent.com/tom-tour/forkbay-compat/m
 /// What every source's reports say about a game, counted by NX2 Compat several times a day:
 /// per emulator and graphics card maker, with the range of each share. None when no source names the game.
 pub fn stats(id: Option<&str>, name: &str) -> Option<Value> {
-    let d = get_json_cached(STATS, 3 * 3600).ok()?;
+    let d = get_json_cached(STATS, 3600).ok()?;
     let games = d["games"].as_object()?;
     let ours = fold(name);
     let game = id.map(str::to_uppercase).and_then(|id| games.values().find(|g| g["ids"].as_array().is_some_and(|l| l.iter().any(|x| x.as_str() == Some(id.as_str())))))
@@ -102,6 +102,30 @@ pub fn stats(id: Option<&str>, name: &str) -> Option<Value> {
         "minReports": d["minReports"], "worksLow": d["worksLow"], "failsHigh": d["failsHigh"],
         "url": "https://tom-tour.github.io/forkbay-compat/#/stats",
     }))
+}
+
+/// One emulator's counts for a game, for this card maker when it has reports, for all cards otherwise.
+fn counted(e: &Value, gpu: &str) -> Option<(Value, bool)> {
+    let r = &e["recent"];
+    if !gpu.is_empty() && r[gpu].is_object() { return Some((r[gpu].clone(), true)); }
+    r["any"].is_object().then(|| (r["any"].clone(), false))
+}
+
+/// Every emulator counted for a game, with the addresses of its repository, so that the caller can find
+/// it among its own. Sorted with the most trusted first: reliably playable, then by the low end of the range.
+pub fn advice(id: Option<&str>, name: &str, gpu: &str) -> Option<Vec<Value>> {
+    let st = stats(id, name)?;
+    let known = projects();
+    let mut list: Vec<Value> = st["forks"].as_object()?.iter().filter_map(|(fid, e)| {
+        let (x, on_gpu) = counted(e, gpu)?;
+        let repos = known.iter().find(|p| p["id"].as_str() == Some(fid.as_str())).map(addresses).unwrap_or_default();
+        let url = repos.first().cloned().unwrap_or_default();
+        Some(json!({ "id": fid, "name": e["name"], "verdict": x["verdict"], "n": x["n"], "good": x["good"], "low": x["low"], "high": x["high"],
+                     "builds": x["builds"], "onGpu": on_gpu, "repos": repos, "url": url }))
+    }).collect();
+    let rank = |v: &Value| (v["verdict"] == "works", v["onGpu"].as_bool().unwrap_or(false), (v["low"].as_f64().unwrap_or(0.0) * 1000.0) as i64);
+    list.sort_by_key(|v| std::cmp::Reverse(rank(v)));
+    Some(list)
 }
 
 #[cfg(test)]

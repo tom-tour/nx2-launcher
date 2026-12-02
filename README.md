@@ -55,7 +55,7 @@ One window for your Switch 2 emulators on Windows and Linux: launch games, keep 
 - **Game details:** the gear on a cover opens the game's settings and images.
 - **Console and picture settings:** game language, region, handheld or TV mode, resolution, vertical sync, speed limit, graphics engine and volume, on the **Emulators** page for all your games, or for one game only from its details.
 - **Running games:** a game in progress shows as running, with a button to close it.
-- **Per-game suggestions:** the [wichforks](https://github.com/riyadhHDA/wichforks) community guide, filtered by your graphics card. You choose; nothing changes on its own.
+- **Per-game advice:** under each game, the emulator the reports of every source show as reliably playable, for your graphics card maker when there are reports for it, with a button to install or use it. When the emulator chosen for a game reliably does not work, or another one reliably works, the game says so and a message tells you once. Read again every hour. When the reports cannot conclude, the [wichforks](https://github.com/riyadhHDA/wichforks) community guide is shown instead, filtered by your graphics card. You choose; nothing changes on its own.
 - **Cloud saves (optional):** syncs before and after each play session, with a choice of version when both sides changed.
 - **Languages:** English, French and Simplified Chinese, following your system language. [Adding one](locales/README.md) takes a single file.
 - **Self-updates** from GitHub releases, with an About page for the license and links.
@@ -100,7 +100,7 @@ On Windows, secrets are encrypted for your account. On Linux, they stay in a set
 
 There is no account, no analytics and no tracking. As with any web request, the services below can see your IP address.
 
-- **At startup:** the tool downloads the wichforks guide from GitHub and, unless you turn off **Check at startup**, looks for a new version of itself on GitHub.
+- **At startup, then every hour:** the tool downloads the wichforks guide and the statistics of NX2 Compat from GitHub and, unless you turn off **Check at startup**, looks for a new version of itself on GitHub.
 - **Emulators:** it asks each emulator's source for its latest version (GitHub or `git.eden-emu.dev`), and downloads a release when you ask it to.
 - **Game sheet, Reports tab:** the Lichii report site, the project list of NX2 Compat (on GitHub) and the switch2e directory, kept for a few hours.
 - **Only if you set them up:** SteamGridDB for covers, and Google Drive for cloud saves.
@@ -165,7 +165,7 @@ Les captures d'écran sont [en haut de la page](#nx2-launcher).
 - **Fiche du jeu :** l'engrenage sur une jaquette ouvre les réglages et les images du jeu.
 - **Réglages de console et d'image :** langue des jeux, région, mode portable ou TV, résolution, synchronisation verticale, limite de vitesse, moteur graphique et volume, dans la page **Émulateurs** pour tous tes jeux, ou pour un seul jeu depuis sa fiche.
 - **Jeux en cours :** un jeu lancé est indiqué comme en cours, avec un bouton pour le fermer.
-- **Conseils par jeu :** le guide communautaire [wichforks](https://github.com/riyadhHDA/wichforks), filtré selon ta carte graphique. C'est toi qui choisis, rien ne change tout seul.
+- **Conseils par jeu :** sous chaque jeu, l'émulateur que les rapports de toutes les sources montrent fiable pour jouer, pour ta marque de carte graphique quand il y a des rapports pour elle, avec un bouton pour l'installer ou l'utiliser. Quand l'émulateur choisi pour un jeu ne marche pas de façon fiable, ou qu'un autre marche de façon fiable, le jeu l'indique et un message te prévient une fois. Relu toutes les heures. Quand les rapports ne permettent pas de conclure, c'est le guide communautaire [wichforks](https://github.com/riyadhHDA/wichforks) qui s'affiche, filtré selon ta carte graphique. C'est toi qui choisis, rien ne change tout seul.
 - **Sauvegardes dans le cloud (facultatives) :** synchronise avant et après chaque partie, et te laisse choisir si les deux versions ont changé.
 - **Langues :** anglais, français et chinois simplifié, selon la langue de ton système. [En ajouter une](locales/README.md) demande un seul fichier.
 - **Mise à jour de l'outil lui-même** depuis les versions publiées sur GitHub, avec une page À propos pour la licence et les liens.
@@ -210,7 +210,7 @@ Sous Windows, les secrets sont chiffrés pour ton compte. Sous Linux, ils resten
 
 Il n'y a ni compte, ni statistiques, ni pistage. Comme pour toute requête web, les services ci-dessous peuvent voir ton adresse IP.
 
-- **Au démarrage :** l'outil télécharge le guide wichforks depuis GitHub et, sauf si tu désactives **Vérifier au démarrage**, cherche une nouvelle version de lui-même sur GitHub.
+- **Au démarrage, puis toutes les heures :** l'outil télécharge le guide wichforks et les statistiques de NX2 Compat depuis GitHub et, sauf si tu désactives **Vérifier au démarrage**, cherche une nouvelle version de lui-même sur GitHub.
 - **Émulateurs :** il demande à la source de chaque émulateur sa dernière version (GitHub ou `git.eden-emu.dev`), et télécharge une version quand tu le lui demandes.
 - **Fiche du jeu, onglet Rapports :** le site de rapports de Lichii, la liste des projets de NX2 Compat (sur GitHub) et l'annuaire switch2e, gardés quelques heures.
 - **Seulement si tu les configures :** SteamGridDB pour les jaquettes, et Google Drive pour les sauvegardes dans le cloud.

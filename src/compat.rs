@@ -120,20 +120,51 @@ pub fn gpu_vendor() -> String {
     String::new()
 }
 
+/// The advice of the reports for one game: the emulator to use when one is reliably playable, and an alert
+/// when the emulator chosen for the game reliably does not work, or another one is reliably playable.
+fn advice_for(file: &str, name: &str, current: &str, vendor: &str) -> Option<Value> {
+    let list = crate::projects::advice(crate::config::game_id(file).as_deref(), name, vendor)?;
+    let emus = crate::emu::list();
+    let of = |v: &Value| -> Option<String> {
+        let repos: Vec<String> = v["repos"].as_array()?.iter().filter_map(|r| r.as_str().map(norm_repo)).collect();
+        emus.iter().find(|e| !e.repo.is_empty() && repos_of(e).iter().any(|r| repos.contains(r))).map(|e| e.name.clone())
+    };
+    let mine = list.iter().find(|v| of(v).as_deref() == Some(current)).cloned();
+    let pick = list.iter().find(|v| v["verdict"] == "works").cloned().map(|mut p| {
+        let known = of(&p);
+        let installed = known.as_ref().is_some_and(|n| crate::emu::find_exe(&root().join(n)).is_some());
+        let repo = p["url"].as_str().unwrap_or("").to_string();
+        p["known"] = json!(known);
+        p["installed"] = json!(installed);
+        p["canAdd"] = json!(repo.starts_with("https://github.com/"));
+        p
+    });
+    let fails = mine.as_ref().is_some_and(|m| m["verdict"] == "fails");
+    let better = pick.as_ref().is_some_and(|p| p["known"].as_str() != Some(current) && mine.as_ref().is_none_or(|m| m["verdict"] != "works"));
+    let alert = if fails { "fails" } else if better { "better" } else { "" };
+    Some(json!({ "pick": pick, "current": mine, "alert": alert, "counted": list.len() }))
+}
+
 pub fn recommendations() -> Result<Value> {
-    let (forks_doc, reports, readme, offline) = load()?;
+    // The guide is only a fallback now: the reports of every source come first.
+    let (forks_doc, reports, readme, offline) = load().unwrap_or((Value::Null, Value::Null, String::new(), true));
     let forks = forks_doc["forks"].as_array().cloned().unwrap_or_default();
     let vendor = gpu_vendor();
     let rows = parse_table(&readme);
     let empty = vec![];
     let all_reports = reports["reports"].as_array().unwrap_or(&empty);
     let mut games = serde_json::Map::new();
+    let settings = load_settings();
     for file in rom_files() {
         let name = display_name(&file);
-        let Some(row) = rows.iter().find(|r| same_game(&r[0], &name)) else { continue };
+        let advice = advice_for(&file, &name, &game_emulator(&settings, &file), &vendor);
+        let Some(row) = rows.iter().find(|r| same_game(&r[0], &name)) else {
+            if advice.is_some() { games.insert(file, json!({ "advice": advice, "first": [], "also": [] })); }
+            continue;
+        };
         let related: Vec<&Value> = all_reports.iter().filter(|r| same_game(&r["game"].as_str().unwrap_or("").replace(" remake", ""), &name)).collect();
         let same_gpu = related.iter().filter(|r| r["gpu_vendor"].as_str() == Some(vendor.as_str())).count();
-        games.insert(file, json!({ "guideName": row[0], "first": picks(&row[1], &forks, &vendor), "also": picks(&row[2], &forks, &vendor), "evidence": row[3], "reports": related.len(), "reportsSameGpu": same_gpu }));
+        games.insert(file, json!({ "guideName": row[0], "first": picks(&row[1], &forks, &vendor), "also": picks(&row[2], &forks, &vendor), "evidence": row[3], "reports": related.len(), "reportsSameGpu": same_gpu, "advice": advice }));
     }
     let catalogue: Vec<Value> = {
         let known: Vec<String> = crate::emu::list().iter().filter(|e| !e.repo.is_empty()).flat_map(repos_of).collect();

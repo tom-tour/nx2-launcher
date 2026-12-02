@@ -693,7 +693,21 @@
   "Comptés par NX2 Compat à partir de toutes les sources, sur les 3 dernières semaines. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "由 NX2 Compat 统计所有来源最近 3 周的报告。只有报告数量足以得出结论时才会标为“可靠”。",
   "Voir les sources": "查看来源",
   "Depuis le début :": "自开始以来：",
-  "Problèmes ouverts signalés :": "已报告的未解决问题："
+  "Problèmes ouverts signalés :": "已报告的未解决问题：",
+  "Conseil": "建议",
+  "D'après les rapports, l'émulateur choisi ne marche pas pour ce jeu sur ta carte graphique :": "根据报告，所选模拟器在你的显卡上无法运行此游戏：",
+  "Sur ta marque de carte graphique, ces 3 dernières semaines.": "基于你的显卡品牌，最近 3 周。",
+  "Toutes cartes graphiques confondues, ces 3 dernières semaines.": "所有显卡合计，最近 3 周。",
+  "Émulateur choisi :": "所选模拟器：",
+  "fiable : jouable": "可靠：可游玩",
+  "fiable : ne marche pas": "可靠：无法运行",
+  "pas assez de rapports": "报告不足",
+  "Aucun émulateur fiable pour ce jeu": "此游戏没有可靠的模拟器",
+  "Aucun autre émulateur n'a assez de rapports pour être conseillé. Regarde l'onglet Rapports de la fiche du jeu.": "没有其他模拟器有足够的报告可供推荐。请查看游戏详情的“报告”标签页。",
+  "Guide : ": "指南：",
+  "Pas assez de rapports récents pour conclure : c'est le choix du guide wichforks.": "最近的报告不足以得出结论：这是 wichforks 指南的选择。",
+  "Mis à jour le": "更新于",
+  "Nouveau conseil d'après les rapports : regarde sous tes jeux.": "根据报告有新的建议：请查看你的游戏下方。"
  },
  "uiPatterns": [
   [
