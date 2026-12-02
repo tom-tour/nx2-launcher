@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # Same SDL release as the emulators, updated by hand with them (see Cargo.toml).
+      - dependency-name: sdl3-sys
   - package-ecosystem: github-actions
     directory: /
     schedule:
