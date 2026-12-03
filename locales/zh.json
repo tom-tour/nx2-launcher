@@ -674,7 +674,8 @@
   "Ton vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de ta carte graphique et ton système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.": "你的投票会匿名发送到 NX2 Compat，仅包含构建版本、显卡厂商和系统。它能帮助其他玩家做出选择。可在设置中关闭。",
   "Après une partie, demander comment elle s'est passée": "游戏结束后询问运行情况",
   "Après 10 minutes de jeu au moins, une fois par semaine au plus pour un même jeu. Le vote est envoyé anonymement à NX2 Compat avec le build, la marque de la carte graphique et le système.": "至少游玩 10 分钟后询问，同一游戏每周最多一次。投票会匿名发送到 NX2 Compat，包含构建版本、显卡厂商和系统。",
-  "Effacer mes votes de NX2 Compat": "从 NX2 Compat 删除我的投票"
+  "Effacer mes votes de NX2 Compat": "从 NX2 Compat 删除我的投票",
+  "Arrêter": "停止"
  },
  "uiPatterns": [
   [

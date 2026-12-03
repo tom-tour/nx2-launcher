@@ -652,7 +652,7 @@ pub fn run(emu: &str, game: Option<&Path>, key: &str) -> Result<()> {
     let started = std::time::Instant::now();
     let exe_name = exe.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let _ = fs::create_dir_all(manager_dir());
-    let _ = fs::write(session_file(), json!({ "file": key, "emu": emu, "exe": exe_name, "pid": child.id() }).to_string());
+    let _ = fs::write(session_file(), json!({ "file": key, "emu": emu, "exe": exe_name, "pid": child.id(), "start": crate::playtime::now() }).to_string());
     let status = child.wait();
     // Counted before the session ends, so that the list read when it ends already has it.
     let played = started.elapsed().as_secs();
@@ -680,7 +680,7 @@ pub fn session() -> Option<Value> {
     let v: Value = serde_json::from_str(&fs::read_to_string(session_file()).ok()?).ok()?;
     let pid = v["pid"].as_u64()?;
     if crate::sys::is_process(pid,v["exe"].as_str().unwrap_or("")) {
-        Some(json!({ "file": v["file"], "emu": v["emu"] }))
+        Some(json!({ "file": v["file"], "emu": v["emu"], "start": v["start"] }))
     } else {
         let _ = fs::remove_file(session_file());
         None
