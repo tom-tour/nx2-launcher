@@ -34,3 +34,14 @@ textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid va
 button.stop{background:var(--a1);color:#fff}button.force{background:var(--bad);color:#fff}button.wait{background:var(--card2);color:var(--muted);cursor:default}
 .ico.spin{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ico.spin{animation:none}}
 .game.on{border-color:var(--ok)}.live{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff}.live i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+/* Yes/no options: one framed row each, the switch on the right */
+.check:has(>input[type=checkbox]){display:flex;border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin:6px 0;align-items:center;gap:12px}
+.check:has(>input[type=checkbox])>span:last-child{flex:1}
+.check>input[type=checkbox]{order:9;appearance:none;-webkit-appearance:none;width:38px;height:22px;margin:0;border-radius:11px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;flex:none}
+.check>input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.check>input[type=checkbox]:checked{background:var(--a1)}.check>input[type=checkbox]:checked::after{left:19px}
+.check>input[type=checkbox]:disabled{opacity:.45;cursor:default}
+#sGames{display:flex;flex-direction:column;gap:6px}#sGames .check{margin:0;padding:7px 14px 7px 8px}.check .thumb{width:26px;height:36px;border-radius:5px;background:var(--card2) center/cover;flex:none}
+/* The status: a bubble at the bottom right, only while it says something; a bar with the controller hints when a controller is used */
+html:not([data-pad]) #status{left:auto;right:18px;bottom:18px;max-width:min(520px,60vw);padding:9px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
+html:not([data-pad]) #status.show{opacity:1;transform:none}
