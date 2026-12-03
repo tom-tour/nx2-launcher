@@ -142,7 +142,10 @@ fn advice_for(file: &str, name: &str, current: &str, vendor: &str) -> Option<Val
     let fails = mine.as_ref().is_some_and(|m| m["verdict"] == "fails");
     let better = pick.as_ref().is_some_and(|p| p["known"].as_str() != Some(current) && mine.as_ref().is_none_or(|m| m["verdict"] != "works"));
     let alert = if fails { "fails" } else if better { "better" } else { "" };
-    Some(json!({ "pick": pick, "current": mine, "alert": alert, "counted": list.len() }))
+    // Every emulator counted, for the dots under the game.
+    let all: Vec<Value> = list.iter().map(|v| json!({ "name": v["name"], "known": of(v), "verdict": v["verdict"], "share": v["share"], "good": v["good"],
+        "n": v["n"], "nEff": v["nEff"], "low": v["low"], "high": v["high"], "onGpu": v["onGpu"] })).collect();
+    Some(json!({ "pick": pick, "current": mine, "alert": alert, "counted": list.len(), "all": all }))
 }
 
 pub fn recommendations() -> Result<Value> {

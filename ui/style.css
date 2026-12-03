@@ -29,3 +29,4 @@ textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid va
 .gtools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px}.gtools input{flex:1 1 240px;max-width:420px}
 @media (max-width:1250px){aside{width:200px;padding:18px 10px}.brand{padding:0 6px 18px}.brand b{font-size:15.5px}nav button{padding:9px 10px}main{padding:24px 24px 70px}}
 .rec.alert summary{color:var(--warn)}.rec .warn{color:var(--warn,#fbbf24);font-weight:600}
+.emdots{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted);margin:0}.emdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--muted);opacity:.45;vertical-align:middle}.emdot.works{background:var(--ok);opacity:1}.emdot.fails{background:var(--bad);opacity:1}.emdot.mixed{background:var(--warn);opacity:1}

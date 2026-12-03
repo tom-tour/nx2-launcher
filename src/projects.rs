@@ -120,7 +120,7 @@ pub fn advice(id: Option<&str>, name: &str, gpu: &str) -> Option<Vec<Value>> {
         let (x, on_gpu) = counted(e, gpu)?;
         let repos = known.iter().find(|p| p["id"].as_str() == Some(fid.as_str())).map(addresses).unwrap_or_default();
         let url = repos.first().cloned().unwrap_or_default();
-        Some(json!({ "id": fid, "name": e["name"], "verdict": x["verdict"], "n": x["n"], "good": x["good"], "low": x["low"], "high": x["high"],
+        Some(json!({ "id": fid, "name": e["name"], "verdict": x["verdict"], "n": x["n"], "good": x["good"], "share": x["share"], "nEff": x["nEff"], "low": x["low"], "high": x["high"], "latest": e["latest"],
                      "builds": x["builds"], "onGpu": on_gpu, "repos": repos, "url": url }))
     }).collect();
     let rank = |v: &Value| (v["verdict"] == "works", v["onGpu"].as_bool().unwrap_or(false), (v["low"].as_f64().unwrap_or(0.0) * 1000.0) as i64);

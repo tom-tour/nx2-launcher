@@ -690,14 +690,11 @@
   "Pas assez de rapports pour conclure": "报告不足，无法得出结论",
   "Toutes les cartes": "所有显卡",
   "Ce que disent les rapports": "报告结果",
-  "Comptés par NX2 Compat à partir de toutes les sources, sur les 3 dernières semaines. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "由 NX2 Compat 统计所有来源最近 3 周的报告。只有报告数量足以得出结论时才会标为“可靠”。",
   "Voir les sources": "查看来源",
   "Depuis le début :": "自开始以来：",
   "Problèmes ouverts signalés :": "已报告的未解决问题：",
   "Conseil": "建议",
   "D'après les rapports, l'émulateur choisi ne marche pas pour ce jeu sur ta carte graphique :": "根据报告，所选模拟器在你的显卡上无法运行此游戏：",
-  "Sur ta marque de carte graphique, ces 3 dernières semaines.": "基于你的显卡品牌，最近 3 周。",
-  "Toutes cartes graphiques confondues, ces 3 dernières semaines.": "所有显卡合计，最近 3 周。",
   "Émulateur choisi :": "所选模拟器：",
   "fiable : jouable": "可靠：可游玩",
   "fiable : ne marche pas": "可靠：无法运行",
@@ -707,7 +704,12 @@
   "Guide : ": "指南：",
   "Pas assez de rapports récents pour conclure : c'est le choix du guide wichforks.": "最近的报告不足以得出结论：这是 wichforks 指南的选择。",
   "Mis à jour le": "更新于",
-  "Nouveau conseil d'après les rapports : regarde sous tes jeux.": "根据报告有新的建议：请查看你的游戏下方。"
+  "Nouveau conseil d'après les rapports : regarde sous tes jeux.": "根据报告有新的建议：请查看你的游戏下方。",
+  "Comptés par NX2 Compat à partir de toutes les sources, les derniers builds de chaque émulateur comptant le plus. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "由 NX2 Compat 根据所有来源统计，每个模拟器的最新构建权重最大。只有在报告足够得出结论时才标为“可靠”。",
+  "Sur ta marque de carte graphique, d'après les derniers builds.": "基于你的显卡品牌，根据最新构建。",
+  "Toutes cartes graphiques confondues, d'après les derniers builds.": "所有显卡合计，根据最新构建。",
+  "Dernier build :": "最新构建：",
+  "jouable(s) ou parfait(s)": "可游玩或完美"
  },
  "uiPatterns": [
   [

@@ -690,14 +690,11 @@
   "Pas assez de rapports pour conclure": "Not enough reports to conclude",
   "Toutes les cartes": "All cards",
   "Ce que disent les rapports": "What the reports say",
-  "Comptés par NX2 Compat à partir de toutes les sources, sur les 3 dernières semaines. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "Counted by NX2 Compat from every source, over the last 3 weeks. \"Reliable\" only when there are enough reports to conclude.",
   "Voir les sources": "See the sources",
   "Depuis le début :": "Since the start:",
   "Problèmes ouverts signalés :": "Open problems reported:",
   "Conseil": "Advice",
   "D'après les rapports, l'émulateur choisi ne marche pas pour ce jeu sur ta carte graphique :": "According to the reports, the chosen emulator does not work for this game on your graphics card:",
-  "Sur ta marque de carte graphique, ces 3 dernières semaines.": "On your graphics card maker, over the last 3 weeks.",
-  "Toutes cartes graphiques confondues, ces 3 dernières semaines.": "All graphics cards together, over the last 3 weeks.",
   "Émulateur choisi :": "Chosen emulator:",
   "fiable : jouable": "reliable: playable",
   "fiable : ne marche pas": "reliable: does not work",
@@ -707,7 +704,12 @@
   "Guide : ": "Guide: ",
   "Pas assez de rapports récents pour conclure : c'est le choix du guide wichforks.": "Not enough recent reports to conclude: this is the wichforks guide's pick.",
   "Mis à jour le": "Updated on",
-  "Nouveau conseil d'après les rapports : regarde sous tes jeux.": "New advice from the reports: look under your games."
+  "Nouveau conseil d'après les rapports : regarde sous tes jeux.": "New advice from the reports: look under your games.",
+  "Comptés par NX2 Compat à partir de toutes les sources, les derniers builds de chaque émulateur comptant le plus. « Fiable » seulement quand le nombre de rapports suffit pour conclure.": "Counted by NX2 Compat from every source, the latest builds of each emulator counting most. \"Reliable\" only when there are enough reports to conclude.",
+  "Sur ta marque de carte graphique, d'après les derniers builds.": "On your graphics card maker, from the latest builds.",
+  "Toutes cartes graphiques confondues, d'après les derniers builds.": "All graphics cards together, from the latest builds.",
+  "Dernier build :": "Latest build:",
+  "jouable(s) ou parfait(s)": "playable or perfect"
  },
  "uiPatterns": [
   [
