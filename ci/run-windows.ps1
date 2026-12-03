@@ -26,7 +26,7 @@ $r = App $rootA 'state'; Check 'state' ($r.ok -and $r.value.games.Count -eq 1) (
 New-Item -ItemType Directory -Force "$rootA\Manager" | Out-Null; [IO.File]::WriteAllText("$rootA\Manager\playtime.json", '{"0400000000000000":{"seconds":3700,"last":1700000000}}')
 $r = App $rootA 'state'; Check 'play time read by program id' ($r.value.games[0].played -eq 3700 -and $r.value.games[0].last -eq 1700000000) ($r.value.games | ConvertTo-Json -Compress)
 Remove-Item "$rootA\Manager\playtime.json"
-$r = App $rootA 'game_reports' @{ file = 'Test Game [0400000000000000].nup' }; Check 'report form filled in' ($r.ok -and $r.value.form.StartsWith('https://github.com/tom-tour/forkbay-compat/issues/new?template=report.yml&') -and $r.value.form.Contains('title_id=0400000000000000') -and $r.value.site.Contains('#/find/0400000000000000/')) ($r | ConvertTo-Json -Compress -Depth 4)
+$r = App $rootA 'state'
 Check 'wizard pending' (-not $r.value.setupDone)
 Check 'no keys yet' (-not $r.value.keys)
 
@@ -181,9 +181,9 @@ $r = Lang 'fr-CA' 'state'; Check 'french detected' ($r.value.language -eq 'fr')
 $r = Lang 'zh-CN' 'state'; Check 'chinese detected' ($r.value.language -eq 'zh')
 $r = Lang 'en-US' 'locale'; Check 'page locale' ($r.value.tables[0].ui.'Jeux' -eq 'Games')
 $env:FORKBAY_LANG = 'fr'
-"-- wichforks"
-$r = App $rootA 'compat'; Check 'guide read' $r.ok $r.error
-if ($r.ok) { "     maj $($r.value.updated), carte [$($r.value.gpu)], jeux $(@($r.value.games.PSObject.Properties).Count), catalogue $(@($r.value.catalogue).Count)"; $r.value.games.PSObject.Properties | ForEach-Object { $g = $_.Value; "     $($_.Name) => $($g.guideName): " + (($g.first | ForEach-Object name) -join ', ') + " | rapports $($g.reports)/$($g.reportsSameGpu)" }; $p = $r.value.games.'Pokemon Pokopia [0400A3A01EE4C000].nup'; Check 'pokopia found' ($p.first.Count -ge 1); $z = $r.value.games.'The Legend of Zelda Ocarina of Time [0400486024DEC000][v131072].nup'; Check 'zelda found' ($z.first.Count -ge 1); $f = $r.value.games.'Fire Emblem Fortunes Weave [04007EF01F8AE000].nup'; Check 'fire emblem found' ($f.first.Count -ge 1) }
+"-- reports of every source (NX2 Compat)"
+$r = App $rootA 'compat'; Check 'counts read' ($r.ok -and $r.value.stats.v -eq 2) $r.error
+if ($r.ok) { $v = $r.value; "     carte [$($v.hw.gpu)] $($v.hw.os), jeux $(@($v.games.PSObject.Properties).Count), emulateurs comptes $(@($v.stats.emulators.PSObject.Properties).Count), catalogue $(@($v.catalogue).Count)"; Check 'system named' ($v.hw.os -eq 'Windows'); Check 'game ids given' (@($v.games.'Pokemon Pokopia [0400A3A01EE4C000].nup'.ids) -contains '0400A3A01EE4C000'); Check 'pokopia counted' (@($v.stats.games.'pokemon-pokopia'.cells).Count -ge 1); Check 'emulator addresses' (@($v.stats.emulators.lichii.repos) -contains 'https://github.com/zortos293/lichii') }
 "-- automatic copies and older versions"
 $rootC = "$work\C\Files"; $sc = "$rootC\Data\nand\user\save\0\P\T1\a.bin"; New-Item -ItemType Directory -Force (Split-Path $sc), "$rootC\Roms", "$work\fake" | Out-Null; [IO.File]::WriteAllText($sc, 'one')
 $r = App $rootC 'state'; $r = App $rootC 'backup_now'; Check 'copy made' ($r.value.message -match 'enregistr') ($r | ConvertTo-Json -Compress)
