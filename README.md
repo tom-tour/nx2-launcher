@@ -101,6 +101,7 @@ There is no account, no analytics and no tracking. As with any web request, the 
 - **Emulators:** it asks each emulator's source for its latest version (GitHub or `git.eden-emu.dev`), and downloads a release when you ask it to.
 - **Only if you set them up:** SteamGridDB for covers, and Google Drive for cloud saves.
 - **Bug reports:** you see the full text first, and it is only sent if you submit it in your browser.
+- **Votes:** after a game of 10 minutes or more, the tool asks how it went. Only if you answer, it sends to NX2 Compat (a Cloudflare Worker) the game, the emulator and its build, your graphics card maker (not the model), your system, your answer and a random id drawn by the tool, so that a new vote replaces the last one. The server keeps only a hash of that id, never your address. **Delete my votes from NX2 Compat** in Settings deletes them all; the question can be turned off there too.
 
 ## Antivirus warnings
 
@@ -207,6 +208,7 @@ Il n'y a ni compte, ni statistiques, ni pistage. Comme pour toute requête web, 
 - **Émulateurs :** il demande à la source de chaque émulateur sa dernière version (GitHub ou `git.eden-emu.dev`), et télécharge une version quand tu le lui demandes.
 - **Seulement si tu les configures :** SteamGridDB pour les jaquettes, et Google Drive pour les sauvegardes dans le cloud.
 - **Rapports de bug :** tu vois d'abord tout le texte, et il n'est envoyé que si tu le soumets dans ton navigateur.
+- **Votes :** après une partie de 10 minutes ou plus, l'outil demande comment elle s'est passée. Seulement si tu réponds, il envoie à NX2 Compat (un Worker Cloudflare) le jeu, l'émulateur et son build, la marque de ta carte graphique (pas le modèle), ton système, ta réponse et un identifiant aléatoire tiré par l'outil, pour qu'un nouveau vote remplace le précédent. Le serveur ne garde qu'une empreinte de cet identifiant, jamais ton adresse. **Effacer mes votes de NX2 Compat** dans Réglages les supprime tous ; la question peut aussi y être désactivée.
 
 ## Alertes d'antivirus
 

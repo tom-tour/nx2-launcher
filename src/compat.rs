@@ -33,7 +33,7 @@ pub fn gpu_vendor() -> String {
     String::new()
 }
 
-fn os_name() -> &'static str {
+pub fn os_name() -> &'static str {
     if cfg!(windows) { "Windows" } else if cfg!(target_os = "macos") { "macOS" } else { "Linux" }
 }
 
@@ -49,6 +49,14 @@ fn mine(counted: &Map<String, Value>) -> Map<String, Value> {
         out.insert(id.clone(), json!({ "emu": e.name, "installed": installed, "build": if installed { crate::emu::installed(&e.name) } else { String::new() } }));
     }
     out
+}
+
+/// The emulator of NX2 Compat one of the player's emulators is: (its id, its name, the installed build).
+pub fn counted_as(emu: &str) -> Option<(String, String, String)> {
+    let stats = crate::net::get_json_cached(STATS, FRESH_SECS).ok()?;
+    let counted = stats["emulators"].as_object()?;
+    let (id, m) = mine(counted).into_iter().find(|(_, m)| m["emu"] == emu && m["installed"] == true)?;
+    Some((id.clone(), counted[&id]["name"].as_str().unwrap_or(&id).to_string(), m["build"].as_str().unwrap_or_default().to_string()))
 }
 
 pub fn data() -> Result<Value> {

@@ -4,18 +4,26 @@ function durHtml(s){const m=Math.round(s/60);if(m<1)return'<span>moins d\'une mi
 function agoHtml(t){const d=new Date(t*1000),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());const n=Math.round((day(new Date())-day(d))/864e5);if(n<=0)return'<span>aujourd\'hui</span>';if(n==1)return'<span>hier</span>';if(n<30)return`<span>il y a ${n} jours</span>`;return`<span translate="no">${esc(d.toLocaleDateString(lang=='fr'?'fr-FR':lang,{day:'numeric',month:'short',year:'numeric'}))}</span>`}
 function playHtml(g){return g.played?`<p class="muted small playt" title="Temps de jeu · Dernière partie">${durHtml(g.played)} · ${agoHtml(g.last)}</p>`:''}
 function renderGames(){const missing=[];if(!S.keys)missing.push('les clés');if(!S.firmware)missing.push('le firmware');if(!S.emulators.some(e=>e.present))missing.push('un émulateur');
-$('setupBar').innerHTML=sessionHtml()+(missing.length?`<div class="card row between"><div><b>Il manque ${missing.join(', ')}.</b><p class="muted small">L'installation guidée t'aide à tout préparer.</p></div><button class="btn primary" onclick="openWizard()">Installation guidée</button></div>`:'');
+$('setupBar').innerHTML=sessionHtml()+voteHtml()+(missing.length?`<div class="card row between"><div><b>Il manque ${missing.join(', ')}.</b><p class="muted small">L'installation guidée t'aide à tout préparer.</p></div><button class="btn primary" onclick="openWizard()">Installation guidée</button></div>`:'');
 gameTools();renderGameList()}
-let COMPAT=null;
+let COMPAT=null,VOTE=null;
+// After a long enough game: how did it go ? The vote counts in NX2 Compat with the build, the card maker and the system.
+function voteHtml(){if(!VOTE||SESSION)return'';const b=(Verdict.buildKey(VOTE.build)||[]).join('.')||VOTE.build;
+  return `<div class="card vote"><div><b>Comment s'est passé ${esc(VOTE.game)} avec ${esc(VOTE.forkName)}${b?' '+esc(b):''} ?</b>
+  <p class="muted small">Ton vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de ta carte graphique et ton système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.</p></div>
+  <div class="row"><button class="btn" onclick="sendVote('good')"><i class="emdot works"></i>Bien</button><button class="btn" onclick="sendVote('mid')"><i class="emdot mixed"></i>Bof</button><button class="btn" onclick="sendVote('bad')"><i class="emdot fails"></i>Ne marche pas</button><button class="btn" onclick="skipVote()">Plus tard</button></div></div>`}
+async function loadVote(){try{VOTE=(await call('vote_pending')).ask||null}catch(e){VOTE=null}renderGames()}
+async function sendVote(r){if(await act('vote',{result:r})){VOTE=null;renderGames()}}
+async function skipVote(){await act('vote_skip');VOTE=null;renderGames()}
 let SESSION=null,OTHER=false,CLOSING=null,sessionTick=0,IMGFILE='',IMGNAME='';
 function sessionHtml(){if(!SESSION||SESSION.file)return OTHER&&!SESSION?'<div class="card muted">Un émulateur est ouvert hors de NX2 Launcher.</div>':'';return `<div class="card row between"><div><b>Émulateur ouvert :</b> <span translate="no">${esc(SESSION.emu)}</span></div>${closeBtn()}</div>`}
 function closeBtn(){const late=CLOSING&&Date.now()-CLOSING>8000;return late?`<button class="btn" onclick="forceClose(this)">Forcer la fermeture</button>`:`<button class="btn" onclick="closeGame()" ${CLOSING?'disabled':''}>${CLOSING?'Fermeture...':'Fermer'}</button>`}
 function gameAction(g,f){if(SESSION&&SESSION.file==g.file)return `<span class="pill ok">En cours</span>${closeBtn()}`;return `<button class="btn play" onclick="play('${f}')">Jouer</button>`}
 async function closeGame(){if(await act('game_close',{force:false})){CLOSING=Date.now();renderGames();setTimeout(()=>{if(CLOSING)renderGames()},8200)}}
 async function forceClose(b){if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer : une partie non sauvegardée sera perdue';return}if(await act('game_close',{force:true})){CLOSING=null;pollSession()}}
-async function pollSession(){try{sessionTick++;const r=await call('game_session',{other:sessionTick%5==1});const before=JSON.stringify([SESSION,OTHER]);const ended=SESSION&&SESSION.file&&!r.session;const wasOther=OTHER;SESSION=r.session||null;if(ended)refresh();if(r.other!==undefined&&r.other!==null)OTHER=r.other;if((ended||(wasOther&&!OTHER))&&CTL)ctlReload();if(!SESSION)CLOSING=null;if(before!=JSON.stringify([SESSION,OTHER]))renderGames()}catch(e){}}
+async function pollSession(){try{sessionTick++;const r=await call('game_session',{other:sessionTick%5==1});const before=JSON.stringify([SESSION,OTHER]);const ended=SESSION&&SESSION.file&&!r.session;const wasOther=OTHER;SESSION=r.session||null;if(ended){refresh();loadVote()}if(r.other!==undefined&&r.other!==null)OTHER=r.other;if((ended||(wasOther&&!OTHER))&&CTL)ctlReload();if(!SESSION)CLOSING=null;if(before!=JSON.stringify([SESSION,OTHER]))renderGames()}catch(e){}}
 setInterval(pollSession,3000);
-async function loadCompat(){try{COMPAT=await call('compat');renderGames();renderCatalogue()}catch(e){COMPAT=null}}
+async function loadCompat(){try{COMPAT=await call('compat');renderGames();renderCatalogue()}catch(e){COMPAT=null}loadVote()}
 // Under each game: one pastille per emulator the reports count, worked out for this player's build and hardware (verdict.js).
 // Green playable, orange not sure yet, grey too few reports, red does not work. A click opens the Reports tab of the game, which says why.
 function verdictsOf(g){if(!COMPAT||!COMPAT.stats||!COMPAT.stats.games)return null;const c=(COMPAT.games||{})[g.file]||{};const game=Verdict.findGame(COMPAT.stats,c.ids,c.name||g.name);if(!game)return [];const builds={};for(const[f,m]of Object.entries(COMPAT.mine||{}))if(m.installed&&m.build)builds[f]=m.build;return Verdict.forGame(COMPAT.stats,game,COMPAT.hw||{},builds)}

@@ -667,7 +667,14 @@
   "Ceux dont NX2 Compat compte les rapports, et qui ne sont pas encore dans ta liste.": "NX2 Compat 统计其报告、但尚未在你的列表中的模拟器。",
   "Les rapports ne sont pas encore lus : NX2 Compat ne répond pas.": "尚未读取报告：NX2 Compat 没有响应。",
   "Comptés par NX2 Compat à partir de toutes les sources, pour ton build et ton matériel. Les derniers builds comptent le plus.": "由 NX2 Compat 根据所有来源统计，针对你的构建和硬件。最新构建权重最大。",
-  "Cet outil n'existerait pas sans les projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, le site de rapports de Lichii, les rapports wichforks, SteamGridDB et les bibliothèques libres qu'il utilise.": "如果没有 Eden、Eglantine、Lichii、Fritchii、PokeDinner、Orchid、SmileyTatsu、Selevet 和 Eglantine Steam Deck 等项目，Lichii 报告网站、wichforks 报告，SteamGridDB 以及它所使用的开源库，就不会有本工具。"
+  "Cet outil n'existerait pas sans les projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, le site de rapports de Lichii, les rapports wichforks, SteamGridDB et les bibliothèques libres qu'il utilise.": "如果没有 Eden、Eglantine、Lichii、Fritchii、PokeDinner、Orchid、SmileyTatsu、Selevet 和 Eglantine Steam Deck 等项目，Lichii 报告网站、wichforks 报告，SteamGridDB 以及它所使用的开源库，就不会有本工具。",
+  "Bien": "良好",
+  "Bof": "一般",
+  "Plus tard": "稍后",
+  "Ton vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de ta carte graphique et ton système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.": "你的投票会匿名发送到 NX2 Compat，仅包含构建版本、显卡厂商和系统。它能帮助其他玩家做出选择。可在设置中关闭。",
+  "Après une partie, demander comment elle s'est passée": "游戏结束后询问运行情况",
+  "Après 10 minutes de jeu au moins, une fois par semaine au plus pour un même jeu. Le vote est envoyé anonymement à NX2 Compat avec le build, la marque de la carte graphique et le système.": "至少游玩 10 分钟后询问，同一游戏每周最多一次。投票会匿名发送到 NX2 Compat，包含构建版本、显卡厂商和系统。",
+  "Effacer mes votes de NX2 Compat": "从 NX2 Compat 删除我的投票"
  },
  "uiPatterns": [
   [
@@ -830,6 +837,10 @@
   [
    "^(\\d+) rapport\\(s\\) de joueurs sur le site de Lichii\\.$",
    "Lichii 网站上有 $1 份玩家反馈。"
+  ],
+  [
+   "^Comment s'est passé (.+) avec (.+) \\?$",
+   "$1 在 $2 上运行得怎么样？"
   ]
  ],
  "messages": [
@@ -1508,6 +1519,34 @@
   [
    "^Le site de rapports de Lichii ne répond pas : (.*)$",
    "Lichii 反馈网站无响应：$1"
+  ],
+  [
+   "^Merci ! Ton vote compte dans NX2 Compat à la prochaine mise à jour \\(toutes les 2 heures\\)\\.$",
+   "谢谢！你的投票将在下次更新（每 2 小时）时计入 NX2 Compat。"
+  ],
+  [
+   "^Vote inconnu\\.$",
+   "未知的投票。"
+  ],
+  [
+   "^Plus rien à noter pour ce jeu\\.$",
+   "此游戏已无需评分。"
+  ],
+  [
+   "^Vote non envoyé : (.+)$",
+   "投票未发送：$1"
+  ],
+  [
+   "^Suppression impossible : (.+)$",
+   "无法删除：$1"
+  ],
+  [
+   "^Votes effacés de NX2 Compat : (\\d+)\\.$",
+   "已从 NX2 Compat 删除投票：$1。"
+  ],
+  [
+   "^Aucun vote envoyé depuis ce PC\\.$",
+   "此电脑尚未发送任何投票。"
   ]
  ],
  "categories": {

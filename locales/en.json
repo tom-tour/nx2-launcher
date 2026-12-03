@@ -667,7 +667,14 @@
   "Ceux dont NX2 Compat compte les rapports, et qui ne sont pas encore dans ta liste.": "The ones NX2 Compat counts reports for, not yet in your list.",
   "Les rapports ne sont pas encore lus : NX2 Compat ne répond pas.": "The reports are not read yet: NX2 Compat does not answer.",
   "Comptés par NX2 Compat à partir de toutes les sources, pour ton build et ton matériel. Les derniers builds comptent le plus.": "Counted by NX2 Compat from every source, for your build and your hardware. The latest builds count most.",
-  "Cet outil n'existerait pas sans les projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, le site de rapports de Lichii, les rapports wichforks, SteamGridDB et les bibliothèques libres qu'il utilise.": "This tool would not exist without the Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet and Eglantine Steam Deck projects, the Lichii report site, the wichforks reports, SteamGridDB and the free libraries it uses."
+  "Cet outil n'existerait pas sans les projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, le site de rapports de Lichii, les rapports wichforks, SteamGridDB et les bibliothèques libres qu'il utilise.": "This tool would not exist without the Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet and Eglantine Steam Deck projects, the Lichii report site, the wichforks reports, SteamGridDB and the free libraries it uses.",
+  "Bien": "Well",
+  "Bof": "So-so",
+  "Plus tard": "Later",
+  "Ton vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de ta carte graphique et ton système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.": "Your vote is sent anonymously to NX2 Compat, with only the build, your graphics card maker and your system. It helps other players choose. Can be turned off in Settings.",
+  "Après une partie, demander comment elle s'est passée": "After a game, ask how it went",
+  "Après 10 minutes de jeu au moins, une fois par semaine au plus pour un même jeu. Le vote est envoyé anonymement à NX2 Compat avec le build, la marque de la carte graphique et le système.": "After at least 10 minutes of play, at most once a week for the same game. The vote is sent anonymously to NX2 Compat with the build, the graphics card maker and the system.",
+  "Effacer mes votes de NX2 Compat": "Delete my votes from NX2 Compat"
  },
  "uiPatterns": [
   [
@@ -830,6 +837,10 @@
   [
    "^(\\d+) rapport\\(s\\) de joueurs sur le site de Lichii\\.$",
    "$1 player report(s) on the Lichii site."
+  ],
+  [
+   "^Comment s'est passé (.+) avec (.+) \\?$",
+   "How did $1 go with $2?"
   ]
  ],
  "messages": [
@@ -1508,6 +1519,34 @@
   [
    "^Le site de rapports de Lichii ne répond pas : (.*)$",
    "The Lichii report site does not answer: $1"
+  ],
+  [
+   "^Merci ! Ton vote compte dans NX2 Compat à la prochaine mise à jour \\(toutes les 2 heures\\)\\.$",
+   "Thanks! Your vote counts in NX2 Compat at the next update (every 2 hours)."
+  ],
+  [
+   "^Vote inconnu\\.$",
+   "Unknown vote."
+  ],
+  [
+   "^Plus rien à noter pour ce jeu\\.$",
+   "Nothing left to rate for this game."
+  ],
+  [
+   "^Vote non envoyé : (.+)$",
+   "Vote not sent: $1"
+  ],
+  [
+   "^Suppression impossible : (.+)$",
+   "Cannot delete: $1"
+  ],
+  [
+   "^Votes effacés de NX2 Compat : (\\d+)\\.$",
+   "Votes deleted from NX2 Compat: $1."
+  ],
+  [
+   "^Aucun vote envoyé depuis ce PC\\.$",
+   "No vote was sent from this PC."
   ]
  ],
  "categories": {

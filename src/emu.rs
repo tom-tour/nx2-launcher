@@ -655,9 +655,11 @@ pub fn run(emu: &str, game: Option<&Path>, key: &str) -> Result<()> {
     let _ = fs::write(session_file(), json!({ "file": key, "emu": emu, "exe": exe_name, "pid": child.id() }).to_string());
     let status = child.wait();
     // Counted before the session ends, so that the list read when it ends already has it.
-    if let Err(e) = crate::playtime::add(key, started.elapsed().as_secs()) {
+    let played = started.elapsed().as_secs();
+    if let Err(e) = crate::playtime::add(key, played) {
         crate::log::error(&format!("play time: {e}"));
     }
+    if status.as_ref().is_ok_and(|s| s.success()) { crate::vote::game_ended(key, emu, played); }
     let _ = fs::remove_file(session_file());
     let status = status?;
     if !status.success() { crate::log::error(&format!("{emu} stopped with {status}")); } else { crate::log::info(&format!("{emu} closed")); }

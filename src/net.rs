@@ -175,6 +175,11 @@ pub fn post_form(url: &str, form: &[(&str, &str)]) -> Result<Value> {
     Ok(run(agent().post(url).send_form(form.iter().copied()))?.body_mut().read_json()?)
 }
 
+/// Sends JSON and reads the JSON answer.
+pub fn post_json(url: &str, body: &Value) -> Result<Value> {
+    Ok(run(agent().post(url).send_json(body))?.body_mut().read_json()?)
+}
+
 /// Sends a body with a bearer token: a new file (POST) or a new version of it (PATCH).
 pub fn send(method: &str, url: &str, auth: &str, content_type: &str, body: &[u8]) -> Result<()> {
     let r = match method { "PATCH" => agent().patch(url), _ => agent().post(url) };

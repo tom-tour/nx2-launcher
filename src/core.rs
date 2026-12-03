@@ -39,6 +39,8 @@ pub struct Settings {
     pub auto_backup: bool,
     pub backup_keep: u32,
     pub fullscreen_games: bool,
+    /// After a long enough game, ask how it went (the vote counted by NX2 Compat).
+    pub vote_ask: bool,
     pub game_dirs: Vec<String>,
     pub install_asked: bool,
     pub art_kinds: Vec<String>,
@@ -73,6 +75,7 @@ impl Default for Settings {
             auto_backup: true,
             backup_keep: 10,
             fullscreen_games: true,
+            vote_ask: true,
             game_dirs: vec![],
             install_asked: false,
             art_kinds: ["grid", "wide", "hero", "logo", "icon"].map(String::from).to_vec(),
