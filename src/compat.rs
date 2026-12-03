@@ -1,78 +1,15 @@
-// Recommendations per game, from the community guide riyadhHDA/wichforks (MIT).
-// They are suggestions: nothing is changed unless the user picks one.
+// Is this game playable with this emulator, on this player's build and hardware ? NX2 Compat counts the reports of
+// every source (stats.json); the verdict is worked out in ui/js/verdict.js, the same file as on its site.
+// This gives the page what it needs for that: the counts, the hardware, and which emulators the player has, at which build.
 use crate::core::*;
 use crate::games::*;
-use anyhow::{anyhow, Result};
-use serde_json::{json, Value};
-use std::fs;
+use anyhow::Result;
+use serde_json::{json, Map, Value};
 
-const BASE: &str = "https://raw.githubusercontent.com/riyadhHDA/wichforks/main/";
-pub const GUIDE_URL: &str = "https://github.com/riyadhHDA/wichforks";
-
-fn get(path: &str) -> Result<String> {
-    crate::net::get_text(&format!("{BASE}{path}"), 10 * 1024 * 1024).map_err(|e| anyhow!("Réseau : {e}"))
-}
-
-fn cache_path() -> std::path::PathBuf {
-    manager_dir().join("wichforks-cache.json")
-}
-
-/// Downloads the guide, and falls back on the last copy when offline.
-fn load() -> Result<(Value, Value, String, bool)> {
-    let fresh = (|| -> Result<Value> {
-        let forks: Value = serde_json::from_str(&get("data/forks.json")?)?;
-        let reports: Value = serde_json::from_str(&get("data/performance-reports.json")?)?;
-        Ok(json!({ "forks": forks, "reports": reports, "readme": get("README.md")? }))
-    })();
-    let (data, offline) = match fresh {
-        Ok(d) => {
-            fs::create_dir_all(manager_dir())?;
-            let _ = fs::write(cache_path(), d.to_string());
-            (d, false)
-        }
-        Err(e) => {
-            let cached = fs::read_to_string(cache_path()).map_err(|_| e)?;
-            (serde_json::from_str(&cached)?, true)
-        }
-    };
-    let readme = data["readme"].as_str().unwrap_or("").to_string();
-    Ok((data["forks"].clone(), data["reports"].clone(), readme, offline))
-}
-
-fn words(s: &str) -> Vec<String> {
-    let lower = s.to_lowercase().replace(['\'', '’'], "").replace("ocarina of time", "oot").replace("the legend of ", "").replace(" remake", "");
-    lower.chars().map(|c| match c { 'é' | 'è' | 'ê' => 'e', c if c.is_alphanumeric() => c, _ => ' ' }).collect::<String>().split_whitespace().map(str::to_string).collect()
-}
-
-/// True when every word of the guide's game name is in our game name.
-fn same_game(guide: &str, ours: &str) -> bool {
-    let (g, o) = (words(guide), words(ours));
-    !g.is_empty() && g.iter().all(|w| o.iter().any(|x| x == w))
-}
-
-/// The "Game | First pick | Also try | Evidence" table of the guide. Online-only rows are left out.
-fn parse_table(readme: &str) -> Vec<[String; 4]> {
-    let mut rows = vec![];
-    let mut inside = false;
-    for line in readme.lines() {
-        let t = line.trim();
-        if !t.starts_with('|') { inside = false; continue; }
-        let cells: Vec<String> = t.trim_matches('|').split('|').map(|c| c.trim().replace("**", "")).collect();
-        if cells.len() >= 4 && cells[0] == "Game" && cells[1] == "First pick" { inside = true; continue; }
-        if !inside || cells.len() < 4 || cells[0].starts_with("--") || cells[0].contains('(') { continue; }
-        rows.push([cells[0].clone(), cells[1].clone(), cells[2].clone(), cells[3].clone()]);
-    }
-    rows
-}
-
-fn fork_key(f: &Value) -> Vec<String> {
-    let id = f["id"].as_str().unwrap_or("").to_lowercase();
-    let repo = f["repo"].as_str().unwrap_or("").to_lowercase();
-    let owner = repo.trim_start_matches("https://").split('/').nth(1).unwrap_or("").to_string();
-    let mut keys = vec![owner];
-    if id == "lichii" || id == "orchid" || id == "pokedinner" || id == "droplet" { keys.push(id.clone()); } else if let Some(first) = id.split('-').next() { if first != "eglantine" { keys.push(first.to_string()); } }
-    keys
-}
+const STATS: &str = "https://raw.githubusercontent.com/tom-tour/forkbay-compat/main/data/stats.json";
+pub const SITE: &str = "https://tom-tour.github.io/forkbay-compat/";
+/// NX2 Compat counts every 2 hours: read again after an hour.
+const FRESH_SECS: u64 = 3600;
 
 fn norm_repo(u: &str) -> String {
     u.to_lowercase().trim_end_matches('/').trim_end_matches(".git").to_string()
@@ -82,36 +19,12 @@ fn repo_of(e: &crate::emu::Emu) -> String {
     if e.source == "forgejo" { norm_repo(&format!("{}/{}", e.base, e.repo)) } else { norm_repo(&format!("https://github.com/{}", e.repo)) }
 }
 
-/// The repository and the ones it was published under before: the guide may still use an old address.
-pub fn repos_of(e: &crate::emu::Emu) -> Vec<String> {
+/// The repository and the ones it was published under before.
+fn repos_of(e: &crate::emu::Emu) -> Vec<String> {
     std::iter::once(repo_of(e)).chain(e.old_repos.iter().map(|r| norm_repo(&format!("https://github.com/{r}")))).collect()
 }
 
-/// Reads the fork names written in a table cell.
-fn picks(cell: &str, forks: &[Value], vendor: &str) -> Vec<Value> {
-    let lower = cell.to_lowercase();
-    let list = crate::emu::list();
-    let mut out: Vec<Value> = vec![];
-    for f in forks {
-        if !fork_key(f).iter().any(|k| !k.is_empty() && has_word(&lower, k)) { continue; }
-        let repo = norm_repo(f["repo"].as_str().unwrap_or(""));
-        let known = list.iter().find(|e| !e.repo.is_empty() && repos_of(e).contains(&repo)).map(|e| e.name.clone());
-        let installed = known.as_ref().is_some_and(|n| crate::emu::find_exe(&root().join(n)).is_some());
-        let gpu_ok = vendor.is_empty() || f["gpu"].as_array().is_none_or(|g| g.iter().any(|x| x.as_str().unwrap_or("").to_lowercase().contains(&vendor.to_lowercase())));
-        let platform = if cfg!(windows) { "windows" } else { "linux" };
-        let os_ok = f["platforms"].as_array().is_none_or(|p| p.iter().any(|x| x.as_str().unwrap_or("").to_lowercase().contains(platform)));
-        let can_add = repo.starts_with("https://github.com/");
-        let project = crate::projects::for_repo(std::slice::from_ref(&repo));
-        out.push(json!({ "id": f["id"], "name": f["name"], "repo": f["repo"], "known": known, "installed": installed, "gpuOk": gpu_ok, "osOk": os_ok, "canAdd": can_add, "confidence": f["confidence"], "project": project }));
-    }
-    out
-}
-
-fn has_word(text: &str, word: &str) -> bool {
-    text.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == word)
-}
-
-/// Graphics card maker, to filter the suggestions.
+/// Graphics card maker, named as NX2 Compat names it.
 pub fn gpu_vendor() -> String {
     let name = crate::sys::gpu_name().to_lowercase();
     for (k, v) in [("nvidia", "NVIDIA"), ("geforce", "NVIDIA"), ("radeon", "AMD"), ("amd", "AMD"), ("intel", "Intel")] {
@@ -120,60 +33,46 @@ pub fn gpu_vendor() -> String {
     String::new()
 }
 
-/// The advice of the reports for one game: the emulator to use when one is reliably playable, and an alert
-/// when the emulator chosen for the game reliably does not work, or another one is reliably playable.
-fn advice_for(file: &str, name: &str, current: &str, vendor: &str) -> Option<Value> {
-    let list = crate::projects::advice(crate::config::game_id(file).as_deref(), name, vendor)?;
-    let emus = crate::emu::list();
-    let of = |v: &Value| -> Option<String> {
-        let repos: Vec<String> = v["repos"].as_array()?.iter().filter_map(|r| r.as_str().map(norm_repo)).collect();
-        emus.iter().find(|e| !e.repo.is_empty() && repos_of(e).iter().any(|r| repos.contains(r))).map(|e| e.name.clone())
-    };
-    let mine = list.iter().find(|v| of(v).as_deref() == Some(current)).cloned();
-    let pick = list.iter().find(|v| v["verdict"] == "works").cloned().map(|mut p| {
-        let known = of(&p);
-        let installed = known.as_ref().is_some_and(|n| crate::emu::find_exe(&root().join(n)).is_some());
-        let repo = p["url"].as_str().unwrap_or("").to_string();
-        p["known"] = json!(known);
-        p["installed"] = json!(installed);
-        p["canAdd"] = json!(repo.starts_with("https://github.com/"));
-        p
-    });
-    let fails = mine.as_ref().is_some_and(|m| m["verdict"] == "fails");
-    let better = pick.as_ref().is_some_and(|p| p["known"].as_str() != Some(current) && mine.as_ref().is_none_or(|m| m["verdict"] != "works"));
-    let alert = if fails { "fails" } else if better { "better" } else { "" };
-    // Every emulator counted, for the dots under the game.
-    let all: Vec<Value> = list.iter().map(|v| json!({ "name": v["name"], "known": of(v), "verdict": v["verdict"], "share": v["share"], "good": v["good"],
-        "n": v["n"], "nEff": v["nEff"], "low": v["low"], "high": v["high"], "onGpu": v["onGpu"] })).collect();
-    Some(json!({ "pick": pick, "current": mine, "alert": alert, "counted": list.len(), "all": all }))
+fn os_name() -> &'static str {
+    if cfg!(windows) { "Windows" } else if cfg!(target_os = "macos") { "macOS" } else { "Linux" }
 }
 
-pub fn recommendations() -> Result<Value> {
-    // The guide is only a fallback now: the reports of every source come first.
-    let (forks_doc, reports, readme, offline) = load().unwrap_or((Value::Null, Value::Null, String::new(), true));
-    let forks = forks_doc["forks"].as_array().cloned().unwrap_or_default();
-    let vendor = gpu_vendor();
-    let rows = parse_table(&readme);
-    let empty = vec![];
-    let all_reports = reports["reports"].as_array().unwrap_or(&empty);
-    let mut games = serde_json::Map::new();
-    let settings = load_settings();
-    for file in rom_files() {
-        let name = display_name(&file);
-        let advice = advice_for(&file, &name, &game_emulator(&settings, &file), &vendor);
-        let Some(row) = rows.iter().find(|r| same_game(&r[0], &name)) else {
-            if advice.is_some() { games.insert(file, json!({ "advice": advice, "first": [], "also": [] })); }
-            continue;
-        };
-        let related: Vec<&Value> = all_reports.iter().filter(|r| same_game(&r["game"].as_str().unwrap_or("").replace(" remake", ""), &name)).collect();
-        let same_gpu = related.iter().filter(|r| r["gpu_vendor"].as_str() == Some(vendor.as_str())).count();
-        games.insert(file, json!({ "guideName": row[0], "first": picks(&row[1], &forks, &vendor), "also": picks(&row[2], &forks, &vendor), "evidence": row[3], "reports": related.len(), "reportsSameGpu": same_gpu, "advice": advice }));
+/// The emulator of NX2 Compat each of the player's emulators is, by its repository.
+fn mine(counted: &Map<String, Value>) -> Map<String, Value> {
+    let mut out = Map::new();
+    for e in crate::emu::list().iter().filter(|e| !e.repo.is_empty()) {
+        let repos = repos_of(e);
+        let Some((id, _)) = counted.iter().find(|(_, c)| c["repos"].as_array().is_some_and(|l| l.iter().any(|r| r.as_str().is_some_and(|r| repos.contains(&norm_repo(r)))))) else { continue };
+        let installed = crate::emu::find_exe(&root().join(&e.name)).is_some();
+        // Several of the player's emulators can be the same project: the installed one wins.
+        if out.get(id).is_some_and(|v: &Value| v["installed"] == true) { continue; }
+        out.insert(id.clone(), json!({ "emu": e.name, "installed": installed, "build": if installed { crate::emu::installed(&e.name) } else { String::new() } }));
     }
-    let catalogue: Vec<Value> = {
-        let known: Vec<String> = crate::emu::list().iter().filter(|e| !e.repo.is_empty()).flat_map(repos_of).collect();
-        forks.iter().filter(|f| { let r = norm_repo(f["repo"].as_str().unwrap_or("")); !known.contains(&r) && r.starts_with("https://github.com/") })
-            .filter(|f| { let p = if cfg!(windows) { "windows" } else { "linux" }; f["platforms"].as_array().is_some_and(|l| l.iter().any(|x| x.as_str().unwrap_or("").to_lowercase().contains(p))) })
-            .map(|f| json!({ "name": f["name"], "repo": f["repo"], "bestFor": f["best_for"], "notes": f["notes"], "confidence": f["confidence"] })).collect()
-    };
-    Ok(json!({ "updated": forks_doc["updated"], "offline": offline, "gpu": vendor, "games": games, "catalogue": catalogue, "guide": GUIDE_URL }))
+    out
+}
+
+pub fn data() -> Result<Value> {
+    let stats = crate::net::get_json_cached(STATS, FRESH_SECS).unwrap_or(Value::Null);
+    let counted = stats["emulators"].as_object().cloned().unwrap_or_default();
+    let mine = mine(&counted);
+    let games: Map<String, Value> = rom_files().into_iter().map(|f| {
+        let v = json!({ "name": display_name(&f), "ids": crate::config::game_id(&f).into_iter().collect::<Vec<_>>() });
+        (f, v)
+    }).collect();
+    // The emulators NX2 Compat counts that the player does not have yet and can add from GitHub, on this system.
+    let catalogue: Vec<Value> = counted.iter().filter(|(id, c)| {
+        !mine.contains_key(*id) && c["platforms"].as_array().is_some_and(|p| p.iter().any(|x| x.as_str() == Some(os_name()) || (os_name() == "Linux" && x.as_str() == Some("Steam Deck"))))
+            && c["repos"][0].as_str().is_some_and(|r| r.starts_with("https://github.com/"))
+    }).map(|(id, c)| json!({ "id": id, "name": c["name"], "repo": c["repos"][0] })).collect();
+    Ok(json!({ "stats": stats, "hw": { "gpu": gpu_vendor(), "os": os_name() }, "mine": mine, "games": games, "catalogue": catalogue, "site": SITE }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repositories_compare_without_case_or_ending() {
+        assert_eq!(norm_repo("https://github.com/Zortos293/Lichii.git/"), "https://github.com/zortos293/lichii");
+    }
 }

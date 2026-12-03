@@ -65,7 +65,7 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
         "set_language" => { let mut s = load_settings(); s.language = s_arg(a, "language"); save_settings(&s)?; i18n::page_locale() }
         "locale" => i18n::page_locale(),
         "accept_terms" => { let mut s = load_settings(); s.terms_accepted = 1; save_settings(&s)?; json!({}) }
-        "compat" => compat::recommendations()?,
+        "compat" => compat::data()?,
         "notices" => json!({ "text": include_str!("../assets/THIRD-PARTY.txt") }),
         "set_auto_update" => { let mut s = load_settings(); s.auto_update_check = a["enabled"].as_bool().unwrap_or(true); save_settings(&s)?; json!({}) }
         "about" => json!({ "version": update::version(), "license": include_str!("../LICENSE"), "repo": update::REPO_URL, "kofi": update::KOFI_URL }),
@@ -145,13 +145,6 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
             msg(art::fetch(art::Choice { kinds, source, replace, file: s_arg(a, "file") })?)
         }
         "game_images" => art::images(&s_arg(a, "file")),
-        "game_reports" => {
-            let file = s_arg(a, "file");
-            let emulator = game_emulator(&load_settings(), &file);
-            let (played, _) = crate::playtime::Times::read().of(&file);
-            let name = display_name(&file);
-            reports::game(&reports::Setup { name: &name, id: config::game_id(&file), emulator: &emulator, build: &emu::installed(&emulator), played })
-        }
         "remove_image" => { art::remove_image(&s_arg(a, "file"), &s_arg(a, "kind"))?; json!({}) }
         "emu_settings_get" => config::get(),
         "emu_settings_set" => { config::set(&s_arg(a, "key"), a["value"].as_u64().ok_or_else(|| anyhow!("Valeur refusée."))?)?; json!({}) }

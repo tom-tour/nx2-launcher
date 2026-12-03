@@ -13,7 +13,7 @@ One window for your Switch 2 emulators on Windows and Linux: launch games, keep 
 
 ![The games library: sort, search, then a game's settings, images and player reports](docs/screenshots/library.gif)
 
-**Sort and search your games, then open a game for its own settings, its images and the latest player reports**
+**Sort and search your games, then open a game for its own settings, its images and what the reports say of each emulator**
 
 ![The Controller page: every controller type, the controls used in NX2 Launcher, and the shortcuts](docs/screenshots/controller.gif)
 
@@ -49,13 +49,10 @@ One window for your Switch 2 emulators on Windows and Linux: launch games, keep 
 - **Controller page:** set your controls once for every emulator, the way their own Controls window does it: 8 players, controller type, buttons filled in from the controller you pick, each control set by pressing it, stick deadzone and range, motion, vibration, input profiles, and a profile per game. Controls light up as you press them. NX2 Launcher reads controllers with the same SDL release as the emulators, so what it writes works in all of them. Before each game, controls set with a controller that is not plugged in move to a plugged-in one of the same model.
 - **Shortcuts for every emulator:** pause, TV or handheld mode, volume, speed, screenshot, fullscreen, stop and quit, on the keyboard and as a button combination on the controller (HOME + a button). Set them once in the Controller page, and every emulator uses them.
 - **Play time:** NX2 Launcher counts the time you spend in each game and shows it with the date of your last game, in the list and in the game sheet. The list can be searched, and sorted by name, last game or play time.
-- **Game reports:** the game sheet shows the latest player reports from the [Lichii report site](https://lichii.zortos.me), and can show only those made with your graphics card brand. A button opens [NX2 Compat](https://tom-tour.github.io/forkbay-compat/), which gathers the reports of every source, and another sends your own report, with the game, emulator, version, graphics card, system and play time already filled in.
-- **Projects per game:** the same tab lists the native ports (recompiled, no emulator needed) and the emulators made for the game, and what the [switch2e](https://switch2e.com) directory lists for it. Each project shows when its code last changed, read every day by NX2 Compat, here and on the Emulators page when it has not changed for 2 weeks. It is a fact, not a verdict: a project that changes often is not always better.
-- **What the reports say:** the same tab counts the reports of every source NX2 Compat reads (the Lichii report site, the Eglantine wiki, wichforks, players and the issues of Eglantine, Lichii, Orchid, Banana Native and PokeDinner), per emulator and for your graphics card maker. A share comes with its range, and "Reliable" is only written when there are enough reports to conclude.
+- **Which emulator for each game:** under each game, a discreet row of dots, one per emulator the reports of every source count for it: green playable, orange not sure yet, grey too few reports, red does not work, with the share of good results. It is worked out for your own build and your graphics card and system, by the same code as [NX2 Compat](https://tom-tour.github.io/forkbay-compat/). When nothing is known about a game, it says so. A click opens the Reports tab of the game: per emulator, the share and its range, the number of reports, the hardware and the build it is based on, the last builds, and a button to install, use or add the emulator.
 - **Game details:** the gear on a cover opens the game's settings and images.
 - **Console and picture settings:** game language, region, handheld or TV mode, resolution, vertical sync, speed limit, graphics engine and volume, on the **Emulators** page for all your games, or for one game only from its details.
 - **Running games:** a game in progress shows as running, with a button to close it.
-- **Per-game advice:** under each game, a coloured dot per emulator the reports count (green reliably playable, red reliably not, orange mixed, grey too few reports) with its share and number of reports, then the emulator the reports of every source show as reliably playable, for your graphics card maker when there are reports for it, with a button to install or use it. When the emulator chosen for a game reliably does not work, or another one reliably works, the game says so and a message tells you once. Read again every hour. When the reports cannot conclude, the [wichforks](https://github.com/riyadhHDA/wichforks) community guide is shown instead, filtered by your graphics card. You choose; nothing changes on its own.
 - **Cloud saves (optional):** syncs before and after each play session, with a choice of version when both sides changed.
 - **Languages:** English, French and Simplified Chinese, following your system language. [Adding one](locales/README.md) takes a single file.
 - **Self-updates** from GitHub releases, with an About page for the license and links.
@@ -100,9 +97,8 @@ On Windows, secrets are encrypted for your account. On Linux, they stay in a set
 
 There is no account, no analytics and no tracking. As with any web request, the services below can see your IP address.
 
-- **At startup, then every hour:** the tool downloads the wichforks guide and the statistics of NX2 Compat from GitHub and, unless you turn off **Check at startup**, looks for a new version of itself on GitHub.
+- **At startup, then every hour:** the tool downloads the counts of NX2 Compat from GitHub (numbers only) and, unless you turn off **Check at startup**, looks for a new version of itself on GitHub.
 - **Emulators:** it asks each emulator's source for its latest version (GitHub or `git.eden-emu.dev`), and downloads a release when you ask it to.
-- **Game sheet, Reports tab:** the Lichii report site, the project list of NX2 Compat (on GitHub) and the switch2e directory, kept for a few hours.
 - **Only if you set them up:** SteamGridDB for covers, and Google Drive for cloud saves.
 - **Bug reports:** you see the full text first, and it is only sent if you submit it in your browser.
 
@@ -124,7 +120,7 @@ The program is new and not code-signed, so an antivirus can flag it by mistake, 
 
 ## Credits
 
-This tool builds on the work of the Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet and Eglantine Steam Deck projects, the [wichforks](https://github.com/riyadhHDA/wichforks) community guide (MIT) and SteamGridDB. The licenses of the bundled libraries are in [assets/THIRD-PARTY.txt](assets/THIRD-PARTY.txt) and on the About page.
+This tool builds on the work of the Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet and Eglantine Steam Deck projects, the [Lichii report site](https://lichii.zortos.me) and the [wichforks](https://github.com/riyadhHDA/wichforks) reports (MIT) and SteamGridDB. The licenses of the bundled libraries are in [assets/THIRD-PARTY.txt](assets/THIRD-PARTY.txt) and on the About page.
 
 Report bugs in the tool through its **Report a bug** page. Problems inside a game should go to the emulator's own project. For security problems, see [SECURITY.md](SECURITY.md). To help, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -159,13 +155,10 @@ Les captures d'écran sont [en haut de la page](#nx2-launcher).
 - **Page Manette :** règle tes contrôles une fois pour tous les émulateurs, comme le fait leur propre fenêtre Contrôles : 8 joueurs, type de manette, touches remplies selon la manette choisie, chaque touche réglée en appuyant dessus, zone morte et portée des sticks, gyroscope, vibrations, profils, et un profil par jeu. Les touches s'allument quand tu appuies. NX2 Launcher lit les manettes avec la même version de SDL que les émulateurs : ce qu'il écrit marche dans tous. Avant chaque partie, des contrôles réglés avec une manette qui n'est pas branchée passent à une manette branchée du même modèle.
 - **Raccourcis pour tous les émulateurs :** pause, mode TV ou portable, volume, vitesse, capture d'écran, plein écran, arrêter et quitter, au clavier et en combinaison de boutons sur la manette (HOME + un bouton). Règle-les une fois dans la page Manette, et tous les émulateurs s'en servent.
 - **Temps de jeu :** NX2 Launcher compte le temps passé dans chaque jeu et l'affiche avec la date de ta dernière partie, dans la liste et dans la fiche du jeu. La liste se cherche, et se trie par nom, dernière partie ou temps de jeu.
-- **Rapports de jeu :** la fiche du jeu montre les derniers rapports de joueurs du [site de rapports de Lichii](https://lichii.zortos.me), et peut n'afficher que ceux faits avec ta marque de carte graphique. Un bouton ouvre [NX2 Compat](https://tom-tour.github.io/forkbay-compat/), qui rassemble les rapports de toutes les sources, et un autre envoie ton propre rapport, avec le jeu, l'émulateur, la version, la carte graphique, le système et le temps de jeu déjà remplis.
-- **Projets par jeu :** le même onglet liste les portages natifs (recompilés, sans émulateur) et les émulateurs faits pour le jeu, et ce que l'annuaire [switch2e](https://switch2e.com) liste pour lui. Chaque projet indique quand son code a changé pour la dernière fois, lu chaque jour par NX2 Compat, ici et dans la page Émulateurs quand il n'a pas changé depuis 2 semaines. C'est un fait, pas un verdict : un projet qui change souvent n'est pas forcément meilleur.
-- **Ce que disent les rapports :** le même onglet compte les rapports de toutes les sources lues par NX2 Compat (site de rapports Lichii, wiki Eglantine, wichforks, joueurs, et les tickets d'Eglantine, Lichii, Orchid, Banana Native et PokeDinner), par émulateur et pour ta marque de carte graphique. Une part est donnée avec sa fourchette, et « Fiable » n'est écrit que s'il y a assez de rapports pour conclure.
+- **Quel émulateur pour chaque jeu :** sous chaque jeu, une ligne discrète de points, un par émulateur compté dans les rapports de toutes les sources : vert jouable, orange pas encore sûr, gris trop peu de rapports, rouge ne marche pas, avec la part de bons résultats. C'est calculé pour ton propre build, ta carte graphique et ton système, par le même code que [NX2 Compat](https://tom-tour.github.io/forkbay-compat/). Quand rien n'est connu pour un jeu, il le dit. Un clic ouvre l'onglet Rapports du jeu : pour chaque émulateur, la part et sa fourchette, le nombre de rapports, le matériel et le build sur lesquels c'est fondé, les derniers builds, et un bouton pour installer, utiliser ou ajouter l'émulateur.
 - **Fiche du jeu :** l'engrenage sur une jaquette ouvre les réglages et les images du jeu.
 - **Réglages de console et d'image :** langue des jeux, région, mode portable ou TV, résolution, synchronisation verticale, limite de vitesse, moteur graphique et volume, dans la page **Émulateurs** pour tous tes jeux, ou pour un seul jeu depuis sa fiche.
 - **Jeux en cours :** un jeu lancé est indiqué comme en cours, avec un bouton pour le fermer.
-- **Conseils par jeu :** sous chaque jeu, un point de couleur par émulateur compté dans les rapports (vert fiable pour jouer, rouge ne marche pas de façon fiable, orange partagé, gris pas assez de rapports) avec sa part et son nombre de rapports, puis l'émulateur que les rapports de toutes les sources montrent fiable pour jouer, pour ta marque de carte graphique quand il y a des rapports pour elle, avec un bouton pour l'installer ou l'utiliser. Quand l'émulateur choisi pour un jeu ne marche pas de façon fiable, ou qu'un autre marche de façon fiable, le jeu l'indique et un message te prévient une fois. Relu toutes les heures. Quand les rapports ne permettent pas de conclure, c'est le guide communautaire [wichforks](https://github.com/riyadhHDA/wichforks) qui s'affiche, filtré selon ta carte graphique. C'est toi qui choisis, rien ne change tout seul.
 - **Sauvegardes dans le cloud (facultatives) :** synchronise avant et après chaque partie, et te laisse choisir si les deux versions ont changé.
 - **Langues :** anglais, français et chinois simplifié, selon la langue de ton système. [En ajouter une](locales/README.md) demande un seul fichier.
 - **Mise à jour de l'outil lui-même** depuis les versions publiées sur GitHub, avec une page À propos pour la licence et les liens.
@@ -210,9 +203,8 @@ Sous Windows, les secrets sont chiffrés pour ton compte. Sous Linux, ils resten
 
 Il n'y a ni compte, ni statistiques, ni pistage. Comme pour toute requête web, les services ci-dessous peuvent voir ton adresse IP.
 
-- **Au démarrage, puis toutes les heures :** l'outil télécharge le guide wichforks et les statistiques de NX2 Compat depuis GitHub et, sauf si tu désactives **Vérifier au démarrage**, cherche une nouvelle version de lui-même sur GitHub.
+- **Au démarrage, puis toutes les heures :** l'outil télécharge les comptes de NX2 Compat depuis GitHub (seulement des nombres) et, sauf si tu désactives **Vérifier au démarrage**, cherche une nouvelle version de lui-même sur GitHub.
 - **Émulateurs :** il demande à la source de chaque émulateur sa dernière version (GitHub ou `git.eden-emu.dev`), et télécharge une version quand tu le lui demandes.
-- **Fiche du jeu, onglet Rapports :** le site de rapports de Lichii, la liste des projets de NX2 Compat (sur GitHub) et l'annuaire switch2e, gardés quelques heures.
 - **Seulement si tu les configures :** SteamGridDB pour les jaquettes, et Google Drive pour les sauvegardes dans le cloud.
 - **Rapports de bug :** tu vois d'abord tout le texte, et il n'est envoyé que si tu le soumets dans ton navigateur.
 
@@ -234,7 +226,7 @@ Le programme est récent et n'est pas signé : un antivirus peut le signaler par
 
 ## Remerciements
 
-Cet outil repose sur le travail des projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, du guide communautaire [wichforks](https://github.com/riyadhHDA/wichforks) (MIT) et de SteamGridDB. Les licences des bibliothèques incluses sont dans [assets/THIRD-PARTY.txt](assets/THIRD-PARTY.txt) et sur la page À propos.
+Cet outil repose sur le travail des projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, du [site de rapports de Lichii](https://lichii.zortos.me) et des rapports [wichforks](https://github.com/riyadhHDA/wichforks) (MIT) et de SteamGridDB. Les licences des bibliothèques incluses sont dans [assets/THIRD-PARTY.txt](assets/THIRD-PARTY.txt) et sur la page À propos.
 
 Les bugs de l'outil se signalent ici, via sa page **Signaler un bug**. Les problèmes dans un jeu concernent le projet de l'émulateur. Pour les problèmes de sécurité, consulte [SECURITY.md](SECURITY.md). Pour participer, consulte [CONTRIBUTING.md](CONTRIBUTING.md).
 
