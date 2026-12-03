@@ -43,15 +43,59 @@ fn normalize(t: &str) -> String {
     Regex::new(r"(?m)^(Paths\\recentFiles)=[^\r\n]*").unwrap().replace_all(&t, "${1}=").into_owned()
 }
 
-pub fn local_hash(data: &Path) -> Result<String> {
-    let mut parts = vec![];
+/// Each synced file with its checksum (the settings file as it is sent: without the paths of this PC).
+fn local_entries(data: &Path) -> Result<Vec<(String, String)>> {
+    let mut out = vec![];
     for rel in sync_files(data) {
         let full = data.join(&rel);
         let h = if rel == "config/qt-config.ini" { sha256_hex(normalized_config(&full)?.as_bytes()) } else { sha256_file(&full)? };
-        parts.push(format!("{}|{h}", rel.to_lowercase()));
+        out.push((rel, h));
     }
+    Ok(out)
+}
+
+/// The files of an archive sent by NX2 Launcher, with their checksums.
+fn zip_entries(zip_path: &Path) -> Result<Vec<(String, String)>> {
+    let mut z = zip::ZipArchive::new(fs::File::open(zip_path)?)?;
+    let mut out = vec![];
+    for i in 0..z.len() {
+        let mut f = z.by_index(i)?;
+        if f.is_dir() { continue; }
+        let mut b = vec![];
+        f.read_to_end(&mut b)?;
+        out.push((f.name()?.replace('\\', "/"), sha256_hex(&b)));
+    }
+    Ok(out)
+}
+
+fn hash_of<'a>(entries: impl Iterator<Item = &'a (String, String)>) -> String {
+    let mut parts: Vec<String> = entries.map(|(rel, h)| format!("{}|{h}", rel.to_lowercase())).collect();
     parts.sort();
-    Ok(sha256_hex(parts.join("\n").as_bytes()))
+    sha256_hex(parts.join("\n").as_bytes())
+}
+
+pub fn local_hash(data: &Path) -> Result<String> {
+    Ok(hash_of(local_entries(data)?.iter()))
+}
+
+/// What a synced file belongs to, so that two PCs that changed different games are not a conflict:
+/// a game (its saves and its own settings, by program id), the user profile, or the common settings.
+fn group_of(rel: &str) -> String {
+    let l = rel.to_lowercase();
+    let parts: Vec<&str> = l.split('/').collect();
+    if parts.len() >= 7 && parts[..3] == ["nand", "user", "save"] { return format!("game:{}", parts[5]); }
+    if l.starts_with("nand/user/save/") { return format!("save:{l}"); }
+    if l.starts_with("nand/system/save/") { return "profile".into(); }
+    if let Some(name) = l.strip_prefix("config/custom/") { return format!("game:{}", name.trim_end_matches(".ini")); }
+    "settings".into()
+}
+
+type Groups = std::collections::BTreeMap<String, String>;
+
+fn groups(entries: &[(String, String)]) -> Groups {
+    let mut by: std::collections::BTreeMap<String, Vec<&(String, String)>> = Default::default();
+    for e in entries { by.entry(group_of(&e.0)).or_default().push(e); }
+    by.into_iter().map(|(g, l)| (g, hash_of(l.into_iter()))).collect()
 }
 
 fn local_date(data: &Path) -> u64 {
@@ -60,12 +104,16 @@ fn local_date(data: &Path) -> u64 {
     files.iter().filter_map(|f| f.metadata().ok()?.modified().ok()).filter_map(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).max().unwrap_or(0)
 }
 
-fn state_get(data: &Path) -> String {
-    fs::read_to_string(data.join("sync-state.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["lastHash"].as_str().map(str::to_string)).unwrap_or_default()
+/// The version of the last exchange: its checksum, and the checksum of each game in it (None before 0.23).
+fn state_get(data: &Path) -> (String, Option<Groups>) {
+    let v: Value = fs::read_to_string(data.join("sync-state.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+    (v["lastHash"].as_str().unwrap_or_default().to_string(), serde_json::from_value(v["groups"].clone()).ok())
 }
 
+/// Written once the local version is the one of the cloud.
 fn state_set(data: &Path, hash: &str) -> Result<()> {
-    fs::write(data.join("sync-state.json"), json!({ "lastHash": hash }).to_string())?;
+    let entries = local_entries(data)?;
+    fs::write(data.join("sync-state.json"), json!({ "lastHash": hash, "groups": groups(&entries) }).to_string())?;
     Ok(())
 }
 
@@ -285,22 +333,96 @@ fn download(s: &Settings, data: &Path, meta: &Meta) -> Result<()> {
 
 pub enum Choice { Local, Remote, Cancel }
 
-/// Compares local, remote and the state known at the last exchange.
-pub fn sync(s: &Settings, resolve: &dyn Fn(u64, u64, &str) -> Choice) -> Result<&'static str> {
+/// Compares local, remote and the state known at the last exchange. When both changed, it goes game by game: what
+/// changed on one side only is taken from that side, and only a game changed on both sides is asked about.
+/// `resolve(what, local date, remote date, other PC)`.
+pub fn sync(s: &Settings, resolve: &dyn Fn(&str, u64, u64, &str) -> Choice) -> Result<&'static str> {
     if crate::emu::any_running() { bail!("Un émulateur est ouvert : synchronisation impossible pour l'instant."); }
     let data = data_path();
     let meta = remote_meta(s)?;
     let local = local_hash(&data)?;
-    let base = state_get(&data);
+    let (base, base_groups) = state_get(&data);
     let Some(meta) = meta else { upload(s, &data, &local)?; return Ok("uploaded") };
-    if meta.hash == local { if base != local { state_set(&data, &local)?; } return Ok("none"); }
+    if meta.hash == local { if base != local || base_groups.is_none() { state_set(&data, &local)?; } return Ok("none"); }
     if base == local { download(s, &data, &meta)?; return Ok("downloaded"); }
     if base == meta.hash { upload(s, &data, &local)?; return Ok("uploaded"); }
-    match resolve(local_date(&data), meta.saved_at.parse().unwrap_or(0), &meta.machine) {
-        Choice::Local => { upload(s, &data, &local)?; Ok("uploaded") }
-        Choice::Remote => { download(s, &data, &meta)?; Ok("downloaded") }
-        Choice::Cancel => Ok("cancelled"),
+    let remote_date = meta.saved_at.parse().unwrap_or(0);
+    // Before 0.23 only the whole was known: one question for everything, once.
+    let Some(base_groups) = base_groups else {
+        return match resolve("", local_date(&data), remote_date, &meta.machine) {
+            Choice::Local => { upload(s, &data, &local)?; Ok("uploaded") }
+            Choice::Remote => { download(s, &data, &meta)?; Ok("downloaded") }
+            Choice::Cancel => Ok("cancelled"),
+        };
+    };
+    let w = work_dir()?;
+    let r = merge(s, &data, &meta, &base_groups, remote_date, &w, resolve);
+    let _ = fs::remove_dir_all(&w);
+    r
+}
+
+fn merge(s: &Settings, data: &Path, meta: &Meta, base: &Groups, remote_date: u64, w: &Path, resolve: &dyn Fn(&str, u64, u64, &str) -> Choice) -> Result<&'static str> {
+    let z = w.join("remote.zip");
+    receive_remote(s, meta, &z)?;
+    let remote_entries = zip_entries(&z)?;
+    if !meta.hash.is_empty() && hash_of(remote_entries.iter()) != meta.hash { bail!("Version du cloud incomplète : contenu différent de sa description. Rien n'a été changé."); }
+    let local_entries = local_entries(data)?;
+    let (l, r) = (groups(&local_entries), groups(&remote_entries));
+    let mut take = vec![];
+    let mut ask = vec![];
+    for g in l.keys().chain(r.keys()).collect::<std::collections::BTreeSet<_>>() {
+        let (lg, rg, bg) = (l.get(g), r.get(g), base.get(g));
+        if lg == rg || rg == bg { continue; }
+        if lg == bg { take.push(g.clone()); }
+        // The common settings changed on both PCs (each one its own controller, for instance): this PC keeps its own.
+        else if g != "settings" { ask.push(g.clone()); }
     }
+    for g in ask {
+        let local_date = local_entries.iter().filter(|e| group_of(&e.0) == g).filter_map(|e| data.join(&e.0).metadata().ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).max().unwrap_or(0);
+        match resolve(&group_name(&g), local_date, remote_date, &meta.machine) {
+            Choice::Local => {}
+            Choice::Remote => take.push(g),
+            Choice::Cancel => return Ok("cancelled"),
+        }
+    }
+    if !take.is_empty() { install_groups(&z, data, &take, &local_entries, s.sync.keep_backups)?; }
+    let now = local_hash(data)?;
+    if now == meta.hash { state_set(data, &now)?; return Ok("downloaded"); }
+    upload(s, data, &now)?;
+    Ok(if take.is_empty() { "uploaded" } else { "merged" })
+}
+
+/// Puts the cloud version of these games in place, after a copy of the local version; rolls back on an error.
+fn install_groups(zip_path: &Path, data: &Path, take: &[String], local: &[(String, String)], keep: u32) -> Result<()> {
+    let backup = backup_local(data, keep)?;
+    let attempt = (|| -> Result<()> {
+        for (rel, _) in local.iter().filter(|e| take.contains(&group_of(&e.0))) { fs::remove_file(data.join(rel))?; }
+        let mut z = zip::ZipArchive::new(fs::File::open(zip_path)?)?;
+        for i in 0..z.len() {
+            let mut f = z.by_index(i)?;
+            if f.is_dir() || !take.contains(&group_of(&f.name()?)) { continue; }
+            let Some(rel) = f.enclosed_name() else { continue };
+            let to = data.join(rel);
+            fs::create_dir_all(to.parent().unwrap_or(data))?;
+            std::io::copy(&mut f, &mut fs::File::create(&to)?)?;
+        }
+        set_config_paths(data)
+    })();
+    if let Err(e) = attempt {
+        let _ = clear_synced(data);
+        copy_tree(&backup, data, true)?;
+        set_config_paths(data)?;
+        bail!("Remplacement annulé, version locale restaurée : {e}");
+    }
+    Ok(())
+}
+
+/// What a group is, for a person: the game's name when it is in the list.
+fn group_name(g: &str) -> String {
+    if g == "profile" { return crate::i18n::t("le profil (utilisateur et avatar)"); }
+    let Some(id) = g.strip_prefix("game:") else { return g.trim_start_matches("save:").to_string() };
+    crate::games::rom_files().iter().find(|f| crate::config::game_id(f).is_some_and(|x| x.eq_ignore_ascii_case(id)))
+        .map(|f| crate::games::display_name(f)).unwrap_or_else(|| id.to_uppercase())
 }
 
 pub fn format_date(secs: u64) -> String {
@@ -324,7 +446,7 @@ pub fn format_date(secs: u64) -> String {
 }
 
 /// Conflict question: both dates, and the user chooses.
-pub fn ask_conflict(local: u64, remote: u64, machine: &str, can_cancel: bool) -> Choice {
+pub fn ask_conflict(what: &str, local: u64, remote: u64, machine: &str, can_cancel: bool) -> Choice {
     // Scripted answer for the automated tests.
     match std::env::var("FORKBAY_CONFLICT").as_deref() {
         Ok("local") => return Choice::Local,
@@ -334,7 +456,11 @@ pub fn ask_conflict(local: u64, remote: u64, machine: &str, can_cancel: bool) ->
     }
     use crate::i18n::t;
     let (a, b, c) = (t("Garder la version locale"), t("Garder la version du cloud"), t("Annuler"));
-    let text = t(&format!("Les deux versions ont changé depuis la dernière synchronisation.\n\nVersion locale (ce PC) : {}\nVersion du cloud ({machine}) : {}\n\nCelle que tu ne gardes pas est remplacée. Si c'est la version locale, une copie reste dans Save Backups.", format_date(local), format_date(remote)));
+    let text = if what.is_empty() {
+        t(&format!("Les deux versions ont changé depuis la dernière synchronisation.\n\nVersion locale (ce PC) : {}\nVersion du cloud ({machine}) : {}\n\nCelle que tu ne gardes pas est remplacée. Si c'est la version locale, une copie reste dans Save Backups.", format_date(local), format_date(remote)))
+    } else {
+        t(&format!("{what} a changé sur ce PC et sur {machine} depuis la dernière synchronisation.\n\nSur ce PC : {}\nDans le cloud : {}\n\nLes autres jeux sont déjà synchronisés. Pour celui-ci, la version que tu ne gardes pas est remplacée. Si c'est celle de ce PC, une copie reste dans Save Backups.", format_date(local), format_date(remote)))
+    };
     let buttons = if can_cancel { rfd::MessageButtons::YesNoCancelCustom(a.clone(), b.clone(), c) } else { rfd::MessageButtons::OkCancelCustom(a.clone(), b.clone()) };
     let r = rfd::MessageDialog::new().set_title(t("NX2 Launcher : conflit de sauvegarde")).set_description(text).set_level(rfd::MessageLevel::Warning).set_buttons(buttons).show();
     match r {
@@ -352,6 +478,15 @@ mod tests {
         let b = "nand_directory=/home/b/nand\nPaths\\recentFiles=\nPaths\\gamedirs\\4\\path=/home/b/Roms\nresolution_setup=2\n";
         assert_eq!(super::normalize(a), super::normalize(b));
         assert_ne!(super::normalize(a), super::normalize(&b.replace("resolution_setup=2", "resolution_setup=3")));
+    }
+
+    #[test]
+    fn files_are_grouped_by_game() {
+        use super::group_of;
+        assert_eq!(group_of("nand/user/save/0000000000000000/ABCD/0100F8F0000A2000/file.bin"), "game:0100f8f0000a2000");
+        assert_eq!(group_of("config/custom/0100F8F0000A2000.ini"), "game:0100f8f0000a2000");
+        assert_eq!(group_of("nand/system/save/8000000000000010/su/avators/x"), "profile");
+        assert_eq!(group_of("config/qt-config.ini"), "settings");
     }
 
     #[test]

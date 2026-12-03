@@ -103,7 +103,7 @@ fn launch(game: Option<&str>, forced: Option<&str>) -> Result<()> {
     }
     let do_sync = s.sync.enabled && idle;
     if do_sync {
-        match cloud::sync(&s, &|l, d, m| cloud::ask_conflict(l, d, m, true)) {
+        match cloud::sync(&s, &|w, l, d, m| cloud::ask_conflict(w, l, d, m, true)) {
             Ok("cancelled") => return Ok(()),
             Ok(_) => {}
             Err(e) => {
@@ -113,7 +113,7 @@ fn launch(game: Option<&str>, forced: Option<&str>) -> Result<()> {
     }
     emu::run(&emu_name, path.as_deref(), &game.map(game_key_for).unwrap_or_default())?;
     if do_sync {
-        if let Err(e) = cloud::sync(&load_settings(), &|l, d, m| cloud::ask_conflict(l, d, m, false)) {
+        if let Err(e) = cloud::sync(&load_settings(), &|w, l, d, m| cloud::ask_conflict(w, l, d, m, false)) {
             notify(&format!("Envoi vers le cloud impossible :\n{e}\n\nTa sauvegarde reste bien sur ce PC et sera envoyée à la prochaine synchronisation."));
         }
     }

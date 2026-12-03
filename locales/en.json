@@ -1548,6 +1548,22 @@
   [
    "^Aucun vote envoyé depuis ce PC\\.$",
    "No vote was sent from this PC."
+  ],
+  [
+   "(?s)^(.+) a changé sur ce PC et sur (.+) depuis la dernière synchronisation\\.\\n\\nSur ce PC : (.*)\\nDans le cloud : (.*)\\n\\nLes autres jeux.*$",
+   "$1 changed on this PC and on $2 since the last sync.\n\nOn this PC: $3\nIn the cloud: $4\n\nThe other games are already synced. For this one, the version you do not keep is replaced. If it is the one of this PC, a copy stays in Save Backups."
+  ],
+  [
+   "^Synchronisé jeu par jeu : les changements de ce PC sont envoyés, ceux du cloud installés\\. Une copie de la version locale est dans Save Backups\\.$",
+   "Synced game by game: the changes of this PC are sent, those of the cloud installed. A copy of the local version is in Save Backups."
+  ],
+  [
+   "^le profil \\(utilisateur et avatar\\)$",
+   "the profile (user and avatar)"
+  ],
+  [
+   "^Version du cloud incomplète : contenu différent de sa description\\. Rien n'a été changé\\.$",
+   "Incomplete cloud version: its content differs from its description. Nothing was changed."
   ]
  ],
  "categories": {

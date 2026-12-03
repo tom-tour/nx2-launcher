@@ -94,8 +94,17 @@ Check 'B content' ((Get-Content "$rootB\Data\nand\user\save\0\P\T1\a.bin") -eq '
 $sb = "$rootB\Data\nand\user\save\0\P\T1\a.bin"; [IO.File]::WriteAllText($s, 'A-3'); [IO.File]::WriteAllText($sb, 'B-3'); $r = App $rootA 'cloud_sync'
 $env:FORKBAY_CONFLICT = 'local'; $r = App $rootB 'cloud_sync'; Check 'conflict keep local' ($r.value.message -match 'envoy') ($r | ConvertTo-Json -Compress); Remove-Item Env:\FORKBAY_CONFLICT
 $r = App $rootA 'cloud_sync'; Check 'A receives B' ((Get-Content $s) -eq 'B-3') ($r | ConvertTo-Json -Compress)
+"-- two PCs, two different games: no question"
+$t2 = "$rootB\Data\nand\user\save\0\P\T2\b.bin"; New-Item -ItemType Directory -Force (Split-Path $t2) | Out-Null
+[IO.File]::WriteAllText($s, 'A-4'); $r = App $rootA 'cloud_sync'; Check 'A sends game 1' ($r.value.message -match 'envoy')
+[IO.File]::WriteAllText($t2, 'B-T2'); $env:FORKBAY_CONFLICT = 'cancel'
+$r = App $rootB 'cloud_sync'; Check 'B merges game by game' ($r.value.message -match 'jeu par jeu') ($r | ConvertTo-Json -Compress)
+Check 'B has game 1 of A' ((Get-Content $sb) -eq 'A-4'); Check 'B keeps its game 2' ((Get-Content $t2) -eq 'B-T2')
+$r = App $rootA 'cloud_sync'; Check 'A receives game 2' ((Test-Path "$rootA\Data\nand\user\save\0\P\T2\b.bin") -and (Get-Content $s) -eq 'A-4') ($r | ConvertTo-Json -Compress)
+$r = App $rootB 'cloud_sync'; Check 'then nothing to do' ($r.value.message -match 'identiques') ($r | ConvertTo-Json -Compress)
+Remove-Item Env:\FORKBAY_CONFLICT
 $m = "$work\cloud\ForkbaySync\meta.json"; $j = Get-Content $m -Raw | ConvertFrom-Json; $j.hash = 'AAAA'; [IO.File]::WriteAllText($m, ($j | ConvertTo-Json))
-$r = App $rootA 'cloud_sync'; Check 'bad remote rolled back' ((-not $r.ok) -and (Get-Content $s) -eq 'B-3') ($r | ConvertTo-Json -Compress)
+$r = App $rootA 'cloud_sync'; Check 'bad remote rolled back' ((-not $r.ok) -and (Get-Content $s) -eq 'A-4') ($r | ConvertTo-Json -Compress)
 $j.hash = (Get-Content "$rootA\Data\sync-state.json" -Raw | ConvertFrom-Json).lastHash; [IO.File]::WriteAllText($m, ($j | ConvertTo-Json))
 "-- steam on a fake folder"
 [IO.File]::WriteAllBytes("$work\steam\userdata\1\config\shortcuts.vdf", [byte[]](0, 115, 104, 111, 114, 116, 99, 117, 116, 115, 0, 8, 8))
@@ -130,7 +139,7 @@ Check 'report file saved' (Test-Path "$rootA\Manager\bug-report.txt")
 $r = App $rootA 'report_collect' @{ game = ''; log = $false }; Check 'log can be left out' (($r.value.text -notmatch 'BCF5E512') )
 "-- data move"
 $r = App $rootA 'move_data' @{ location = 'custom'; custom = "$work\Moved\Data" }; Check 'move' $r.ok $r.error; "     $($r.value.message)"
-Check 'moved save' ((Get-Content "$work\Moved\Data\nand\user\save\0\P\T1\a.bin") -eq 'B-3')
+Check 'moved save' ((Get-Content "$work\Moved\Data\nand\user\save\0\P\T1\a.bin") -eq 'A-4')
 Check 'config rewritten' ((Get-Content "$work\Moved\Data\config\qt-config.ini" -Raw) -notmatch [regex]::Escape($rootA.Replace('\', '/') + '/Data'))
 Check 'old copy kept' (Test-Path "$rootA\Data.old")
 

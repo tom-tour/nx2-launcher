@@ -53,7 +53,7 @@ One window for your Switch 2 emulators on Windows and Linux: launch games, keep 
 - **Game details:** the gear on a cover opens the game's settings and images.
 - **Console and picture settings:** game language, region, handheld or TV mode, resolution, vertical sync, speed limit, graphics engine and volume, on the **Emulators** page for all your games, or for one game only from its details.
 - **Running games:** a game in progress shows as running, with a button to close it.
-- **Cloud saves (optional):** syncs before and after each play session, with a choice of version when both sides changed.
+- **Cloud saves (optional):** syncs before and after each play session, game by game: what changed on one PC only is taken from it, and you choose only for a game that changed on both.
 - **Languages:** English, French and Simplified Chinese, following your system language. [Adding one](locales/README.md) takes a single file.
 - **Self-updates** from GitHub releases, with an About page for the license and links.
 - **Themes:** a dark, light or black mode with a theme on top, gradients on or off, your own colors, and themes you can import and export.
@@ -86,7 +86,7 @@ Saves, the user profile and settings are synced. **Keys and firmware are never s
 |---|---|
 | Only the cloud changed | The local version is replaced, after a backup to `Files/Save Backups` |
 | Only this PC changed | The local version is uploaded |
-| Both changed | You see both dates and choose, or cancel the launch |
+| Both changed | Game by game: each game takes the side where it changed. For a game changed on both sides, you see both dates and choose, or cancel the launch. The common emulator settings keep this PC's version |
 
 - **Sync folder:** a Google Drive for desktop, OneDrive, Dropbox or NAS folder. No API needed.
 - **Google Drive API:** create a project on [console.cloud.google.com](https://console.cloud.google.com), enable the Google Drive API, set the consent screen to External and **publish it** (otherwise the sign-in expires after 7 days), then create an OAuth client of type *Desktop app* and paste its ID and secret into the **Cloud** page. The tool only asks for the `drive.file` scope, so it only sees the files it created.
@@ -160,7 +160,7 @@ Les captures d'écran sont [en haut de la page](#nx2-launcher).
 - **Fiche du jeu :** l'engrenage sur une jaquette ouvre les réglages et les images du jeu.
 - **Réglages de console et d'image :** langue des jeux, région, mode portable ou TV, résolution, synchronisation verticale, limite de vitesse, moteur graphique et volume, dans la page **Émulateurs** pour tous tes jeux, ou pour un seul jeu depuis sa fiche.
 - **Jeux en cours :** un jeu lancé est indiqué comme en cours, avec un bouton pour le fermer.
-- **Sauvegardes dans le cloud (facultatives) :** synchronise avant et après chaque partie, et te laisse choisir si les deux versions ont changé.
+- **Sauvegardes dans le cloud (facultatives) :** synchronise avant et après chaque partie, jeu par jeu : ce qui n'a changé que sur un PC est pris de ce PC, et tu ne choisis que pour un jeu qui a changé des deux côtés.
 - **Langues :** anglais, français et chinois simplifié, selon la langue de ton système. [En ajouter une](locales/README.md) demande un seul fichier.
 - **Mise à jour de l'outil lui-même** depuis les versions publiées sur GitHub, avec une page À propos pour la licence et les liens.
 - **Thèmes :** un mode sombre, clair ou noir avec un thème par-dessus, dégradés activables, tes propres couleurs, et des thèmes à importer et exporter.
@@ -193,7 +193,7 @@ Les sauvegardes, le profil utilisateur et les réglages sont synchronisés. **Le
 |---|---|
 | Seul le cloud a changé | La version locale est remplacée, après une copie de secours dans `Files/Save Backups` |
 | Seul ce PC a changé | La version locale est envoyée |
-| Les deux ont changé | Tu vois les deux dates et tu choisis, ou tu annules le lancement |
+| Les deux ont changé | Jeu par jeu : chaque jeu prend le côté où il a changé. Pour un jeu changé des deux côtés, tu vois les deux dates et tu choisis, ou tu annules le lancement. Les réglages communs des émulateurs gardent la version de ce PC |
 
 - **Dossier synchronisé :** un dossier Google Drive pour ordinateur, OneDrive, Dropbox ou NAS. Aucune API nécessaire.
 - **API Google Drive :** crée un projet sur [console.cloud.google.com](https://console.cloud.google.com), active l'API Google Drive, règle l'écran de consentement sur Externe et **publie-le** (sinon la connexion expire après 7 jours), puis crée un client OAuth de type *Application de bureau* et colle son identifiant et son secret dans la page **Cloud**. L'outil demande seulement l'accès `drive.file` : il ne voit que les fichiers qu'il a créés.

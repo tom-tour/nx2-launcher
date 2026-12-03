@@ -1548,6 +1548,22 @@
   [
    "^Aucun vote envoyé depuis ce PC\\.$",
    "此电脑尚未发送任何投票。"
+  ],
+  [
+   "(?s)^(.+) a changé sur ce PC et sur (.+) depuis la dernière synchronisation\\.\\n\\nSur ce PC : (.*)\\nDans le cloud : (.*)\\n\\nLes autres jeux.*$",
+   "自上次同步以来，$1 在这台电脑和 $2 上都有更改。\n\n这台电脑：$3\n云端：$4\n\n其他游戏已同步。对于这个游戏，你不保留的版本将被替换。如果是这台电脑的版本，副本会保留在 Save Backups 中。"
+  ],
+  [
+   "^Synchronisé jeu par jeu : les changements de ce PC sont envoyés, ceux du cloud installés\\. Une copie de la version locale est dans Save Backups\\.$",
+   "已按游戏逐个同步：这台电脑的更改已上传，云端的更改已安装。本地版本的副本在 Save Backups 中。"
+  ],
+  [
+   "^le profil \\(utilisateur et avatar\\)$",
+   "用户资料（用户和头像）"
+  ],
+  [
+   "^Version du cloud incomplète : contenu différent de sa description\\. Rien n'a été changé\\.$",
+   "云端版本不完整：内容与其描述不符。未做任何更改。"
   ]
  ],
  "categories": {

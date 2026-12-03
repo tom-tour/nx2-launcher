@@ -234,11 +234,12 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
         }
         "cloud_sync" => {
             let s = load_settings();
-            let r = cloud::sync(&s, &|l, d, m| cloud::ask_conflict(l, d, m, true))?;
+            let r = cloud::sync(&s, &|w, l, d, m| cloud::ask_conflict(w, l, d, m, true))?;
             msg(match r {
                 "none" => "Déjà synchronisé : les deux versions sont identiques.",
                 "uploaded" => "Version locale envoyée dans le cloud.",
                 "downloaded" => "Version du cloud installée. Une copie de la version locale est dans Save Backups.",
+                "merged" => "Synchronisé jeu par jeu : les changements de ce PC sont envoyés, ceux du cloud installés. Une copie de la version locale est dans Save Backups.",
                 _ => "Synchronisation annulée : rien n'a changé.",
             }.to_string())
         }
