@@ -1,7 +1,21 @@
 // Controller and arrow keys.
 function padArea(){if($('imgBox').style.display=='block')return[$('panel')];const w=$('wiz');if(w.style.display=='block')return[w];const p=document.querySelector('.page.on');return[document.querySelector('aside'),p]}
 function padItems(){return padArea().flatMap(a=>[...a.querySelectorAll('button,select,input,textarea,summary,a[href]')]).filter(e=>!e.disabled&&e.offsetParent!==null)}
-function padMove(dir){const items=padItems();if(!items.length)return;const cur=document.activeElement;if(!items.includes(cur)){items[0].focus();items[0].scrollIntoView({block:'nearest'});return}const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;for(const e of items){if(e==cur)continue;const b=e.getBoundingClientRect(),dx=b.left+b.width/2-ax,dy=b.top+b.height/2-ay;const along={up:-dy,down:dy,left:-dx,right:dx}[dir],across=(dir=='up'||dir=='down')?Math.abs(dx):Math.abs(dy);if(along<=4)continue;const s=along+across*2;if(s<bs){bs=s;best=e}}if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
+// Up and down go to the next row, in reading order, and stay in the menu or in the page. Left and right
+// keep to the same line when they can. With nothing further, the page itself scrolls, so that text without buttons is seen too.
+function padScroller(el){for(let e=el;e&&e!=document.body;e=e.parentElement){const o=getComputedStyle(e).overflowY;if((o=='auto'||o=='scroll')&&e.scrollHeight>e.clientHeight+2)return e}return document.scrollingElement}
+function padMove(dir){const items=padItems();if(!items.length)return;const cur=document.activeElement;if(!items.includes(cur)){items[0].focus();items[0].scrollIntoView({block:'nearest'});return}
+  const vert=dir=='up'||dir=='down',area=vert?padArea().find(x=>x.contains(cur)):null;
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+  const c=items.filter(e=>e!=cur&&(!area||area.contains(e))).map(e=>{const b=e.getBoundingClientRect();return{e,b,dx:b.left+b.width/2-ax,dy:b.top+b.height/2-ay}}).map(x=>({...x,along:{up:-x.dy,down:x.dy,left:-x.dx,right:x.dx}[dir]})).filter(x=>x.along>4);
+  let best=null;
+  if(vert){const near=c.reduce((m,x)=>!m||x.along<m.along?x:m,null);if(near){const row=c.filter(x=>x.b.top<near.b.bottom-2&&x.b.bottom>near.b.top+2);best=row.reduce((m,x)=>!m||Math.abs(x.dx)<Math.abs(m.dx)?x:m,null)}}
+  else{const line=c.filter(x=>x.b.top<a.bottom-2&&x.b.bottom>a.top+2),pool=line.length?line:c;let bs=1e9;for(const x of pool){const s=x.along+(line.length?0:Math.abs(x.dy)*2);if(s<bs){bs=s;best=x}}}
+  if(vert){const sc=padScroller(cur),view=sc==document.scrollingElement?{top:0,bottom:innerHeight}:sc.getBoundingClientRect(),step=Math.round((view.bottom-view.top)*.6);
+    // A button far beyond the screen: the page scrolls first, so that what is between them can be read.
+    const far=best&&(dir=='down'?best.b.top>view.bottom+step*.5:best.b.bottom<view.top-step*.5);
+    if(!best||far){sc.scrollBy({top:dir=='down'?step:-step,behavior:'smooth'});return}}
+  if(best){best.e.focus();best.e.scrollIntoView({block:'nearest'})}}
 // A list is opened with A before its choice moves, so that going past it changes nothing.
 // Its choice is kept with A and put back with B, or when the list loses the focus.
 let PADSEL=null;

@@ -228,19 +228,30 @@ function ctlHotkeys(){if(!HK){hkLoad();return'<div class="card muted">Lecture de
   <div class="cfgCards hkcards">${HK_GROUPS.map(([g,rows],i)=>`<div class="card" style="margin-top:14px"><h2>${g}</h2>${head}${rows.map(row).join('')}</div>`).join('')}</div>`}
 async function hkSet(id,field,value){if(await act('hotkeys_set',{id,field,value}))await hkLoad()}
 async function hkReset(){if(await act('hotkeys_reset')){toast('Raccourcis remis par défaut.');await hkLoad()}}
+// While a shortcut waits for its new value, the controller and the keyboard only answer it: nothing else
+// on the page moves or reacts. The button that started the wait (A, for instance) must be let go first,
+// so that it is not taken as the new value. 6 seconds without anything cancels, and so does Escape for the controller.
+function hkHold(on){window.PADHOLD=on;document.documentElement.classList.toggle('hkwait',on)}
+function hkFocus(id,f){const b=[...document.querySelectorAll('.hkb')].find(x=>x.dataset.id==id&&x.dataset.f==f);if(b)b.focus()}
 async function hkCapture(el){if(HKCAP){const same=HKCAP.id==el.dataset.id&&HKCAP.f==el.dataset.f;hkStop();if(same)return}
-  HKCAP={id:el.dataset.id,f:el.dataset.f,until:Date.now()+6000,held:[],seen:false};window.PADHOLD=true;ctlLiveStop();renderControls();
-  if(HKCAP.f=='pad')hkPoll();else setTimeout(()=>{if(HKCAP&&Date.now()>HKCAP.until-100)hkStop()},6000)}
-function hkStop(){HKCAP=null;window.PADHOLD=false;renderControls();ctlLiveStart()}
+  HKCAP={id:el.dataset.id,f:el.dataset.f,until:Date.now()+6000,held:[],seen:false,armed:false};hkHold(true);ctlLiveStop();renderControls();hkFocus(HKCAP.id,HKCAP.f);
+  $('statusText').textContent=HKCAP.f=='pad'?'Appuie sur la combinaison de boutons. Échap pour annuler.':'Appuie sur une touche du clavier.';
+  if(HKCAP.f=='pad')hkPoll();else{const cap=HKCAP;setTimeout(()=>{if(HKCAP===cap)hkStop()},6000)}}
+function hkStop(){const cap=HKCAP;HKCAP=null;hkHold(false);$('statusText').textContent='Prêt.';renderControls();ctlLiveStart();if(cap)hkFocus(cap.id,cap.f)}
+async function hkDone(cap,f,v){HKCAP=null;hkHold(false);$('statusText').textContent='Prêt.';ctlLiveStart();await hkSet(cap.id,f,v);hkFocus(cap.id,f)}
 async function hkPoll(){const cap=HKCAP,c=CTL.players[0].controls.buttons;
   while(HKCAP===cap){if(Date.now()>cap.until)return hkStop();try{CTLSTATES=await call('controls_states')}catch(e){CTLSTATES=[]}if(HKCAP!==cap)return;
     const on=HK_ORDER.filter(b=>ctlActive(c[HK_CTL[b]]));
-    if(on.length){cap.seen=true;for(const b of on)if(!cap.held.includes(b)&&cap.held.length<4)cap.held.push(b)}
-    else if(cap.seen){const v=HK_ORDER.filter(b=>cap.held.includes(b)).join('+');HKCAP=null;window.PADHOLD=false;ctlLiveStart();return hkSet(cap.id,'pad',v)}
+    if(!cap.armed){if(!on.length){cap.armed=true;cap.until=Date.now()+6000}}
+    else if(on.length){cap.seen=true;cap.until=Date.now()+6000;for(const b of on)if(!cap.held.includes(b)&&cap.held.length<4)cap.held.push(b)}
+    else if(cap.seen)return hkDone(cap,'pad',HK_ORDER.filter(b=>cap.held.includes(b)).join('+'));
     await new Promise(f=>setTimeout(f,40))}}
 function hkKeyName(e){const m={Escape:'Esc',Tab:'Tab',Backspace:'Backspace',Enter:e.location==3?'Enter':'Return',Insert:'Ins',Delete:'Del',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDown',ArrowLeft:'Left',ArrowUp:'Up',ArrowRight:'Right',ArrowDown:'Down',' ':'Space'};if(m[e.key])return m[e.key];if(/^F\d{1,2}$/.test(e.key))return e.key;if(e.key.length==1)return e.key.toUpperCase();return''}
-document.addEventListener('keydown',e=>{if(!HKCAP||HKCAP.f!='key')return;e.preventDefault();e.stopImmediatePropagation();const k=hkKeyName(e);if(!k)return;
-  const v=[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',k].filter(Boolean).join('+');const cap=HKCAP;HKCAP=null;window.PADHOLD=false;ctlLiveStart();hkSet(cap.id,'key',v)},true);
+document.addEventListener('keydown',e=>{if(!HKCAP)return;e.preventDefault();e.stopImmediatePropagation();if(e.key=='Escape'&&HKCAP.f!='key')return hkStop();if(HKCAP.f!='key')return;const k=hkKeyName(e);if(!k)return;
+  hkDone(HKCAP,'key',[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',k].filter(Boolean).join('+'))},true);
+// Nor does the mouse reach the rest of the page.
+document.addEventListener('pointerdown',e=>{if(HKCAP&&!(e.target.closest&&e.target.closest('.hkb.wait'))){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('click',e=>{if(HKCAP&&!(e.target.closest&&e.target.closest('.hkb.wait'))){e.preventDefault();e.stopImmediatePropagation()}},true);
 
 // --- A game's own profiles (ConfigureInputPerGame) ---
 async function loadGameCtl(){const el=$('gameCtl');if(!el)return;let g;try{g=await call('game_profiles',{file:IMGFILE})}catch(e){el.innerHTML='';return}
