@@ -44,9 +44,15 @@ function navFromSdl(){if(!CTL||!NAVSTATES||!NAVSTATES.length)return null;const c
   const on={};for(const n in NAV_CTL)if(sdl(c.buttons[NAV_CTL[n]])&&ctlActive(c.buttons[NAV_CTL[n]],NAVSTATES))on[n]=1;
   const pos=stick?ctlStickPos(c.sticks.lstick,NAVSTATES):null;if(pos){if(pos[0]<-.6)on.left=1;if(pos[0]>.6)on.right=1;if(pos[1]>.6)on.up=1;if(pos[1]<-.6)on.down=1}return on}
 function navFromBrowser(){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];if(!pads.length)return null;const p=pads[0],on={};for(const k in PAD_MAP)if(p.buttons[k]&&p.buttons[k].pressed)on[PAD_MAP[k]]=1;const x=p.axes[0]||0,y=p.axes[1]||0;if(x<-.6)on.left=1;if(x>.6)on.right=1;if(y<-.6)on.up=1;if(y>.6)on.down=1;return on}
-function padPoll(now){if(window.PADHOLD){padHeld={};requestAnimationFrame(padPoll);return}
+// While a control or a shortcut waits for a press, the buttons held are only noted: the press that sets it
+// is still held when the wait ends, and must not move the page or open the wait again.
+// After the wait, the page answers the controller again only once every button has been let go for a moment:
+// the two readings (NX2 Launcher's and the browser's) do not see a press at the same instant.
+let padQuiet=0;
+function padPoll(now){if(window.PADHOLD){if(navFree())navRead(now);padQuiet=-1;padHeld={};requestAnimationFrame(padPoll);return}
   if(navFree())navRead(now);else navRelease();
   const on=document.hasFocus()?(navFromSdl()||navFromBrowser()):null;
+  if(padQuiet){const any=on&&Object.keys(on).length;if(any||padQuiet<0)padQuiet=any?-1:now+150;if(padQuiet>0&&now>padQuiet)padQuiet=0;padHeld={};if(on)for(const n in on)padHeld[n]={t:now+1e12,r:true};requestAnimationFrame(padPoll);return}
   if(on){if(!padSeen){padSeen=true;$('padHint').textContent='A / B / Y / L / R';}for(const n in on){const h=padHeld[n];const move=['up','down','left','right'].includes(n);if(!h||(move&&now-h.t>(h.r?140:420))){padAction(n);padHeld[n]={t:now,r:!!h}}}for(const n in padHeld)if(!on[n])delete padHeld[n]}else padHeld={};
   requestAnimationFrame(padPoll)}
 // Controls changed in an emulator's own window are read again when NX2 Launcher comes back in front.

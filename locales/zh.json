@@ -627,6 +627,7 @@
   "Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, coupe son ouverture par ce bouton dans les paramètres de Windows.": "在 Xbox 手柄上，HOME 即 Xbox 按钮。如果打开了 Windows 的 Game Bar，请在 Windows 设置中关闭通过此按钮打开它的选项。",
   "moins d'une minute": "不到一分钟",
   "Pas encore lancé": "尚未游玩",
+  "La manette de ce joueur est débranchée : choisis d'abord une manette branchée dans « Manette utilisée ».": "该玩家的手柄未连接：请先在“输入设备”中选择已连接的手柄。",
   "Appuie sur la combinaison de boutons. Échap pour annuler.": "请按下按键组合。按 Esc 取消。",
   "Appuie sur une touche du clavier.": "请按下键盘上的一个键。",
   "aujourd'hui": "今天",

@@ -33,7 +33,7 @@ textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid va
 .btn .ico{width:14px;height:14px;flex:none}.game .btn.play,.game .btn.stop,.game .btn.wait,.game .btn.force{display:flex;align-items:center;justify-content:center;gap:7px}
 button.stop{background:var(--a1);color:#fff}button.force{background:var(--bad);color:#fff}button.wait{background:var(--card2);color:var(--muted);cursor:default}
 .ico.spin{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ico.spin{animation:none}}
-.game.on{border-color:var(--ok)}.live{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff}.live i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.game.on{border-color:var(--ok)}.cover>.live{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff}.cover>.live i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
 /* Yes/no options: one framed row each, the switch on the right */
 .check:has(>input[type=checkbox]){display:flex;border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin:6px 0;align-items:center;gap:12px}
 .check:has(>input[type=checkbox])>span:last-child{flex:1}

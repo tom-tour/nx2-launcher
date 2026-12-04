@@ -627,6 +627,7 @@
   "Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, coupe son ouverture par ce bouton dans les paramètres de Windows.": "On an Xbox controller, HOME is the Xbox button. If the Windows Game Bar opens, turn off opening it with this button in the Windows settings.",
   "moins d'une minute": "less than a minute",
   "Pas encore lancé": "Not played yet",
+  "La manette de ce joueur est débranchée : choisis d'abord une manette branchée dans « Manette utilisée ».": "This player's controller is unplugged: first choose a plugged-in controller in “Input device”.",
   "Appuie sur la combinaison de boutons. Échap pour annuler.": "Press the button combination. Escape to cancel.",
   "Appuie sur une touche du clavier.": "Press a key on the keyboard.",
   "aujourd'hui": "today",

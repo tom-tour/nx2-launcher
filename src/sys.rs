@@ -20,13 +20,43 @@ pub fn command(program: &str) -> std::process::Command {
     c
 }
 
+/// The names of the programs running, in lower case and without ".exe". Read from Windows itself:
+/// tasklist takes about two seconds on some PCs, and this is asked at every change of a setting.
+#[cfg(windows)]
 pub fn running_processes() -> Vec<String> {
-    let out = if cfg!(windows) { command("tasklist").args(["/FO", "CSV", "/NH"]).output() } else { command("ps").args(["-eo", "comm="]).output() };
-    let Ok(out) = out else { return vec![] };
-    String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .filter_map(|l| l.trim().trim_start_matches('"').split('"').next().map(|n| n.trim().trim_end_matches(".exe").to_lowercase()))
-        .collect()
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
+    let mut names = vec![];
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE { return names; }
+        let mut e: PROCESSENTRY32W = std::mem::zeroed();
+        e.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut ok = Process32FirstW(snap, &mut e) != 0;
+        while ok {
+            let len = e.szExeFile.iter().position(|c| *c == 0).unwrap_or(e.szExeFile.len());
+            let n = String::from_utf16_lossy(&e.szExeFile[..len]);
+            names.push(n.trim().trim_end_matches(".exe").to_lowercase());
+            ok = Process32NextW(snap, &mut e) != 0;
+        }
+        CloseHandle(snap);
+    }
+    names
+}
+
+#[cfg(test)]
+#[test]
+fn running_processes_include_this_one() {
+    let me = std::env::current_exe().unwrap().file_stem().unwrap().to_string_lossy().to_lowercase();
+    let list = running_processes();
+    // ps cuts names at 15 characters.
+    assert!(list.iter().any(|n| *n == me || (n.len() >= 15 && me.starts_with(n.as_str()))), "{me} not in {list:?}");
+}
+
+#[cfg(not(windows))]
+pub fn running_processes() -> Vec<String> {
+    let Ok(out) = command("ps").args(["-eo", "comm="]).output() else { return vec![] };
+    String::from_utf8_lossy(&out.stdout).lines().map(|n| n.trim().trim_end_matches(".exe").to_lowercase()).filter(|n| !n.is_empty()).collect()
 }
 
 // --- Links and paths ---

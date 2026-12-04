@@ -61,7 +61,14 @@ struct Capture {
     start: Vec<(String, usize, Snapshot)>,
     axes: Vec<i32>,
     result: Option<String>,
+    /// When the wait began, and the buttons held then (the one that opened it, A with a controller).
+    begun: Instant,
+    opening: Vec<(String, usize, usize)>,
 }
+
+/// A button that opened the wait and is pressed again this soon after is a second tap of the same
+/// press, not the button chosen: it can be chosen only by a later press.
+const REPRESS: Duration = Duration::from_millis(700);
 
 pub struct Sdl {
     pads: Vec<Pad>,
@@ -414,8 +421,9 @@ impl Sdl {
     }
 
     pub fn begin(&mut self, kind: Kind, only: Option<(String, usize)>) {
-        let start = self.live().map(|p| (p.guid.clone(), p.port, p.snapshot())).collect();
-        self.capture = Some(Capture { kind, only, start, axes: vec![], result: None });
+        let start: Vec<(String, usize, Snapshot)> = self.live().map(|p| (p.guid.clone(), p.port, p.snapshot())).collect();
+        let opening = start.iter().flat_map(|(g, port, s)| s.buttons.iter().enumerate().filter(|(_, on)| **on).map(move |(i, _)| (g.clone(), *port, i))).collect();
+        self.capture = Some(Capture { kind, only, start, axes: vec![], result: None, begun: Instant::now(), opening });
     }
 
     pub fn stop(&mut self) {
@@ -428,19 +436,31 @@ impl Sdl {
         if cap.result.is_none() {
             'pads: for p in self.live() {
                 if cap.only.as_ref().is_some_and(|(g, port)| (g != &p.guid) || *port != p.port) { continue; }
-                let Some((_, _, before)) = cap.start.iter().find(|(g, port, _)| g == &p.guid && *port == p.port) else { continue };
+                let Some(si) = cap.start.iter().position(|(g, port, _)| g == &p.guid && *port == p.port) else { continue };
                 let now = p.snapshot();
+                // A button let go since the wait began counts as not pressed from then on, so that it can be chosen too.
+                {
+                    let soon = cap.begun.elapsed() < REPRESS;
+                    let before = &mut cap.start[si].2;
+                    for (i, (b, a)) in before.buttons.iter_mut().zip(&now.buttons).enumerate() {
+                        if !*a { *b = false; }
+                        else if !*b && soon && cap.opening.iter().any(|(g, port, k)| g == &p.guid && *port == p.port && *k == i) { *b = true; }
+                    }
+                    for (b, a) in before.hats.iter_mut().zip(&now.hats) { *b &= *a; }
+                }
+                let before = &cap.start[si].2;
                 let mut base = p.base();
                 base.set("pad", 0);
+                // Only a new press counts: the button that opened the wait (A with a controller) is let go after it.
                 for (i, (a, b)) in now.buttons.iter().zip(&before.buttons).enumerate() {
-                    if a != b {
+                    if *a && !*b {
                         base.set("button", i);
                         cap.result = Some(base.serialize());
                         break 'pads;
                     }
                 }
                 for (i, (a, b)) in now.hats.iter().zip(&before.hats).enumerate() {
-                    let changed = a ^ b;
+                    let changed = a & !b;
                     if let Some(bit) = [SDL_HAT_UP, SDL_HAT_RIGHT, SDL_HAT_DOWN, SDL_HAT_LEFT].into_iter().find(|m| changed & m != 0) {
                         base.set("hat", i);
                         base.set("direction", hat_name(bit));

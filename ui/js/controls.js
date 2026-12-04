@@ -141,26 +141,38 @@ async function ctlProfileDrop(name){if(await act('profile_delete',{name})){await
 
 // --- Waiting for a control (HandleClick and SetPollingResult) ---
 function ctlTarget(el){return el.dataset.s?{stick:el.dataset.s,dir:el.dataset.d}:el.dataset.m?{motion:el.dataset.m}:{button:el.dataset.k}}
-async function ctlCapture(el){if(CTLCAP)return;ctlCloseMenu();const t=ctlTarget(el);
+let CTLSAVING=false;
+async function ctlCapture(el){if(CTLCAP||CTLSAVING)return;ctlCloseMenu();const t=ctlTarget(el);
   const kind=t.motion?'motion':t.stick&&t.dir!='modifier'?'stick':'button';const dev=$('ctlDev').value;
-  const pads=dev!='kb',keys=dev==''||dev=='kb';const parts=dev.split(':');const args={kind};if(parts[0]=='pad'&&!parts[3]){args.guid=parts[1];args.port=Number(parts[2])}
+  const pads=dev!='kb',keys=dev==''||dev=='kb';const parts=dev.split(':');const args={kind};
+  // The controller of this player is not plugged in: no other controller answers for it.
+  if(parts[0]=='pad'&&!parts[3]&&!(CTLDEV||[]).some(d=>d.guid==parts[1]&&d.port==Number(parts[2])))return toast('La manette de ce joueur est débranchée : choisis d\'abord une manette branchée dans « Manette utilisée ».',true);
+  if(parts[0]=='pad'&&!parts[3]){args.guid=parts[1];args.port=Number(parts[2])}
   el.innerHTML='<span>'+(kind=='motion'?'Secoue la manette…':kind=='stick'?'Bouge le stick…':'Appuie…')+'</span>';el.classList.add('wait');document.querySelectorAll(t.stick?`#ctl .padart [data-s="${t.stick}"]`:t.button?`#ctl .padart [data-k="${t.button}"]`:'#ctl .none').forEach(x=>x.classList.add('wait'));
   if(kind=='stick')$('statusText').textContent='Pousse le stick vers la droite, puis vers le haut. Pour inverser les axes, commence par le haut.';
   CTLCAP={el,t,kind,keys,until:Date.now()+(kind=='button'?4000:6000)};window.PADHOLD=true;ctlLiveStop();
+  // The live view pauses during the wait: what it showed lit (the button that opened the wait) goes out with it.
+  document.querySelectorAll('#ctl .live').forEach(x=>x.classList.remove('live'));
   if(pads){try{await call('controls_capture',args)}catch(e){return ctlEnd(null,e.message)}}
   ctlCapturePoll(pads)}
 async function ctlCapturePoll(pads){while(CTLCAP){if(Date.now()>CTLCAP.until)return ctlEnd(null);if(pads){let r=null;try{r=await call('controls_poll')}catch(e){}if(r&&CTLCAP)return ctlEnd(r)}await new Promise(f=>setTimeout(f,30))}}
 async function ctlEnd(result,err){const cap=CTLCAP;CTLCAP=null;window.PADHOLD=false;call('controls_stop').catch(()=>{});$('statusText').textContent=err||'Prêt.';if(!cap)return;
-  if(!result){renderControls();ctlLiveStart();return}
-  const c=ctlPlayer().controls,t=cap.t;
+  if(!result){renderControls();ctlLiveStart();ctlRefocus(cap.el);return}
+  // The control found shows at once; saving it and drawing the page again come after, and no other wait opens meanwhile.
+  if(!cap.t.stick||cap.t.dir=='modifier'){cap.el.innerHTML=bindHtml(result);cap.el.classList.remove('wait')}
+  CTLSAVING=true;
+  try{const c=ctlPlayer().controls,t=cap.t;
   if(t.button)await ctlSet(t.button,result);
   else if(t.motion)await ctlSet(t.motion,result);
   else{const s=pParse(c.sticks[t.stick]);const r=pParse(result);let out;
     if(t.dir=='modifier'){s.modifier=result;out=s}
     else if(r.axis_x!==undefined&&r.axis_y!==undefined)out=r;
     else{out=(!s.engine||s.axis_x!==undefined||s.axis_y!==undefined)?{engine:'analog_from_button'}:s;out[t.dir]=result}
-    await ctlSet(t.stick,pText(out))}
-  ctlLiveStart()}
+    await ctlSet(t.stick,pText(out))}}finally{CTLSAVING=false}
+  ctlLiveStart();ctlRefocus(cap.el)}
+// The page is drawn again after a change: the focus goes back to the control just set, not to the top of the page.
+function ctlRefocus(el){if(!el||!el.dataset)return;const d=el.dataset,sel=['k','s','d','m'].filter(x=>d[x]!==undefined).map(x=>`[data-${x}="${CSS.escape(d[x])}"]`).join('');if(!sel)return;
+  const n=document.querySelector(`#ctl ${el.tagName.toLowerCase()}${sel}`)||document.querySelector(`#ctl button${sel}`);if(n){n.focus();n.scrollIntoView({block:'nearest'})}}
 function ctlCancel(){if(CTLCAP){CTLCAP=null;window.PADHOLD=false;call('controls_stop').catch(()=>{})}}
 document.addEventListener('keydown',e=>{if(!CTLCAP)return;e.preventDefault();e.stopImmediatePropagation();if(e.key=='Escape')return ctlEnd(null);if(!CTLCAP.keys)return;const code=qtCode(e);if(!code)return;ctlEnd(pText({engine:'keyboard',code:String(code),toggle:'0'}))},true);
 document.addEventListener('keydown',e=>{const c=qtCode(e);if(c)CTLKEYS.add(c)});
@@ -239,11 +251,20 @@ async function hkCapture(el){if(HKCAP){const same=HKCAP.id==el.dataset.id&&HKCAP
   if(HKCAP.f=='pad')hkPoll();else{const cap=HKCAP;setTimeout(()=>{if(HKCAP===cap)hkStop()},6000)}}
 function hkStop(){const cap=HKCAP;HKCAP=null;hkHold(false);$('statusText').textContent='Prêt.';renderControls();ctlLiveStart();if(cap)hkFocus(cap.id,cap.f)}
 async function hkDone(cap,f,v){HKCAP=null;hkHold(false);$('statusText').textContent='Prêt.';ctlLiveStart();await hkSet(cap.id,f,v);hkFocus(cap.id,f)}
-async function hkPoll(){const cap=HKCAP,c=CTL.players[0].controls.buttons;
+// The controller as the browser sees it, laid out as SDL shows an XInput controller (A B X Y, LB RB, Back Start,
+// stick clicks, Guide; the D-pad as a hat; the triggers on axes 2 and 5).
+function hkBrowserState(){const p=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x&&x.mapping=='standard');if(!p)return null;const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),v=i=>p.buttons[i]?p.buttons[i].value:0;
+  return{buttons:[0,1,2,3,4,5,8,9,10,11,16].map(b),hats:[(b(12)?1:0)|(b(15)?2:0)|(b(13)?4:0)|(b(14)?8:0)],axes:[0,0,v(6)*2-1,0,0,v(7)*2-1]}}
+// A button of player 1 is pressed: on the controller it was set with, or else on the controller seen in its place
+// (the same port, then the browser's), for a controller known to NX2 Launcher under another identifier.
+function hkActive(t){const p=pParse(t);if(p.engine!='sdl')return ctlActive(t);if(CTLSTATES.some(x=>x.guid==p.guid&&x.port==Number(p.port||0)))return ctlActive(t);
+  const as=st=>ctlActive(t,[{...st,guid:p.guid,port:Number(p.port||0)}]);const same=CTLSTATES.filter(x=>x.port==Number(p.port||0));
+  if(same.length)return same.some(as);const br=hkBrowserState();return br?as(br):false}
+async function hkPoll(){const cap=HKCAP;let P=CTL.players[0];if(P.type==4)P=CTL.players[8];const c=P.controls.buttons;
   while(HKCAP===cap){if(Date.now()>cap.until)return hkStop();try{CTLSTATES=await call('controls_states')}catch(e){CTLSTATES=[]}if(HKCAP!==cap)return;
-    const on=HK_ORDER.filter(b=>ctlActive(c[HK_CTL[b]]));
+    const on=HK_ORDER.filter(b=>hkActive(c[HK_CTL[b]]));
     if(!cap.armed){if(!on.length){cap.armed=true;cap.until=Date.now()+6000}}
-    else if(on.length){cap.seen=true;cap.until=Date.now()+6000;for(const b of on)if(!cap.held.includes(b)&&cap.held.length<4)cap.held.push(b)}
+    else if(on.length){cap.seen=true;cap.until=Date.now()+6000;for(const b of on)if(!cap.held.includes(b)&&cap.held.length<4)cap.held.push(b);$('statusText').textContent=cap.held.join(' + ')+'...'}
     else if(cap.seen)return hkDone(cap,'pad',HK_ORDER.filter(b=>cap.held.includes(b)).join('+'));
     await new Promise(f=>setTimeout(f,40))}}
 function hkKeyName(e){const m={Escape:'Esc',Tab:'Tab',Backspace:'Backspace',Enter:e.location==3?'Enter':'Return',Insert:'Ins',Delete:'Del',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDown',ArrowLeft:'Left',ArrowUp:'Up',ArrowRight:'Right',ArrowDown:'Down',' ':'Space'};if(m[e.key])return m[e.key];if(/^F\d{1,2}$/.test(e.key))return e.key;if(e.key.length==1)return e.key.toUpperCase();return''}
