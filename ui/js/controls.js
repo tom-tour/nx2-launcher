@@ -42,10 +42,11 @@ function navPlayer(){if(!CTL)return null;const m=navMap(),buttons={};for(const k
 function ctlPlayer(){if(!CTL)return null;if(CTLTAB=='nav')return navPlayer();const p=CTL.players[CTLTAB];return CTLTAB==0&&p.type==4?CTL.players[8]:p}
 
 async function loadControls(){const el=$('ctl');if(!el)return;HK=null;try{[CTL,CTLDEV]=await Promise.all([call('controls_get'),call('controls_devices').catch(()=>[])])}catch(e){el.innerHTML=`<div class="card">${esc(e.message)}</div>`;return}renderControls();ctlLiveStart()}
-function stopControls(){ctlLiveStop();ctlCancel();ctlCloseMenu();if(HKCAP){HKCAP=null;window.PADHOLD=false}}
+function stopControls(){capCancel();ctlLiveStop();ctlCloseMenu()}
 
 function ctlTabs(){const b=(k,label,cls='',extra='')=>`<button class="${CTLTAB===k?'on':''}${cls}" onclick="ctlTab(${typeof k=='number'?k:`'${k}'`})"${extra}>${label}</button>`;return`<div class="ctlbar" id="ctlTabs">${b('nav','NX2 Launcher')}<span class="sep"></span><div class="pl"><b>Joueurs</b>${[0,1,2,3,4,5,6,7].map(i=>b(i,i+1,' pn'+(CTL.players[i==0&&CTL.players[0].type==4?8:i].connected?'':' off'),` title="Joueur ${i+1}" aria-label="Joueur ${i+1}"`)).join('')}</div><div class="end">${b('adv','Avancé')}${b('keys','Raccourcis')}</div></div>`}
-function ctlTab(t){ctlCancel();if(HKCAP)HKCAP=null,window.PADHOLD=false;CTLTAB=t;renderControls()}
+// The tabs are drawn again: the focus stays on the tab chosen, not at the top of the page.
+function ctlTab(t){capCancel();const kept=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ctlTabs');CTLTAB=t;renderControls();if(kept){const b=document.querySelector('#ctlTabs button.on');if(b)b.focus()}}
 
 function renderControls(){const el=$('ctl');if(!el||!CTL)return;ctlCloseMenu();
   const warn=CTL.running?'<div class="card" style="margin-bottom:14px"><b>Un émulateur est ouvert.</b><p class="muted small">Tu peux changer tes contrôles : ils seront appliqués dès qu\'il se fermera, pour sa prochaine partie. Pour changer les touches de la partie en cours, passe par la fenêtre Contrôles de l\'émulateur.</p></div>':'';
@@ -150,14 +151,12 @@ async function ctlCapture(el){if(CTLCAP||CTLSAVING)return;ctlCloseMenu();const t
   if(parts[0]=='pad'&&!parts[3]){args.guid=parts[1];args.port=Number(parts[2])}
   el.innerHTML='<span>'+(kind=='motion'?'Secoue la manette…':kind=='stick'?'Bouge le stick…':'Appuie…')+'</span>';el.classList.add('wait');document.querySelectorAll(t.stick?`#ctl .padart [data-s="${t.stick}"]`:t.button?`#ctl .padart [data-k="${t.button}"]`:'#ctl .none').forEach(x=>x.classList.add('wait'));
   if(kind=='stick')$('statusText').textContent='Pousse le stick vers la droite, puis vers le haut. Pour inverser les axes, commence par le haut.';
-  CTLCAP={el,t,kind,keys,until:Date.now()+(kind=='button'?4000:6000)};window.PADHOLD=true;ctlLiveStop();
-  // The live view pauses during the wait: what it showed lit (the button that opened the wait) goes out with it.
-  document.querySelectorAll('#ctl .live').forEach(x=>x.classList.remove('live'));
+  CTLCAP={el,t,kind,keys,until:Date.now()+(kind=='button'?4000:6000)};capHold(true);
   if(pads){try{await call('controls_capture',args)}catch(e){return ctlEnd(null,e.message)}}
   ctlCapturePoll(pads)}
 async function ctlCapturePoll(pads){while(CTLCAP){if(Date.now()>CTLCAP.until)return ctlEnd(null);if(pads){let r=null;try{r=await call('controls_poll')}catch(e){}if(r&&CTLCAP)return ctlEnd(r)}await new Promise(f=>setTimeout(f,30))}}
-async function ctlEnd(result,err){const cap=CTLCAP;CTLCAP=null;window.PADHOLD=false;call('controls_stop').catch(()=>{});$('statusText').textContent=err||'Prêt.';if(!cap)return;
-  if(!result){renderControls();ctlLiveStart();ctlRefocus(cap.el);return}
+async function ctlEnd(result,err){const cap=CTLCAP;CTLCAP=null;capHold(false);call('controls_stop').catch(()=>{});$('statusText').textContent=err||'Prêt.';if(!cap)return;
+  if(!result){renderControls();ctlRefocus(cap.el);return}
   // The control found shows at once; saving it and drawing the page again come after, and no other wait opens meanwhile.
   if(!cap.t.stick||cap.t.dir=='modifier'){cap.el.innerHTML=bindHtml(result);cap.el.classList.remove('wait')}
   CTLSAVING=true;
@@ -169,12 +168,22 @@ async function ctlEnd(result,err){const cap=CTLCAP;CTLCAP=null;window.PADHOLD=fa
     else if(r.axis_x!==undefined&&r.axis_y!==undefined)out=r;
     else{out=(!s.engine||s.axis_x!==undefined||s.axis_y!==undefined)?{engine:'analog_from_button'}:s;out[t.dir]=result}
     await ctlSet(t.stick,pText(out))}}finally{CTLSAVING=false}
-  ctlLiveStart();ctlRefocus(cap.el)}
+  ctlRefocus(cap.el)}
 // The page is drawn again after a change: the focus goes back to the control just set, not to the top of the page.
 function ctlRefocus(el){if(!el||!el.dataset)return;const d=el.dataset,sel=['k','s','d','m'].filter(x=>d[x]!==undefined).map(x=>`[data-${x}="${CSS.escape(d[x])}"]`).join('');if(!sel)return;
   const n=document.querySelector(`#ctl ${el.tagName.toLowerCase()}${sel}`)||document.querySelector(`#ctl button${sel}`);if(n){n.focus();n.scrollIntoView({block:'nearest'})}}
-function ctlCancel(){if(CTLCAP){CTLCAP=null;window.PADHOLD=false;call('controls_stop').catch(()=>{})}}
-document.addEventListener('keydown',e=>{if(!CTLCAP)return;e.preventDefault();e.stopImmediatePropagation();if(e.key=='Escape')return ctlEnd(null);if(!CTLCAP.keys)return;const code=qtCode(e);if(!code)return;ctlEnd(pText({engine:'keyboard',code:String(code),toggle:'0'}))},true);
+// --- While a control or a shortcut waits for its new value ---
+// Only the control waiting answers: the page does not move with the controller, the mouse and the keyboard
+// reach nothing else, and the live view pauses (what it showed lit, such as the button that opened the wait, goes out).
+// The controller is listened to only once the button that opened the wait has been let go: the next press is the one chosen.
+function capHold(on){window.PADHOLD=on;document.documentElement.classList.toggle('capwait',on);
+  if(on){ctlLiveStop();document.querySelectorAll('#ctl .live').forEach(x=>x.classList.remove('live'))}else ctlLiveStart()}
+function capCancel(){if(CTLCAP){CTLCAP=null;call('controls_stop').catch(()=>{})}HKCAP=null;if(window.PADHOLD)capHold(false)}
+document.addEventListener('keydown',e=>{if(!CTLCAP&&!HKCAP)return;e.preventDefault();e.stopImmediatePropagation();
+  if(CTLCAP){if(e.key=='Escape')return ctlEnd(null);if(!CTLCAP.keys)return;const code=qtCode(e);if(code)ctlEnd(pText({engine:'keyboard',code:String(code),toggle:'0'}));return}
+  if(HKCAP.f!='key'){if(e.key=='Escape')hkStop();return}
+  const k=hkKeyName(e);if(k)hkDone(HKCAP,'key',[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',k].filter(Boolean).join('+'))},true);
+for(const ev of['pointerdown','click'])document.addEventListener(ev,e=>{if((CTLCAP||HKCAP)&&!(e.target.closest&&e.target.closest('.wait'))){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('keydown',e=>{const c=qtCode(e);if(c)CTLKEYS.add(c)});
 document.addEventListener('keyup',e=>{const c=qtCode(e);if(c)CTLKEYS.delete(c)});
 
@@ -240,17 +249,14 @@ function ctlHotkeys(){if(!HK){hkLoad();return'<div class="card muted">Lecture de
   <div class="cfgCards hkcards">${HK_GROUPS.map(([g,rows],i)=>`<div class="card" style="margin-top:14px"><h2>${g}</h2>${head}${rows.map(row).join('')}</div>`).join('')}</div>`}
 async function hkSet(id,field,value){if(await act('hotkeys_set',{id,field,value}))await hkLoad()}
 async function hkReset(){if(await act('hotkeys_reset')){toast('Raccourcis remis par défaut.');await hkLoad()}}
-// While a shortcut waits for its new value, the controller and the keyboard only answer it: nothing else
-// on the page moves or reacts. The button that started the wait (A, for instance) must be let go first,
-// so that it is not taken as the new value. 6 seconds without anything cancels, and so does Escape for the controller.
-function hkHold(on){window.PADHOLD=on;document.documentElement.classList.toggle('hkwait',on)}
+// A shortcut waits as a control does (capHold). 6 seconds without anything cancels, and so does Escape for the controller.
 function hkFocus(id,f){const b=[...document.querySelectorAll('.hkb')].find(x=>x.dataset.id==id&&x.dataset.f==f);if(b)b.focus()}
 async function hkCapture(el){if(HKCAP){const same=HKCAP.id==el.dataset.id&&HKCAP.f==el.dataset.f;hkStop();if(same)return}
-  HKCAP={id:el.dataset.id,f:el.dataset.f,until:Date.now()+6000,held:[],seen:false,armed:false};hkHold(true);ctlLiveStop();renderControls();hkFocus(HKCAP.id,HKCAP.f);
+  HKCAP={id:el.dataset.id,f:el.dataset.f,until:Date.now()+6000,held:[],seen:false,armed:false};capHold(true);renderControls();hkFocus(HKCAP.id,HKCAP.f);
   $('statusText').textContent=HKCAP.f=='pad'?'Appuie sur la combinaison de boutons. Échap pour annuler.':'Appuie sur une touche du clavier.';
   if(HKCAP.f=='pad')hkPoll();else{const cap=HKCAP;setTimeout(()=>{if(HKCAP===cap)hkStop()},6000)}}
-function hkStop(){const cap=HKCAP;HKCAP=null;hkHold(false);$('statusText').textContent='Prêt.';renderControls();ctlLiveStart();if(cap)hkFocus(cap.id,cap.f)}
-async function hkDone(cap,f,v){HKCAP=null;hkHold(false);$('statusText').textContent='Prêt.';ctlLiveStart();await hkSet(cap.id,f,v);hkFocus(cap.id,f)}
+function hkStop(){const cap=HKCAP;HKCAP=null;capHold(false);$('statusText').textContent='Prêt.';renderControls();if(cap)hkFocus(cap.id,cap.f)}
+async function hkDone(cap,f,v){HKCAP=null;capHold(false);$('statusText').textContent='Prêt.';await hkSet(cap.id,f,v);hkFocus(cap.id,f)}
 // The controller as the browser sees it, laid out as SDL shows an XInput controller (A B X Y, LB RB, Back Start,
 // stick clicks, Guide; the D-pad as a hat; the triggers on axes 2 and 5).
 function hkBrowserState(){const p=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x&&x.mapping=='standard');if(!p)return null;const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),v=i=>p.buttons[i]?p.buttons[i].value:0;
@@ -268,11 +274,6 @@ async function hkPoll(){const cap=HKCAP;let P=CTL.players[0];if(P.type==4)P=CTL.
     else if(cap.seen)return hkDone(cap,'pad',HK_ORDER.filter(b=>cap.held.includes(b)).join('+'));
     await new Promise(f=>setTimeout(f,40))}}
 function hkKeyName(e){const m={Escape:'Esc',Tab:'Tab',Backspace:'Backspace',Enter:e.location==3?'Enter':'Return',Insert:'Ins',Delete:'Del',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDown',ArrowLeft:'Left',ArrowUp:'Up',ArrowRight:'Right',ArrowDown:'Down',' ':'Space'};if(m[e.key])return m[e.key];if(/^F\d{1,2}$/.test(e.key))return e.key;if(e.key.length==1)return e.key.toUpperCase();return''}
-document.addEventListener('keydown',e=>{if(!HKCAP)return;e.preventDefault();e.stopImmediatePropagation();if(e.key=='Escape'&&HKCAP.f!='key')return hkStop();if(HKCAP.f!='key')return;const k=hkKeyName(e);if(!k)return;
-  hkDone(HKCAP,'key',[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',k].filter(Boolean).join('+'))},true);
-// Nor does the mouse reach the rest of the page.
-document.addEventListener('pointerdown',e=>{if(HKCAP&&!(e.target.closest&&e.target.closest('.hkb.wait'))){e.preventDefault();e.stopImmediatePropagation()}},true);
-document.addEventListener('click',e=>{if(HKCAP&&!(e.target.closest&&e.target.closest('.hkb.wait'))){e.preventDefault();e.stopImmediatePropagation()}},true);
 
 // --- A game's own profiles (ConfigureInputPerGame) ---
 async function loadGameCtl(){const el=$('gameCtl');if(!el)return;let g;try{g=await call('game_profiles',{file:IMGFILE})}catch(e){el.innerHTML='';return}

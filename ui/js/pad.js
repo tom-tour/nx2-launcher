@@ -7,9 +7,14 @@ function padScroller(el){for(let e=el;e&&e!=document.body;e=e.parentElement){con
 function padMove(dir){const items=padItems();if(!items.length)return;const cur=document.activeElement;if(!items.includes(cur)){items[0].focus();items[0].scrollIntoView({block:'nearest'});return}
   const vert=dir=='up'||dir=='down',area=vert?padArea().find(x=>x.contains(cur)):null;
   const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
-  const c=items.filter(e=>e!=cur&&(!area||area.contains(e))).map(e=>{const b=e.getBoundingClientRect();return{e,b,dx:b.left+b.width/2-ax,dy:b.top+b.height/2-ay}}).map(x=>({...x,along:{up:-x.dy,down:x.dy,left:-x.dx,right:x.dx}[dir]})).filter(x=>x.along>4);
+  // Up and down count only what lies wholly above or below the current button: a button of the same line, a little
+  // taller or lower (a card whose reports take two lines, a switch beside a list), is not the next row.
+  const c=items.filter(e=>e!=cur&&(!area||area.contains(e))).map(e=>{const b=e.getBoundingClientRect();return{e,b,dx:b.left+b.width/2-ax,dy:b.top+b.height/2-ay}})
+    .map(x=>({...x,along:{up:a.top-x.b.bottom,down:x.b.top-a.bottom,left:-x.dx,right:x.dx}[dir]})).filter(x=>vert?x.along>-4:x.along>4);
   let best=null;
-  if(vert){const near=c.reduce((m,x)=>!m||x.along<m.along?x:m,null);if(near){const row=c.filter(x=>x.b.top<near.b.bottom-2&&x.b.bottom>near.b.top+2);best=row.reduce((m,x)=>!m||Math.abs(x.dx)<Math.abs(m.dx)?x:m,null)}}
+  // The next row is the one of the nearest button; in it, the button most under or over the current one, else the closest beside.
+  if(vert){const near=c.reduce((m,x)=>!m||x.along<m.along?x:m,null);if(near){const row=c.filter(x=>x.b.top<near.b.bottom-2&&x.b.bottom>near.b.top+2);
+    const score=x=>{const o=Math.min(a.right,x.b.right)-Math.max(a.left,x.b.left);return o>0?-o:-o+Math.abs(x.dx)/1e4};best=row.reduce((m,x)=>!m||score(x)<score(m)?x:m,null)}}
   else{const line=c.filter(x=>x.b.top<a.bottom-2&&x.b.bottom>a.top+2),pool=line.length?line:c;let bs=1e9;for(const x of pool){const s=x.along+(line.length?0:Math.abs(x.dy)*2);if(s<bs){bs=s;best=x}}}
   if(vert){const sc=padScroller(cur),view=sc==document.scrollingElement?{top:0,bottom:innerHeight}:sc.getBoundingClientRect(),step=Math.round((view.bottom-view.top)*.6);
     // A button far beyond the screen: the page scrolls first, so that what is between them can be read.
@@ -58,4 +63,7 @@ function padPoll(now){if(window.PADHOLD){if(navFree())navRead(now);padQuiet=-1;p
 // Controls changed in an emulator's own window are read again when NX2 Launcher comes back in front.
 window.addEventListener('focus',()=>{if(!$('p-pad').classList.contains('on'))call('controls_get').then(c=>{CTL=c}).catch(()=>{})});
 requestAnimationFrame(padPoll);
+// The mouse takes over again once it really moves: the page scrolling under a still pointer also sends mousemove, at the same place.
+let padMouse=null;
+document.addEventListener('mousemove',e=>{const at=e.screenX+','+e.screenY;if(padMouse!==null&&at!=padMouse)delete document.documentElement.dataset.pad;padMouse=at},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key=='F11'){e.preventDefault();return toggleFs()}if(e.key=='Escape'&&!PADSEL&&$('imgBox').style.display=='block')return closeBox();const t=e.target;if(t&&(t.tagName=='TEXTAREA'||(t.tagName=='INPUT'&&t.type!='checkbox'&&t.type!='radio')))return;if(t&&t.tagName=='SELECT'&&(e.key=='Enter'||(PADSEL&&e.key=='Escape'))){e.preventDefault();e.stopPropagation();return padAction(e.key=='Enter'?'a':'b')}const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];if(!m)return;e.preventDefault();padAction(m)});
