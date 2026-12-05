@@ -22,7 +22,7 @@ struct Cat {
 const CATS: [Cat; 12] = [
     Cat { id: "keys", label: "Clés", hint: "prod.keys et title.keys", dirs: &["keys"], sections: &[], on: true },
     Cat { id: "firmware", label: "Firmware", hint: "Logiciel système de la console", dirs: &["nand/system/Contents/registered"], sections: &[], on: true },
-    Cat { id: "saves", label: "Sauvegardes", hint: "Ta progression dans tes jeux", dirs: &["nand/user/save"], sections: &[], on: true },
+    Cat { id: "saves", label: "Sauvegardes", hint: "La progression dans les jeux", dirs: &["nand/user/save"], sections: &[], on: true },
     Cat { id: "profiles", label: "Profils", hint: "Comptes utilisateur et avatars", dirs: &["nand/system/save/8000000000000010"], sections: &[], on: true },
     Cat { id: "controls", label: "Manettes", hint: "Boutons et ports", dirs: &[], sections: &["Controls"], on: true },
     Cat { id: "network", label: "Réseau", hint: "Réseau, compte en ligne, multijoueur", dirs: &[], sections: &["Network", "WebService", "Multiplayer"], on: false },
@@ -170,7 +170,7 @@ fn merge_sections(src_text: &str, target: &Path, names: &[&str]) -> Result<usize
 
 pub fn import(source: &Path, wanted: &[String]) -> Result<String> {
     if crate::emu::any_running() {
-        bail!("Ferme les émulateurs avant d'importer.");
+        bail!("Fermer les émulateurs avant d'importer.");
     }
     if !source.is_dir() {
         bail!("Dossier introuvable : {}", source.display());

@@ -46,6 +46,16 @@ pub fn running_processes() -> Vec<String> {
 
 #[cfg(test)]
 #[test]
+fn is_process_knows_this_one_and_a_gone_one() {
+    let me = std::env::current_exe().unwrap().file_name().unwrap().to_string_lossy().into_owned();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    // This test process started a moment ago, under this name.
+    assert_eq!(is_process(std::process::id() as u64, &me, now), Some(true));
+    assert_eq!(is_process(4_000_000_000, &me, now), Some(false));
+}
+
+#[cfg(test)]
+#[test]
 fn running_processes_include_this_one() {
     let me = std::env::current_exe().unwrap().file_stem().unwrap().to_string_lossy().to_lowercase();
     let list = running_processes();
@@ -166,21 +176,43 @@ pub fn open_external(target: &str) {
 }
 
 // --- Processes ---
-// A number left behind by a crash can belong to another program by now.
-pub fn is_process(pid: u64, exe: &str) -> bool {
-    #[cfg(windows)]
-    {
-        let filter = format!("PID eq {pid}");
-        let Ok(out) = command("tasklist").args(["/FI", filter.as_str(), "/FO", "CSV", "/NH"]).output() else { return false };
-        let text = String::from_utf8_lossy(&out.stdout).into_owned();
-        text.lines().filter_map(|l| l.strip_prefix('"')).filter_map(|l| l.split('"').next()).any(|n| n.eq_ignore_ascii_case(exe))
+// A number left behind by a crash can belong to another program by now. Some(false): that program is gone
+// (or the number is another one's); None: it could not be told, and nothing must be decided on it.
+#[cfg(windows)]
+pub fn is_process(pid: u64, exe: &str, _start: u64) -> Option<bool> {
+    use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_INVALID_PARAMETER, STILL_ACTIVE};
+    use windows_sys::Win32::System::Threading::{GetExitCodeProcess, OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION};
+    let pid = u32::try_from(pid).ok()?;
+    unsafe {
+        let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if p.is_null() { return if GetLastError() == ERROR_INVALID_PARAMETER { Some(false) } else { None }; }
+        let mut code = 0u32;
+        let alive = GetExitCodeProcess(p, &mut code) != 0 && code == STILL_ACTIVE as u32;
+        let mut buf = [0u16; 1024];
+        let mut n = buf.len() as u32;
+        let named = QueryFullProcessImageNameW(p, 0, buf.as_mut_ptr(), &mut n) != 0;
+        CloseHandle(p);
+        if !alive { return Some(false); }
+        if !named { return None; }
+        let path = String::from_utf16_lossy(&buf[..n as usize]);
+        Some(Path::new(&path).file_name().is_some_and(|f| f.to_string_lossy().eq_ignore_ascii_case(exe)))
     }
-    #[cfg(not(windows))]
-    {
-        // An AppImage runs under another name, so only the number can be checked.
-        let _ = exe;
-        Path::new(&format!("/proc/{pid}")).exists()
-    }
+}
+
+/// An AppImage runs under another name, so the program is told by when it started: a number used again
+/// since belongs to a program started later.
+#[cfg(not(windows))]
+pub fn is_process(pid: u64, _exe: &str, start: u64) -> Option<bool> {
+    let stat = match fs::read_to_string(format!("/proc/{pid}/stat")) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(false),
+        Err(_) => return None,
+    };
+    // Field 22, after the name in brackets (which may hold spaces): clock ticks since boot, 100 a second.
+    let ticks: u64 = stat.rsplit_once(')')?.1.split_whitespace().nth(19)?.parse().ok()?;
+    let boot: u64 = fs::read_to_string("/proc/stat").ok()?.lines().find_map(|l| l.strip_prefix("btime "))?.trim().parse().ok()?;
+    let began = boot + ticks / 100;
+    Some(began + 5 >= start && began <= start + 60)
 }
 
 /// Scans a new emulator with Windows Defender before it is used. Nothing to do on Linux.
@@ -369,20 +401,29 @@ pub fn gpu_name() -> String {
     }).collect::<Vec<_>>().join("; ")
 }
 
+/// The graphics card, looked up once: lspci is a program to start.
+#[cfg(not(windows))]
+fn linux_gpu() -> String {
+    static GPU: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    GPU.get_or_init(|| {
+        let mut c = command("sh");
+        c.args(["-c", "lspci 2>/dev/null | grep -Ei 'vga|3d|display' | cut -d: -f3-"]);
+        first_line(c)
+    }).clone()
+}
+
 #[cfg(not(windows))]
 pub fn system_info() -> (String, String, String, String) {
     let os = fs::read_to_string("/etc/os-release").ok().and_then(|t| t.lines().find(|l| l.starts_with("PRETTY_NAME=")).map(|l| l[12..].trim_matches('"').to_string())).unwrap_or_else(|| "Linux".into());
     let cpu = fs::read_to_string("/proc/cpuinfo").ok().and_then(|t| t.lines().find(|l| l.starts_with("model name")).and_then(|l| l.split(':').nth(1)).map(|s| s.trim().to_string())).unwrap_or_default();
-    let mut c = command("sh");
-    c.args(["-c", "lspci 2>/dev/null | grep -Ei 'vga|3d|display' | cut -d: -f3-"]);
-    let gpu = first_line(c);
+    let gpu = linux_gpu();
     let ram = fs::read_to_string("/proc/meminfo").ok().and_then(|t| t.lines().next().and_then(|l| l.split_whitespace().nth(1)).and_then(|k| k.parse::<u64>().ok())).map(|k| format!("{} GB", k / 1_048_576)).unwrap_or_default();
     (os, cpu, gpu, ram)
 }
 
 #[cfg(not(windows))]
 pub fn gpu_name() -> String {
-    system_info().2
+    linux_gpu()
 }
 
 // --- Time zone and language ---
@@ -399,8 +440,19 @@ pub fn local_offset() -> i64 {
     -(bias as i64) * 60
 }
 
+/// Asked to `date` at most every ten minutes: a list of copies asks it for each one.
 #[cfg(not(windows))]
 pub fn local_offset() -> i64 {
+    static LAST: std::sync::Mutex<Option<(std::time::Instant, i64)>> = std::sync::Mutex::new(None);
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((at, v)) = *last { if at.elapsed().as_secs() < 600 { return v; } }
+    let v = offset_from_date();
+    *last = Some((std::time::Instant::now(), v));
+    v
+}
+
+#[cfg(not(windows))]
+fn offset_from_date() -> i64 {
     let out = command("date").arg("+%z").output();
     out.ok().and_then(|o| {
         let t = String::from_utf8_lossy(&o.stdout).trim().to_string();

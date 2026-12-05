@@ -113,7 +113,7 @@ mod imp {
         let Some(t) = target(&emulator_exes()) else { return false };
         if game.is_some_and(|g| crate::config::game_id(g).as_deref() != Some(t.id.as_str())) { return false; }
         AGAIN.store(true, Ordering::SeqCst);
-        crate::emit_status("Réglage enregistré : il sera appliqué au jeu dès que tu y reviens.");
+        crate::emit_status("Réglage enregistré : il sera appliqué au jeu dès le retour dans sa fenêtre.");
         if !BUSY.swap(true, Ordering::SeqCst) {
             std::thread::spawn(|| loop {
                 while AGAIN.swap(false, Ordering::SeqCst) { once(); }
@@ -162,14 +162,14 @@ mod imp {
         let restore = crate::config::game_file_for_live(&t.id)?;
         let written = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
         let result = open_and_accept(t);
-        if let Some(before) = restore {
+        if let Some(added) = restore {
             // The emulator writes the file once its window is gone: the common values stay out of it.
             let start = Instant::now();
             while start.elapsed() < Duration::from_secs(3) && std::fs::metadata(&path).and_then(|m| m.modified()).ok() == written {
                 std::thread::sleep(Duration::from_millis(50));
             }
             std::thread::sleep(Duration::from_millis(200));
-            crate::config::put_back_game_file(&t.id, before)?;
+            crate::config::put_back_game_file(&t.id, &added)?;
         }
         result
     }

@@ -515,11 +515,14 @@ impl Sdl {
 
 type Job = Box<dyn FnOnce(&mut Sdl) + Send>;
 static WORKER: Mutex<Option<mpsc::Sender<Job>>> = Mutex::new(None);
+/// The thread last started: SDL_Quit at its end must come before the next SDL_Init.
+static THREAD: Mutex<Option<std::thread::JoinHandle<()>>> = Mutex::new(None);
 
 fn spawn(o: Options) -> Result<mpsc::Sender<Job>> {
     let (tx, rx) = mpsc::channel::<Job>();
     let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
-    std::thread::spawn(move || {
+    if let Some(old) = THREAD.lock().unwrap_or_else(|e| e.into_inner()).take() { let _ = old.join(); }
+    let thread = std::thread::spawn(move || {
         let mut sdl = match Sdl::start(&o) {
             Ok(s) => { let _ = ready_tx.send(Ok(())); s }
             Err(e) => { let _ = ready_tx.send(Err(e.to_string())); return; }
@@ -541,6 +544,7 @@ fn spawn(o: Options) -> Result<mpsc::Sender<Job>> {
         }
         sdl.close();
     });
+    *THREAD.lock().unwrap_or_else(|e| e.into_inner()) = Some(thread);
     match ready_rx.recv_timeout(Duration::from_secs(10)) {
         Ok(Ok(())) => Ok(tx),
         Ok(Err(e)) => Err(anyhow!(e)),
@@ -553,8 +557,8 @@ pub fn stop() {
     WORKER.lock().unwrap_or_else(|e| e.into_inner()).take();
 }
 
-/// Runs `f` on the SDL thread, started with these settings if it is not running.
-pub fn call<T: Send + 'static>(o: Options, f: impl FnOnce(&mut Sdl) -> T + Send + 'static) -> Result<T> {
+/// Runs `f` on the SDL thread, started with the settings from `o` if it is not running: they are read only then.
+pub fn call<T: Send + 'static>(o: fn() -> Options, f: impl FnOnce(&mut Sdl) -> T + Send + 'static) -> Result<T> {
     let (tx, rx) = mpsc::channel();
     let mut job: Job = Box::new(move |s| { let _ = tx.send(f(s)); });
     {
@@ -565,7 +569,7 @@ pub fn call<T: Send + 'static>(o: Options, f: impl FnOnce(&mut Sdl) -> T + Send 
                 Err(e) => job = e.0,
             }
         }
-        let s = spawn(o)?;
+        let s = spawn(o())?;
         s.send(job).map_err(|_| anyhow!("SDL ne répond pas."))?;
         *w = Some(s);
     }

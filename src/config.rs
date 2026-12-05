@@ -71,11 +71,25 @@ fn values(lines: &[String]) -> std::collections::BTreeMap<(String, String), Stri
 
 /// The end of a game, the watch of NX2 Launcher and a change during a game may all write the emulators' file: one at a time.
 static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+thread_local!(static HOLDING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+
+/// Holds WRITING until dropped. A thread that already holds it goes on: a change reads common_path, which
+/// may first apply the waiting settings, under the same hold.
+struct Writing(Option<std::sync::MutexGuard<'static, ()>>);
+fn writing() -> Writing {
+    if HOLDING.get() { return Writing(None); }
+    let guard = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+    HOLDING.set(true);
+    Writing(Some(guard))
+}
+impl Drop for Writing {
+    fn drop(&mut self) { if self.0.is_some() { HOLDING.set(false); } }
+}
 
 /// Applies what changed while an emulator ran onto the file it wrote when it closed: only those values,
 /// so that what was changed in the emulator meanwhile stays.
 pub(crate) fn apply_pending() -> Result<()> {
-    let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+    let _one = writing();
     let dir = pending_dir();
     let want_path = dir.join("qt-config.ini");
     if !want_path.exists() { return Ok(()); }
@@ -136,7 +150,7 @@ pub(crate) fn push_controls_live() -> bool {
     let waiting = not_taken.exists() && request.exists();
     if !waiting { let _ = fs::remove_file(&not_taken); }
     let text = {
-        let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        let _one = writing();
         let dir = pending_dir();
         let (base, _) = load(&dir.join("base.ini"));
         let (want, _) = load(&dir.join("qt-config.ini"));
@@ -162,7 +176,8 @@ fn request_path() -> PathBuf {
 
 /// The program id in the file name, such as "[0100000000010000]".
 pub fn game_id(file: &str) -> Option<String> {
-    Regex::new(r"\[([0-9A-Fa-f]{16})\]").unwrap().captures(file).map(|c| c[1].to_uppercase())
+    static ID: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| Regex::new(r"\[([0-9A-Fa-f]{16})\]").unwrap());
+    ID.captures(file).map(|c| c[1].to_uppercase())
 }
 
 fn game_ini(file: &str) -> Option<PathBuf> {
@@ -246,6 +261,7 @@ fn follow_common(lines: &mut Vec<String>, section: &str, key: &str) {
 /// - on Windows, their "Configure Current Game" shortcut is F13, a key no keyboard has: NX2 Launcher presses it
 ///   to apply a setting during a game (see live.rs).
 pub fn prepare_emulators() -> Result<()> {
+    let _one = writing();
     let path = common_path();
     let (mut lines, crlf) = load(&path);
     let updates = read(&lines, "UI", "check_for_updates").as_deref() != Some("false");
@@ -280,35 +296,61 @@ pub(crate) const LIVE: [&str; 3] = ["speed", "volume", "use_docked_mode"];
 /// So the common settings changed since it started, that this game follows, are written in it as the game's own
 /// for that moment. Returns what the file held before, to put back once the emulator has read it (None: nothing
 /// was added); the common file gets them when the emulator closes, as before.
-pub(crate) fn game_file_for_live(id: &str) -> Result<Option<Option<Vec<u8>>>> {
-    let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+pub(crate) fn game_file_for_live(id: &str) -> Result<Option<Vec<(&'static str, u32)>>> {
+    let _one = writing();
     let path = game_ini_of(id);
-    let before = fs::read(&path).ok();
     let (mut lines, crlf) = load(&path);
     let (started, _) = load(&real_common_path());
     let (wanted, _) = load(&common_path());
-    let mut added = false;
+    let mut added = vec![];
     for key in LIVE {
         let v = value(&wanted, key);
         if !is_own(&lines, key) && v != value(&started, key) {
             apply(&mut lines, key, v, true);
-            added = true;
+            added.push((key, v));
         }
     }
-    if !added { return Ok(None); }
+    if added.is_empty() { return Ok(None); }
     save(&path, &lines, crlf)?;
-    Ok(Some(before))
+    Ok(Some(added))
 }
 
-/// Puts a game's own file back as it was before game_file_for_live.
-pub(crate) fn put_back_game_file(id: &str, before: Option<Vec<u8>>) -> Result<()> {
-    let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+/// Makes the settings added by game_file_for_live follow the common file again, in the game's file as the
+/// emulator wrote it back. A value changed since (by the page or in the emulator) is the game's own now and stays.
+pub(crate) fn put_back_game_file(id: &str, added: &[(&str, u32)]) -> Result<()> {
+    let _one = writing();
     let path = game_ini_of(id);
-    match before {
-        Some(bytes) => fs::write(&path, bytes)?,
-        None => { let _ = fs::remove_file(&path); }
+    let (mut lines, crlf) = load(&path);
+    let mut changed = false;
+    for (key, v) in added {
+        if is_own(&lines, key) && value(&lines, key) == *v {
+            for (s, k) in lines_of(key) { follow_common(&mut lines, s, k); }
+            changed = true;
+        }
     }
+    if changed { save(&path, &lines, crlf)?; }
     Ok(())
+}
+
+/// Changes the emulators' common settings (their waiting copy while one runs): one change at a time,
+/// so that the end of a game, the watch of NX2 Launcher and the page never write over each other.
+pub(crate) fn edit_common<T>(f: impl FnOnce(&mut Vec<String>) -> Result<T>) -> Result<T> {
+    let _one = writing();
+    prepare_common_edit()?;
+    let path = common_path();
+    let (mut lines, crlf) = load(&path);
+    let out = f(&mut lines)?;
+    save(&path, &lines, crlf)?;
+    Ok(out)
+}
+
+/// Changes a game's own settings file, one change at a time as edit_common.
+pub(crate) fn edit_game_file<T>(path: &Path, f: impl FnOnce(&mut Vec<String>) -> Result<T>) -> Result<T> {
+    let _one = writing();
+    let (mut lines, crlf) = load(path);
+    let out = f(&mut lines)?;
+    save(path, &lines, crlf)?;
+    Ok(out)
 }
 
 /// A game's own settings file, by program id.
@@ -416,11 +458,11 @@ fn others(lines: &[String]) -> usize {
 /// Makes a game follow the common value again for a setting the page does not show.
 pub fn game_other_common(file: &str, section: &str, key: &str) -> Result<()> {
     // A game's own file is written by the emulators only from their own game properties window: it can change while they run.
-    let path = game_path(file)?;
-    let (mut lines, crlf) = load(&path);
-    if !other_list(&lines).iter().any(|(s, k)| s == section && k == key) { bail!("Réglage inconnu."); }
-    follow_common(&mut lines, section, key);
-    save(&path, &lines, crlf)
+    edit_game_file(&game_path(file)?, |lines| {
+        if !other_list(lines).iter().any(|(s, k)| s == section && k == key) { bail!("Réglage inconnu."); }
+        follow_common(lines, section, key);
+        Ok(())
+    })
 }
 
 /// Games with settings of their own, for the list on the emulators page.
@@ -500,13 +542,9 @@ pub fn pending() -> bool {
 
 /// Changes one common setting.
 pub fn set(key: &str, value: u64) -> Result<()> {
-    prepare_common_edit()?;
     let value = u32::try_from(value).map_err(|_| anyhow!("Valeur refusée."))?;
     check(key, value)?;
-    let path = common_path();
-    let (mut lines, crlf) = load(&path);
-    apply(&mut lines, key, value, false);
-    save(&path, &lines, crlf)?;
+    edit_common(|lines| { apply(lines, key, value, false); Ok(()) })?;
     if LIVE.contains(&key) { crate::live::request(None); }
     Ok(())
 }
@@ -514,20 +552,20 @@ pub fn set(key: &str, value: u64) -> Result<()> {
 /// Gives a game its own value, or makes it follow the common one again (None).
 pub fn game_set(file: &str, key: &str, value: Option<u64>) -> Result<()> {
     // A game's own file is written by the emulators only from their own game properties window: it can change while they run.
-    let path = game_path(file)?;
-    let (mut lines, crlf) = load(&path);
-    match value {
-        Some(v) => {
-            let v = u32::try_from(v).map_err(|_| anyhow!("Valeur refusée."))?;
-            check(key, v)?;
-            apply(&mut lines, key, v, true);
+    edit_game_file(&game_path(file)?, |lines| {
+        match value {
+            Some(v) => {
+                let v = u32::try_from(v).map_err(|_| anyhow!("Valeur refusée."))?;
+                check(key, v)?;
+                apply(lines, key, v, true);
+            }
+            None => {
+                check(key, 0).or_else(|_| check(key, 1))?;
+                for (s, k) in lines_of(key) { follow_common(lines, s, k); }
+            }
         }
-        None => {
-            check(key, 0).or_else(|_| check(key, 1))?;
-            for (s, k) in lines_of(key) { follow_common(&mut lines, s, k); }
-        }
-    }
-    save(&path, &lines, crlf)?;
+        Ok(())
+    })?;
     if LIVE.contains(&key) { crate::live::request(Some(file)); }
     Ok(())
 }

@@ -2,23 +2,24 @@
  "name": "简体中文",
  "ui": {
   "Signaler un bug": "报告错误",
-  "Rien n'est envoyé sans ton accord : tu vois d'abord tout le texte, et c'est toi qui valides sur GitHub.": "未经你的同意不会发送任何内容：你会先看到完整文本，并由你自己在 GitHub 上提交。",
+  "Rien n'est envoyé sans accord : tout le texte est d'abord affiché, et l'envoi se valide à la main sur GitHub.": "未经同意不会发送任何内容：会先显示完整文本，并需在 GitHub 上手动提交。",
   "Que s'est-il passé ?": "发生了什么？",
-  "Ce que tu attendais, et ce que tu as vu à la place.": "你预期的结果，以及你实际看到的情况。",
+  "Ce qui était attendu, et ce qui s'est passé à la place.": "预期的结果，以及实际发生的情况。",
   "Comment reproduire le problème ?": "复现步骤",
   "Inclure le journal de l'émulateur": "附带模拟器日志",
   "Préparer le rapport": "生成报告",
   "Ce qui sera envoyé": "将要发送的内容",
-  "Chemins, noms, adresses et clés sont retirés automatiquement. Relis ce texte, tu peux le modifier. Il ne contient jamais de clés, de firmware ni de jeu.": "路径、名称、地址和密钥会被自动移除。请检查这段文本，必要时可以修改。其中绝不会包含密钥、固件或游戏。",
+  "Chemins, noms, adresses et clés sont retirés automatiquement. Relire ce texte, qui reste modifiable. Il ne contient jamais de clés, de firmware ni de jeu.": "路径、名称、地址和密钥会被自动移除。请检查这段文本，必要时可以修改。其中绝不会包含密钥、固件或游戏。",
   "Ouvrir le ticket sur GitHub": "在 GitHub 上提交问题",
   "Copier": "复制",
   "Ouvrir le fichier": "打开文件",
-  "Il te faut un compte GitHub : ton pseudo sera visible sur le ticket.": "你需要一个 GitHub 账号：你的用户名会显示在问题中。",
+  "Un compte GitHub est nécessaire : son pseudo sera visible sur le ticket.": "需要一个 GitHub 账号：该账号的用户名会显示在问题中。",
   "Préparation du rapport...": "正在生成报告...",
-  "Rapport prêt : relis-le avant de l'envoyer.": "报告已就绪：发送前请先检查。",
-  "Rapport trop long pour être prérempli : ajoute le fichier bug-report.txt au ticket.": "报告太长，无法预填到链接中：请将 bug-report.txt 附加到问题中。",
-  "Vérifie le ticket dans ton navigateur, puis valide-le.": "请在浏览器中检查问题内容，然后提交。",
+  "Rapport prêt : le relire avant de l'envoyer.": "报告已就绪：发送前请先检查。",
+  "Rapport trop long pour être prérempli : ajouter le fichier bug-report.txt au ticket.": "报告太长，无法预填到链接中：请将 bug-report.txt 附加到问题中。",
+  "Vérifier le ticket dans le navigateur, puis le valider.": "请在浏览器中检查问题内容，然后提交。",
   "Rapport copié.": "报告已复制。",
+  "Copie refusée par le système : le texte est sélectionné, Ctrl+C le copie.": "系统拒绝复制：文本已选中，按 Ctrl+C 即可复制。",
   "Prêt.": "就绪。",
   "Sombre": "深色",
   "Clair": "浅色",
@@ -27,11 +28,11 @@
   "Réglages": "设置",
   "À propos": "关于",
   "Manager": "Manager",
-  "Choisis l'émulateur de chaque jeu, puis lance-le. Le choix est retenu.": "为每个游戏选择模拟器，然后启动游戏。你的选择会被记住。",
+  "Choisir l'émulateur de chaque jeu, puis le lancer. Le choix est retenu.": "为每个游戏选择模拟器，然后启动游戏。选择会被记住。",
   "Dossier des jeux": "游戏文件夹",
   "Récupérer les jaquettes": "下载封面",
   "Jouer": "开始游戏",
-  "Après une mise à jour, l'ancienne version reste dans Old Versions. Tes données ne changent pas.": "更新后，旧版本会保留在 Old Versions 中。你的数据不会改变。",
+  "Après une mise à jour, l'ancienne version reste dans Old Versions. Les données ne changent pas.": "更新后，旧版本会保留在 Old Versions 中。数据不会改变。",
   "Actualiser": "刷新",
   "Ajouter un émulateur": "添加模拟器",
   "Nom": "名称",
@@ -39,7 +40,7 @@
   "Filtre du fichier à télécharger (facultatif, expression régulière)": "要下载的文件的筛选条件（可选，正则表达式）",
   "Ajouter depuis GitHub": "从 GitHub 添加",
   "Ajouter un programme local": "添加本地程序",
-  "N'ajoute que des sources de confiance : un émulateur est un programme qui s'exécute sur ton PC.": "只添加你信任的来源：模拟器是在你电脑上运行的程序。",
+  "N'ajouter que des sources de confiance : un émulateur est un programme qui s'exécute sur ce PC.": "只添加可信的来源：模拟器是在这台电脑上运行的程序。",
   "Vérification des versions...": "正在检查版本...",
   "Versions vérifiées.": "版本检查完成。",
   "Copie locale": "本地副本",
@@ -55,24 +56,24 @@
   "Retirer": "移除",
   "Vider le cache de shaders": "清除着色器缓存",
   "En cas d'écran noir ou de graphismes cassés après une mise à jour": "更新后出现黑屏或画面异常时使用",
-  "Tes autres raccourcis ne changent pas. Après un déplacement du dossier de NX2 Launcher, clique simplement sur Enregistrer dans Steam.": "你的其他快捷方式不会改变。移动 NX2 Launcher 文件夹后，只需点击“应用到 Steam”。",
+  "Les autres raccourcis ne changent pas. Après un déplacement du dossier de NX2 Launcher, il suffit de cliquer sur Enregistrer dans Steam.": "其他快捷方式不会改变。移动 NX2 Launcher 文件夹后，只需点击“应用到 Steam”。",
   "Compte Steam": "Steam 账号",
   "Jeux dans Steam": "Steam 中的游戏",
   "Enregistrer dans Steam": "应用到 Steam",
   "Steam introuvable sur ce PC.": "在此电脑上未找到 Steam。",
   "Aucun jeu.": "没有游戏。",
-  "Steam sera fermé puis rouvert si nécessaire : quitte d'abord tout jeu Steam en cours. Les jaquettes récupérées sont aussi copiées.": "如有需要，Steam 会被关闭并重新打开：请先退出正在运行的 Steam 游戏。已下载的封面也会一并复制。",
+  "Steam sera fermé puis rouvert si nécessaire : quitter d'abord tout jeu Steam en cours. Les jaquettes récupérées sont aussi copiées.": "如有需要，Steam 会被关闭并重新打开：请先退出正在运行的 Steam 游戏。已下载的封面也会一并复制。",
   "Facultatif. Sauvegardes, profil et réglages seulement : les clés et le firmware ne sont jamais envoyés.": "可选。仅包括存档、用户档案和设置：密钥和固件绝不会被上传。",
   "Synchroniser avant et après chaque partie": "每次游戏前后同步",
-  "Si le cloud est plus récent, la version locale est remplacée automatiquement, avec une copie de secours. Si les deux ont changé, l'outil affiche les dates et te laisse choisir.": "如果云端版本更新，本地版本会被自动替换，并事先进行备份。如果两边都有改动，工具会显示日期并让你选择。",
+  "Si le cloud est plus récent, la version locale est remplacée automatiquement, avec une copie de secours. Si les deux ont changé, l'outil affiche les dates et laisse choisir.": "如果云端版本更新，本地版本会被自动替换，并事先进行备份。如果两边都有改动，工具会显示日期并询问保留哪一个。",
   "Dossier synchronisé": "同步文件夹",
   "Le plus simple": "最简单的方式",
   "Google Drive pour ordinateur, OneDrive, Dropbox ou un NAS. Aucune API à configurer.": "Google Drive 桌面版、OneDrive、Dropbox 或 NAS。无需配置 API。",
   "API Google Drive": "Google Drive API",
   "L'outil ne voit que les fichiers qu'il a créés.": "本工具只能看到它自己创建的文件。",
-  "Sur console.cloud.google.com, crée un projet et active l'API Google Drive.": "在 console.cloud.google.com 上创建一个项目，并启用 Google Drive API。",
-  "Écran de consentement : type Externe, puis publie l'application (sinon la connexion expire après 7 jours).": "OAuth 同意屏幕：类型选择“外部”，然后发布应用（否则登录会在 7 天后过期）。",
-  "Crée un client OAuth de type Application de bureau, puis colle son identifiant et son secret ici.": "创建一个类型为“桌面应用”的 OAuth 客户端，然后将其 ID 和密钥粘贴到这里。",
+  "Sur console.cloud.google.com, créer un projet et activer l'API Google Drive.": "在 console.cloud.google.com 上创建一个项目，并启用 Google Drive API。",
+  "Écran de consentement : type Externe, puis publier l'application (sinon la connexion expire après 7 jours).": "OAuth 同意屏幕：类型选择“外部”，然后发布应用（否则登录会在 7 天后过期）。",
+  "Créer un client OAuth de type Application de bureau, puis coller son identifiant et son secret ici.": "创建一个类型为“桌面应用”的 OAuth 客户端，然后将其 ID 和密钥粘贴到这里。",
   "Identifiant client": "客户端 ID",
   "Secret client ": "客户端密钥 ",
   "Enregistré": "已保存",
@@ -86,8 +87,8 @@
   "Dossier": "文件夹",
   "Réglages du cloud enregistrés.": "云同步设置已保存。",
   "Synchronisation...": "正在同步...",
-  "Termine la connexion dans ton navigateur...": "请在浏览器中完成登录...",
-  "L'emplacement de tes données et les options de l'outil.": "数据的存放位置，以及工具的选项。",
+  "Terminer la connexion dans le navigateur...": "请在浏览器中完成登录...",
+  "L'emplacement des données et les options de l'outil.": "数据的存放位置，以及工具的选项。",
   "Langue": "语言",
   "Automatique (langue du système)": "自动（系统语言）",
   "Emplacement des données": "数据位置",
@@ -111,7 +112,7 @@
   "NX2 Launcher, un logiciel libre.": "NX2 Launcher 是自由软件。",
   "Version": "版本",
   "Mises à jour de l'outil": "工具更新",
-  "Vérifie sur GitHub si une nouvelle version existe.": "在 GitHub 上检查是否有新版本。",
+  "Recherche d'une nouvelle version sur GitHub.": "在 GitHub 上检查是否有新版本。",
   "Vérifier": "检查",
   "Installer la mise à jour": "安装更新",
   "Vérifier au démarrage": "启动时检查",
@@ -119,7 +120,7 @@
   "Mis à jour en dehors de NX2 Launcher : la version précédente n'a pas été gardée.": "已在 NX2 Launcher 之外更新：旧版本未被保留。",
   "Choisir une version": "选择版本",
   "Recherche des versions...": "正在查找版本...",
-  "Une version plus récente peut moins bien faire tourner un jeu. La version actuelle reste dans Old Versions, et une copie de tes sauvegardes est faite avant.": "较新的版本运行某个游戏的效果可能更差。当前版本会保留在 Old Versions 中，并且会先备份你的存档。",
+  "Une version plus récente peut moins bien faire tourner un jeu. La version actuelle reste dans Old Versions, et une copie des sauvegardes est faite avant.": "较新的版本运行某个游戏的效果可能更差。当前版本会保留在 Old Versions 中，并且会先备份存档。",
   "Versions en ligne non disponibles.": "无法获取在线版本。",
   "Déjà sur le disque": "已在磁盘上",
   "Installée": "已安装",
@@ -128,93 +129,93 @@
   "Page GitHub": "GitHub 页面",
   "Soutenir sur Ko-fi": "在 Ko-fi 上支持",
   "Licence": "许可证",
-  "GPL-3.0-or-later. Tu peux utiliser, étudier, modifier et partager ce logiciel selon ses termes. Il est fourni sans aucune garantie.": "GPL-3.0-or-later。你可以依照其条款使用、研究、修改和分享本软件。本软件不提供任何担保。",
+  "GPL-3.0-or-later. Ce logiciel peut être utilisé, étudié, modifié et partagé selon ses termes. Il est fourni sans aucune garantie.": "GPL-3.0-or-later。本软件可依照其条款使用、研究、修改和分享。本软件不提供任何担保。",
   "Lire la licence": "查看许可证",
   "Aucune version publiée pour l'instant.": "暂无已发布的版本。",
   "Préparation de la mise à jour...": "正在准备更新...",
   "Bienvenue": "欢迎",
   "Quelques minutes pour tout préparer. Tout reste modifiable ensuite.": "只需几分钟即可完成所有准备。之后一切都可以修改。",
   "Voici les prochaines étapes :": "接下来的步骤：",
-  "importer ce qui existe déjà sur ce PC, si tu le souhaites ;": "导入此电脑上已有的内容（如果你需要）；",
-  "vérifier tes clés et ton firmware ;": "检查你的密钥和固件；",
-  "choisir où ranger tes données ;": "选择数据的存放位置；",
-  "installer un émulateur et trouver tes jeux ;": "安装模拟器并找到你的游戏；",
-  "choisir tes options : jaquettes et cloud.": "选择你的选项：封面和云同步。",
-  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de ta propre console.": "本工具不提供密钥、固件或游戏：它们必须来自你自己的主机。",
+  "importer ce qui existe déjà sur ce PC, si besoin ;": "导入此电脑上已有的内容（如有需要）；",
+  "vérifier les clés et le firmware ;": "检查密钥和固件；",
+  "choisir où ranger les données ;": "选择数据的存放位置；",
+  "installer un émulateur et trouver les jeux ;": "安装模拟器并找到游戏；",
+  "choisir les options : jaquettes et cloud.": "选择选项：封面和云同步。",
+  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de la console du joueur.": "本工具不提供密钥、固件或游戏：它们必须来自玩家自己的主机。",
   "Commencer": "开始",
   "Continuer": "继续",
   "Retour": "返回",
   "Terminer": "完成",
-  "Tout est prêt. Bonne partie !": "一切就绪，祝你玩得开心！",
+  "Tout est prêt. Bonne partie !": "一切就绪，祝游戏愉快！",
   "Importer ce qui existe déjà": "导入已有数据",
-  "Coche ce que tu veux importer. Le dossier d'origine n'est jamais modifié et les fichiers déjà présents ne sont pas écrasés.": "勾选你要导入的内容。原文件夹绝不会被修改，已存在的文件也不会被覆盖。",
+  "Cocher ce qu'il faut importer. Le dossier d'origine n'est jamais modifié et les fichiers déjà présents ne sont pas écrasés.": "勾选要导入的内容。原文件夹绝不会被修改，已存在的文件也不会被覆盖。",
   "Recherche...": "正在搜索...",
   "Choisir un autre dossier": "选择其他文件夹",
   "Rien trouvé automatiquement sur ce PC.": "未在此电脑上自动找到任何内容。",
   "Importer la sélection": "导入所选内容",
-  "Coche au moins une catégorie.": "请至少勾选一个类别。",
+  "Cocher au moins une catégorie.": "请至少勾选一个类别。",
   "Import en cours...": "正在导入...",
   "Clés et firmware": "密钥和固件",
-  "Les émulateurs en ont besoin pour lancer tes jeux.": "模拟器需要它们才能运行你的游戏。",
+  "Les émulateurs en ont besoin pour lancer les jeux.": "模拟器需要它们才能运行游戏。",
   "Clés": "密钥",
   "Installées": "已安装",
   "Manquantes": "缺失",
   "Firmware": "固件",
   "Manquant": "缺失",
-  "Il faut ton fichier ": "你需要 ",
+  "Il faut le fichier ": "需要 ",
   "prod.keys": "prod.keys",
-  ", issu de ta propre console. Un fichier title.keys placé à côté sera copié aussi.": " 文件，需从你自己的主机中提取。放在它旁边的 title.keys 文件也会一并复制。",
+  ", issu de la console du joueur. Un fichier title.keys placé à côté sera copié aussi.": " 文件，需从玩家自己的主机中提取。放在它旁边的 title.keys 文件也会一并复制。",
   "Installer ce fichier": "安装此文件",
   "Choisir mon prod.keys": "选择 prod.keys",
-  "Il faut le firmware de ta console : une archive .zip ou un dossier contenant des fichiers .nca.": "你需要主机的固件：一个 .zip 压缩包，或一个包含 .nca 文件的文件夹。",
+  "Il faut le firmware de la console : une archive .zip ou un dossier contenant des fichiers .nca.": "需要主机的固件：一个 .zip 压缩包，或一个包含 .nca 文件的文件夹。",
   "Installer ce firmware": "安装此固件",
   "Choisir un .zip": "选择 .zip",
   "Choisir un dossier": "选择文件夹",
-  "Tu peux continuer sans, mais aucun jeu ne démarrera tant que les clés et le firmware ne seront pas installés.": "你可以先跳过，但在安装密钥和固件之前，任何游戏都无法启动。",
+  "Il est possible de continuer sans, mais aucun jeu ne démarrera tant que les clés et le firmware ne seront pas installés.": "可以先跳过，但在安装密钥和固件之前，任何游戏都无法启动。",
   "Installation des clés...": "正在安装密钥...",
   "Installation du firmware...": "正在安装固件...",
-  "Où ranger tes données ?": "数据存放在哪里？",
+  "Où ranger les données ?": "数据存放在哪里？",
   "Portable": "掌机",
   "À côté de l'outil, rien sur le disque système. Idéal sur un disque externe.": "与工具放在一起，不占用系统盘。非常适合外置硬盘。",
   "Installé": "安装版",
-  "Sur ce PC, dans le dossier de ton compte.": "存放在此电脑上你的用户文件夹中。",
+  "Sur ce PC, dans le dossier du compte utilisateur.": "存放在此电脑上的用户文件夹中。",
   "Émulateur": "模拟器",
-  "Tu peux en installer d'autres plus tard.": "你之后可以安装其他模拟器。",
+  "D'autres peuvent être installés plus tard.": "之后可以安装其他模拟器。",
   "Aucun émulateur installé": "未安装模拟器",
   "Fritchii est le plus polyvalent sous Windows, à essayer en premier.": "Fritchii 在 Windows 上用途最广，建议先试试它。",
   "Installer Fritchii": "安装 Fritchii",
-  "Tes jeux": "你的游戏",
+  "Les jeux": "游戏",
   "Ouvrir le dossier": "打开文件夹",
   "Options": "选项",
   "Dernière étape. Ces deux options sont facultatives et restent disponibles plus tard.": "最后一步。这两个选项都是可选的，之后也可以再设置。",
   "Cloud": "云同步",
-  "Retrouve tes sauvegardes sur un autre PC. À configurer quand tu veux, depuis la page Cloud.": "在不同电脑间同步你的存档。可随时在“云同步”页面中设置。",
+  "Retrouver les sauvegardes sur un autre PC. À configurer à tout moment, depuis la page Cloud.": "在不同电脑间同步存档。可随时在“云同步”页面中设置。",
   "Configurer le cloud": "设置云同步",
   "Dossier de synchronisation": "同步文件夹",
   "Dossier des données": "数据文件夹",
   "Programme de l'émulateur": "模拟器程序",
-  "Ton fichier prod.keys": "你的 prod.keys 文件",
+  "Le fichier prod.keys": "prod.keys 文件",
   "Archive": "压缩包",
-  "Donne d'abord un nom à cet émulateur.": "请先为这个模拟器命名。",
+  "Donner d'abord un nom à cet émulateur.": "请先为这个模拟器命名。",
   "Vérification du dépôt...": "正在检查仓库...",
   "Copie...": "正在复制...",
   "Lancement...": "正在启动...",
   "Enregistrement dans Steam...": "正在应用到 Steam...",
-  "Choisis un dossier.": "请选择一个文件夹。",
-  "L'installation guidée t'aide à tout préparer.": "引导设置会帮你完成所有准备。",
+  "Choisir un dossier.": "请选择一个文件夹。",
+  "L'installation guidée aide à tout préparer.": "引导设置会帮助完成所有准备。",
   "Installation guidée": "引导设置",
   "Reprendre les étapes d'installation et d'import.": "重新执行安装和导入步骤。",
-  "Pour ajouter une langue, dépose un fichier dans Manager/locales. Le mode d'emploi est dans le dossier locales du projet.": "要添加语言，请将文件放入 Manager/locales。说明位于项目的 locales 文件夹中。",
+  "Pour ajouter une langue, déposer un fichier dans Manager/locales. Le mode d'emploi est dans le dossier locales du projet.": "要添加语言，请将文件放入 Manager/locales。说明位于项目的 locales 文件夹中。",
   "Jaquettes (facultatives)": "封面（可选）",
   "Récupérer": "下载",
   "Je confirme que mes clés, mon firmware et mes jeux viennent de ma propre console, et que j'utilise cet outil sous ma responsabilité.": "我确认我的密钥、固件和游戏均来自我自己的主机，并且我自行承担使用本工具的风险。",
   "Cet outil ne fournit aucun de ces fichiers. Il n'est lié à aucun fabricant de consoles et il est fourni sans garantie.": "本工具不提供任何此类文件。它与任何主机制造商均无关联，且不提供任何担保。",
   "Pour les bugs de l'outil uniquement": "仅限本工具的错误",
-  "Installation, import, mises à jour, Steam, cloud, fenêtre. Un plantage ou un problème d'image dans un jeu vient de l'émulateur : consulte son projet, depuis le bouton Versions de la page Émulateurs.": "安装、导入、更新、Steam、云同步、窗口。游戏中的崩溃或画面问题由模拟器引起：请通过“模拟器”页面上的“版本”按钮前往其项目反馈。",
+  "Installation, import, mises à jour, Steam, cloud, fenêtre. Un plantage ou un problème d'image dans un jeu vient de l'émulateur : consulter son projet, depuis le bouton Versions de la page Émulateurs.": "安装、导入、更新、Steam、云同步、窗口。游戏中的崩溃或画面问题由模拟器引起：请通过“模拟器”页面上的“版本”按钮前往其项目反馈。",
   "Utile si l'outil n'arrive pas à lancer un émulateur. Les 200 dernières lignes, anonymisées.": "当工具无法启动模拟器时很有用。包括最后 200 行，已移除个人信息。",
   "Remerciements": "致谢",
   "Licences des bibliothèques": "库许可证",
-  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de ta propre console. Il n'est lié à aucun fabricant de consoles.": "本工具不提供密钥、固件或游戏：它们必须来自你自己的主机。它与任何主机制造商均无关联。",
+  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de la console du joueur. Il n'est lié à aucun fabricant de consoles.": "本工具不提供密钥、固件或游戏：它们必须来自玩家自己的主机。它与任何主机制造商均无关联。",
   "Utiliser": "使用",
   "Ajouter": "添加",
   "Émulateur changé pour ce jeu.": "已为此游戏更换模拟器。",
@@ -250,16 +251,16 @@
   "Thème importé.": "主题已导入。",
   "Notes de version": "更新说明",
   "Aucune note pour cette version.": "此版本没有更新说明。",
-  "L'ancienne version reste dans Old Versions, et une copie de tes sauvegardes est faite avant.": "旧版本会保留在 Old Versions 中，并且会先备份你的存档。",
+  "L'ancienne version reste dans Old Versions, et une copie des sauvegardes est faite avant.": "旧版本会保留在 Old Versions 中，并且会先备份存档。",
   "Installer cette version": "安装此版本",
   "Annuler": "取消",
   "Revenir en arrière": "回退",
   "Revenir à une ancienne version": "回退到旧版本",
-  "La version actuelle reste dans Old Versions, et une copie de tes sauvegardes est faite avant.": "当前版本会保留在 Old Versions 中，并且会先备份你的存档。",
+  "La version actuelle reste dans Old Versions, et une copie des sauvegardes est faite avant.": "当前版本会保留在 Old Versions 中，并且会先备份存档。",
   "Rétablir": "恢复",
   "Changement de version...": "正在切换版本...",
   "Copies automatiques": "自动备份",
-  "Avant de jouer et avant de changer de version d'un émulateur, l'outil copie tes sauvegardes, ton profil et tes réglages dans Save Backups, si quelque chose a changé. Les clés et le firmware ne sont pas copiés.": "在你开始游戏前以及模拟器切换版本前，如果有任何改动，工具会将你的存档、用户档案和设置复制到 Save Backups。密钥和固件不会被复制。",
+  "Avant de jouer et avant de changer de version d'un émulateur, l'outil copie les sauvegardes, le profil et les réglages dans Save Backups, si quelque chose a changé. Les clés et le firmware ne sont pas copiés.": "在开始游戏前以及模拟器切换版本前，如果有任何改动，工具会将存档、用户档案和设置复制到 Save Backups。密钥和固件不会被复制。",
   "Faire ces copies automatiquement": "自动进行这些备份",
   "Copies à garder": "保留的备份数量",
   "Copier maintenant": "立即备份",
@@ -274,15 +275,15 @@
   "Bannière": "横幅",
   "Logo": "标志",
   "Icône": "图标",
-  "Choisis une image": "选择一张图片",
+  "Choisir une image": "选择一张图片",
   "Image enregistrée.": "图片已保存。",
-  "Dépose l'image sur un jeu, dans la page Jeux.": "在“游戏”页面中，将图片拖放到游戏上。",
+  "Déposer l'image sur un jeu, dans la page Jeux.": "在“游戏”页面中，将图片拖放到游戏上。",
   "Ce fichier n'est pas une image PNG, JPEG, WebP ou ICO.": "此文件不是 PNG、JPEG、WebP 或 ICO 图片。",
-  "Aucun jeu pour l'instant : ajoute le dossier où ils se trouvent depuis la page Réglages, ou place-les dans le dossier des jeux de NX2 Launcher.": "还没有游戏：请在“设置”页面中添加游戏所在的文件夹，或将游戏放入 NX2 Launcher 的游戏文件夹。",
+  "Aucun jeu pour l'instant : ajouter le dossier où ils se trouvent depuis la page Réglages, ou les placer dans le dossier des jeux de NX2 Launcher.": "还没有游戏：请在“设置”页面中添加游戏所在的文件夹，或将游戏放入 NX2 Launcher 的游戏文件夹。",
   "Ajouter un dossier de jeux": "添加游戏文件夹",
   "Ouvrir le dossier des jeux de NX2 Launcher": "打开 NX2 Launcher 的游戏文件夹",
-  "Dossier où se trouvent tes jeux": "游戏所在的文件夹",
-  "Dossier retiré de la liste. Tes jeux n'ont pas bougé.": "已从列表中移除该文件夹。你的游戏没有被移动。",
+  "Dossier où se trouvent les jeux": "游戏所在的文件夹",
+  "Dossier retiré de la liste. Les jeux n'ont pas bougé.": "已从列表中移除该文件夹。游戏没有被移动。",
   "Lancer les jeux en plein écran": "以全屏模式启动游戏",
   "Pour les émulateurs de la liste fournie, aussi depuis Steam. Échap en sort par défaut.": "适用于内置列表中的模拟器，从 Steam 启动时也有效。默认按 Esc 退出全屏。",
   "Dossiers de jeux": "游戏文件夹",
@@ -290,17 +291,17 @@
   "Sources d'images": "图片来源",
   "Comment ajouter une source": "如何添加来源",
   "Sources d'images :": "图片来源：",
-  "Tu choisis ce que tu ajoutes, et c'est à toi de respecter les conditions de ces sites.": "添加什么由你决定，你需要自行遵守这些网站的条款。",
+  "Ce qui est ajouté reste un choix personnel, et les conditions de ces sites doivent être respectées.": "添加什么由使用者自行决定，并需遵守这些网站的条款。",
   "Un raccourci vers l'outil dans Steam. En plein écran dans Big Picture et en mode Jeu, en fenêtre sinon. F11 passe de l'un à l'autre.": "Steam 中指向本工具的快捷方式。在 Big Picture 和游戏模式下全屏显示，其他情况下以窗口显示。按 F11 可切换。",
-  "Indique le dossier où se trouvent déjà tes jeux : rien n'est déplacé ni copié. Tu peux aussi placer tes fichiers .nup, .nsp ou .xci dans le dossier des jeux de NX2 Launcher.": "选择你的游戏所在的文件夹：不会移动或复制任何文件。你也可以将 .nup、.nsp 或 .xci 文件放入 NX2 Launcher 的游戏文件夹。",
-  "Avec une clé gratuite SteamGridDB (Preferences, puis API sur leur site), l'outil récupère les images de tes jeux. Sinon, ajoute les tiennes depuis la page Jeux, avec le bouton Images.": "使用免费的 SteamGridDB 密钥（在其网站上依次进入 Preferences、API 获取），工具即可下载你游戏的图片。否则，也可以在“游戏”页面中通过“图片”按钮添加你自己的图片。",
+  "Indiquer le dossier où se trouvent déjà les jeux : rien n'est déplacé ni copié. Les fichiers .nup, .nsp ou .xci peuvent aussi être placés dans le dossier des jeux de NX2 Launcher.": "选择游戏所在的文件夹：不会移动或复制任何文件。也可以将 .nup、.nsp 或 .xci 文件放入 NX2 Launcher 的游戏文件夹。",
+  "Avec une clé gratuite SteamGridDB (Preferences, puis API sur leur site), l'outil récupère les images des jeux. Sinon, en ajouter depuis la page Jeux, avec le bouton Images.": "使用免费的 SteamGridDB 密钥（在其网站上依次进入 Preferences、API 获取），工具即可下载游戏的图片。否则，也可以在“游戏”页面中通过“图片”按钮添加自定义图片。",
   "Où installer NX2 Launcher ?": "要将 NX2 Launcher 安装在哪里？",
-  "Il garde ses émulateurs et ses données dans un dossier Files, à côté de lui. Choisis un endroit où il peut rester.": "它会将模拟器和数据保存在旁边的 Files 文件夹中。请选择一个可以长期存放它的位置。",
+  "Il garde ses émulateurs et ses données dans un dossier Files, à côté de lui. Choisir un endroit où il peut rester.": "它会将模拟器和数据保存在旁边的 Files 文件夹中。请选择一个可以长期存放它的位置。",
   "Ici": "此处",
   "Attention : ce dossier sert plutôt aux fichiers temporaires, et il est souvent vidé.": "注意：此文件夹通常用于存放临时文件，经常会被清空。",
-  "Idéal sur un disque externe, ou si tu as déjà choisi ce dossier.": "适合外置硬盘，或你之前已选择过此文件夹的情况。",
+  "Idéal sur un disque externe, ou si ce dossier a déjà été choisi.": "适合外置硬盘，或之前已选择过此文件夹的情况。",
   "À l'endroit conseillé": "推荐位置",
-  "Dans ton compte, sans droits d'administrateur, sur le disque système.": "位于你的用户账户中，无需管理员权限，在系统盘上。",
+  "Dans le compte utilisateur, sans droits d'administrateur, sur le disque système.": "位于用户账户中，无需管理员权限，在系统盘上。",
   "Dans un autre dossier": "其他文件夹",
   "Par exemple sur un disque avec plus de place. Un sous-dossier NX2 Launcher y sera créé.": "例如空间更大的磁盘。会在其中创建一个 NX2 Launcher 子文件夹。",
   "Raccourci dans le menu Démarrer": "开始菜单快捷方式",
@@ -319,26 +320,26 @@
   "Le grand fond de la page du jeu dans Steam": "Steam 游戏页面中的大背景图",
   "Le logo posé sur ce fond dans Steam": "Steam 中显示在该背景上的标志",
   "La petite icône du jeu dans Steam": "Steam 中游戏的小图标",
-  "Choisis une image ou glisse-la sur la bonne case. Le nom du fichier n'a pas d'importance.": "选择一张图片，或将其拖到对应的框中。文件名无关紧要。",
+  "Choisir une image ou la glisser sur la bonne case. Le nom du fichier n'a pas d'importance.": "选择一张图片，或将其拖到对应的框中。文件名无关紧要。",
   "Aucune image": "无图片",
   "Choisir": "选择",
   "Confirmer le retrait": "确认移除",
   "Télécharger pour ce jeu": "为此游戏下载",
   "Télécharger des images": "下载图片",
-  "Pour tous tes jeux. Coche seulement ce que tu veux.": "适用于你的所有游戏。只勾选你需要的。",
-  "Coche seulement ce que tu veux.": "只勾选你需要的。",
+  "Pour tous les jeux. Cocher seulement le nécessaire.": "适用于所有游戏。只勾选需要的内容。",
+  "Cocher seulement le nécessaire.": "只勾选需要的内容。",
   "Images à télécharger": "要下载的图片",
   "Source": "来源",
   "Toutes, dans l'ordre": "全部（按顺序）",
   "Remplacer les images que j'ai déjà": "替换已有的图片",
   "Sinon, seules les images manquantes sont téléchargées.": "否则只下载缺少的图片。",
   "Télécharger": "下载",
-  "Coche au moins un type d'image.": "请至少勾选一种图片类型。",
+  "Cocher au moins un type d'image.": "请至少勾选一种图片类型。",
   "Réglage enregistré.": "设置已保存。",
   "Console et image": "主机与画面",
-  "Pour tous tes émulateurs. Les réglages propres à un jeu dans l'émulateur restent prioritaires. Ferme l'émulateur avant de changer un réglage.": "适用于你所有的模拟器。模拟器中针对单个游戏的设置仍然优先。更改设置前请先关闭模拟器。",
+  "Pour tous les émulateurs. Les réglages propres à un jeu dans l'émulateur restent prioritaires. Fermer l'émulateur avant de changer un réglage.": "适用于所有模拟器。模拟器中针对单个游戏的设置仍然优先。更改设置前请先关闭模拟器。",
   "La langue des jeux n'agit que si le jeu la contient. Certains jeux demandent aussi la bonne région.": "游戏语言仅在游戏包含该语言时生效。部分游戏还需要设置正确的地区。",
-  "Le plus simple : page Jeux, puis Images sur le jeu voulu, pour voir et changer toutes ses images. Tu peux aussi les récupérer depuis SteamGridDB avec ta clé gratuite, ou depuis tes propres sources d'images.": "最简单的方法：在“游戏”页面中，打开目标游戏的“图片”，即可查看并更换它的所有图片。你也可以使用免费密钥从 SteamGridDB 获取图片，或从你自己的图片来源获取。",
+  "Le plus simple : page Jeux, puis Images sur le jeu voulu, pour voir et changer toutes ses images. Elles peuvent aussi être récupérées depuis SteamGridDB avec une clé gratuite, ou depuis des sources d'images personnelles.": "最简单的方法：在“游戏”页面中，打开目标游戏的“图片”，即可查看并更换它的所有图片。也可以使用免费密钥从 SteamGridDB 获取图片，或从自定义图片来源获取。",
   "Langue des jeux": "游戏语言",
   "Région de la console": "主机地区",
   "Mode de la console": "主机运行模式",
@@ -392,9 +393,9 @@
   "Fiche du jeu": "游戏详情",
   "Installés": "已安装",
   "Réglages des jeux": "游戏设置",
-  "Pour tous tes jeux, quel que soit l'émulateur : ils partagent le même dossier de données. Un jeu peut avoir ses propres réglages, depuis l'engrenage sur sa jaquette. Ferme l'émulateur avant de changer un réglage.": "适用于你的所有游戏，无论使用哪个模拟器：它们共用同一个数据文件夹。点击游戏封面上的齿轮，可以为该游戏单独设置。更改设置前请先关闭模拟器。",
+  "Pour tous les jeux, quel que soit l'émulateur : ils partagent le même dossier de données. Un jeu peut avoir ses propres réglages, depuis l'engrenage sur sa jaquette. Fermer l'émulateur avant de changer un réglage.": "适用于所有游戏，无论使用哪个模拟器：它们共用同一个数据文件夹。点击游戏封面上的齿轮，可以为该游戏单独设置。更改设置前请先关闭模拟器。",
   "Émulateur :": "模拟器：",
-  "Le nom du fichier de ce jeu ne contient pas son identifiant, comme [0100000000010000] : NX2 Launcher ne sait pas où l'émulateur range ses réglages. Change-les directement dans l'émulateur.": "此游戏的文件名中不包含其 ID（例如 [0100000000010000]），因此 NX2 Launcher 不知道模拟器将其设置保存在哪里。请直接在模拟器中更改。",
+  "Le nom du fichier de ce jeu ne contient pas son identifiant, comme [0100000000010000] : NX2 Launcher ne sait pas où l'émulateur range ses réglages. Les changer directement dans l'émulateur.": "此游戏的文件名中不包含其 ID（例如 [0100000000010000]），因此 NX2 Launcher 不知道模拟器将其设置保存在哪里。请直接在模拟器中更改。",
   "Télécharger des images pour ce jeu": "为此游戏下载图片",
   "Comme partout": "通用",
   "Comme partout :": "通用：",
@@ -403,7 +404,7 @@
   "Joueur": "玩家",
   "Joueurs": "玩家",
   "Réglés dans l'émulateur": "在模拟器中设置",
-  "Ce jeu a aussi ses propres valeurs pour ces réglages. NX2 Launcher ne sait pas les changer : modifie-les dans l'émulateur, ou remets-les comme partout.": "此游戏对这些设置也有自己的值。NX2 Launcher 无法更改它们：请在模拟器中修改，或将其恢复为通用设置。",
+  "Ce jeu a aussi ses propres valeurs pour ces réglages. NX2 Launcher ne sait pas les changer : les modifier dans l'émulateur, ou les remettre comme partout.": "此游戏对这些设置也有自己的值。NX2 Launcher 无法更改它们：请在模拟器中修改，或将其恢复为通用设置。",
   "Mémoire émulée": "模拟内存",
   "Processeur multicœur": "多核 CPU",
   "Précision du processeur": "CPU 精度",
@@ -422,18 +423,18 @@
   "Vitesse des cœurs synchronisée": "同步核心速度",
   "Propre à ce jeu": "此游戏专用",
   "Réglages communs à tous les jeux": "所有游戏的通用设置",
-  "Ferme l'émulateur avant de changer un réglage.": "更改设置前请先关闭模拟器。",
+  "Fermer l'émulateur avant de changer un réglage.": "更改设置前请先关闭模拟器。",
   "Ce jeu suit de nouveau le réglage commun.": "此游戏已恢复使用通用设置。",
   "Réglage du jeu enregistré.": "游戏设置已保存。",
   "Retour aux images": "返回图片",
   "Images de tous les jeux": "所有游戏的图片",
-  "Aucune source active pour l'instant : ajoute ta clé SteamGridDB gratuite ou une source, juste en dessous.": "暂无启用的来源：请在下方添加你的免费 SteamGridDB 密钥或一个来源。",
+  "Aucune source active pour l'instant : ajouter une clé SteamGridDB gratuite ou une source, juste en dessous.": "暂无启用的来源：请在下方添加免费的 SteamGridDB 密钥或一个来源。",
   "Active": "启用",
   "Clé enregistrée": "密钥已保存",
   "Pas de clé": "无密钥",
-  "Des images faites par la communauté. Il faut une clé gratuite, liée à ton compte SteamGridDB.": "由社区制作的图片。需要一个与你的 SteamGridDB 账户关联的免费密钥。",
+  "Des images faites par la communauté. Il faut une clé gratuite, liée à un compte SteamGridDB.": "由社区制作的图片。需要一个与 SteamGridDB 账户关联的免费密钥。",
   "Nouvelle clé": "新密钥",
-  "Colle ta clé ici": "在此粘贴你的密钥",
+  "Coller la clé ici": "在此粘贴密钥",
   "Tester": "测试",
   "Obtenir une clé gratuite": "获取免费密钥",
   "Retirer la clé": "移除密钥",
@@ -442,9 +443,9 @@
   "Illisible :": "无法读取：",
   "Ajouter une source": "添加来源",
   "Comment écrire une source": "如何编写来源",
-  "Avec « Toutes », NX2 Launcher essaie tes sources dans l'ordre, puis SteamGridDB. Pour retirer une source, désactive-la ou supprime son fichier dans le dossier.": "选择“全部”时，NX2 Launcher 会按顺序尝试你的来源，然后尝试 SteamGridDB。要移除某个来源，请将其停用，或删除文件夹中对应的文件。",
+  "Avec « Toutes », NX2 Launcher essaie les sources dans l'ordre, puis SteamGridDB. Pour retirer une source, la désactiver ou supprimer son fichier dans le dossier.": "选择“全部”时，NX2 Launcher 会按顺序尝试各个来源，然后尝试 SteamGridDB。要移除某个来源，请将其停用，或删除文件夹中对应的文件。",
   "Test de la clé...": "正在测试密钥...",
-  "Colle d'abord ta clé SteamGridDB.": "请先粘贴你的 SteamGridDB 密钥。",
+  "Coller d'abord la clé SteamGridDB.": "请先粘贴 SteamGridDB 密钥。",
   "Système": "系统",
   "Image": "画面",
   "Performances": "性能",
@@ -454,9 +455,9 @@
   "FIFO évite les déchirures d'image.": "FIFO 可防止画面撕裂。",
   "Jeux qui ont leurs propres réglages": "有单独设置的游戏",
   "Voir la fiche": "查看详情",
-  "Aucun pour l'instant. Ouvre un jeu avec l'engrenage sur sa jaquette pour lui donner ses propres réglages.": "暂无。点击游戏封面上的齿轮打开游戏，即可为其单独设置。",
+  "Aucun pour l'instant. Ouvrir un jeu avec l'engrenage sur sa jaquette pour lui donner ses propres réglages.": "暂无。点击游戏封面上的齿轮打开游戏，即可为其单独设置。",
   "Images des jeux": "游戏图片",
-  "Tes sources d'images, dont SteamGridDB, et le dossier où sont rangées les images.": "你的图片来源（包括 SteamGridDB），以及存放图片的文件夹。",
+  "Les sources d'images, dont SteamGridDB, et le dossier où sont rangées les images.": "图片来源（包括 SteamGridDB），以及存放图片的文件夹。",
   "Langue, région, mode TV, résolution et le reste sont dans la page Émulateurs.": "语言、地区、TV 模式、分辨率等设置位于“模拟器”页面。",
   "Cartes trouvées :": "找到的显卡：",
   "Pour tous les émulateurs : ils partagent les mêmes contrôles et les mêmes profils.": "适用于所有模拟器：它们共用相同的按键设置和配置文件。",
@@ -475,8 +476,8 @@
   "Joy-Con gauche": "左 Joy-Con",
   "Joy-Con droit": "右 Joy-Con",
   "Manette GameCube": "GameCube 手柄",
-  "Aucune manette détectée : branche-la, elle apparaîtra ici.": "未检测到手柄：连接后会显示在这里。",
-  "Choisir une manette remplit toutes les touches, comme dans les émulateurs. Clique ensuite sur une touche pour la changer, puis appuie sur le bouton voulu. Les touches s'allument quand tu appuies.": "选择手柄后会自动填写所有按键，与模拟器中相同。然后点击某个按键进行更改，再按下想要的按钮。按下按钮时对应按键会亮起。",
+  "Aucune manette détectée : une fois branchée, elle apparaîtra ici.": "未检测到手柄：连接后会显示在这里。",
+  "Choisir une manette remplit toutes les touches, comme dans les émulateurs. Cliquer ensuite sur une touche pour la changer, puis appuyer sur le bouton voulu. Les touches s'allument à chaque appui.": "选择手柄后会自动填写所有按键，与模拟器中相同。然后点击某个按键进行更改，再按下想要的按钮。按下按钮时对应按键会亮起。",
   "Stick gauche": "左摇杆",
   "Stick droit": "右摇杆",
   "Stick de contrôle": "控制摇杆",
@@ -510,17 +511,17 @@
   "bascule": "切换",
   "inversé": "反转",
   "axe inversé": "轴反转",
-  "Appuie…": "请按下按钮…",
-  "Bouge le stick…": "请移动摇杆…",
-  "Secoue la manette…": "请晃动手柄…",
-  "Pousse le stick vers la droite, puis vers le haut. Pour inverser les axes, commence par le haut.": "将摇杆推向右，再推向上。若要交换两轴，请先推向上。",
+  "Appuyer…": "请按下按钮…",
+  "Bouger le stick…": "请移动摇杆…",
+  "Secouer la manette…": "请晃动手柄…",
+  "Pousser le stick vers la droite, puis vers le haut. Pour inverser les axes, commencer par le haut.": "将摇杆推向右，再推向上。若要交换两轴，请先推向上。",
   "Un émulateur est ouvert.": "有模拟器正在运行。",
-  "Ferme-le avant de changer tes contrôles : il les remplacerait par les siens en se fermant.": "更改按键设置前请先关闭它：否则它在关闭时会用自己的设置覆盖你的设置。",
-  "Ferme d'abord l'émulateur.": "请先关闭模拟器。",
-  "Tu peux changer tes contrôles : ils seront appliqués dès qu'il se fermera, pour sa prochaine partie. Pour changer les touches de la partie en cours, passe par la fenêtre Contrôles de l'émulateur.": "你可以更改按键设置：它们会在模拟器关闭后立即生效，用于下一次游戏。若要更改当前游戏中的按键，请使用模拟器自己的“控制”窗口。",
+  "Le fermer avant de changer les contrôles : il les remplacerait par les siens en se fermant.": "更改按键设置前请先关闭它：否则它在关闭时会用自己的设置覆盖当前设置。",
+  "Fermer d'abord l'émulateur.": "请先关闭模拟器。",
+  "Les contrôles restent modifiables : ils seront appliqués dès qu'il se fermera, pour sa prochaine partie. Pour changer les touches de la partie en cours, passer par la fenêtre Contrôles de l'émulateur.": "按键设置仍可更改：它们会在模拟器关闭后立即生效，用于下一次游戏。若要更改当前游戏中的按键，请使用模拟器自己的“控制”窗口。",
   "Réglage gardé : il sera appliqué à la fermeture de l'émulateur, pour sa prochaine partie.": "设置已保留：将在模拟器关闭时生效，用于下一次游戏。",
   "Les réglages gardés pendant la partie sont appliqués.": "游戏期间保留的设置现已生效。",
-  "Réglage enregistré : il sera appliqué au jeu dès que tu y reviens.": "设置已保存：返回游戏后立即生效。",
+  "Réglage enregistré : il sera appliqué au jeu dès le retour dans sa fenêtre.": "设置已保存：返回游戏后立即生效。",
   "Réglage appliqué au jeu en cours.": "设置已应用于当前游戏。",
   "Le réglage n'a pas pu être appliqué pendant la partie : il le sera au prochain lancement du jeu.": "无法在游戏期间应用该设置：将在下次启动游戏时生效。",
   "Touches appliquées tout de suite dans la partie.": "按键已立即应用于当前游戏。",
@@ -535,8 +536,8 @@
   "Seuil (0 à 100)": "阈值（0 到 100）",
   "OK": "确定",
   "Cette manette n'est pas branchée.": "此手柄未连接。",
-  "Choisis d'abord la manette utilisée.": "请先选择输入设备。",
-  "Choisis d'abord un profil.": "请先选择一个配置文件。",
+  "Choisir d'abord la manette utilisée.": "请先选择输入设备。",
+  "Choisir d'abord un profil.": "请先选择一个配置文件。",
   "Touches remplies.": "按键已填写。",
   "Nom du profil": "配置文件名称",
   "Créer": "创建",
@@ -556,7 +557,7 @@
   "Entrée brute (Raw Input)": "Raw Input",
   "Pour plus de 4 manettes Xbox sous Windows.": "用于在 Windows 上连接 4 个以上的 Xbox 手柄。",
   "D'une manette à l'autre": "手柄之间切换",
-  "Tes contrôles sont partagés par tous les émulateurs. Avant chaque partie, si la manette réglée n'est pas branchée mais qu'une du même modèle l'est, NX2 Launcher lui passe tes contrôles : tu peux jouer avec l'une ou l'autre sans rien refaire.": "你的按键设置由所有模拟器共用。每次游戏前，如果设置时使用的手柄未连接，但连接了同型号的另一个手柄，NX2 Launcher 会将你的按键设置转移给它：你可以用任意一个手柄游玩，无需重新设置。",
+  "Les contrôles sont partagés par tous les émulateurs. Avant chaque partie, si la manette réglée n'est pas branchée mais qu'une du même modèle l'est, NX2 Launcher lui passe les contrôles : l'une ou l'autre fonctionne sans rien refaire.": "按键设置由所有模拟器共用。每次游戏前，如果设置时使用的手柄未连接，但连接了同型号的另一个手柄，NX2 Launcher 会将按键设置转移给它：任意一个手柄都能直接使用，无需重新设置。",
   "Un jeu peut avoir son propre profil par joueur, depuis l'engrenage sur sa jaquette.": "点击游戏封面上的齿轮，可以为每位玩家设置该游戏专用的配置文件。",
   "Manette pour ce jeu": "此游戏的手柄",
   "Un profil donné à un joueur ne sert que pour ce jeu. Les profils se créent sur la page Manette.": "为玩家指定的配置文件仅用于此游戏。配置文件可在“手柄”页面创建。",
@@ -580,7 +581,7 @@
   "Alt": "Alt",
   "Verr. maj": "Caps Lock",
   "Espace": "空格",
-  "Clique sur une touche du dessin ou de la liste pour la régler.": "点击图示或列表中的按键进行设置。",
+  "Cliquer sur une touche du dessin ou de la liste pour la régler.": "点击图示或列表中的按键进行设置。",
   "L et ZL": "L 和 ZL",
   "R et ZR": "R 和 ZR",
   "R et Z": "R 和 Z",
@@ -618,18 +619,18 @@
   "Clic du stick gauche": "左摇杆按下",
   "Clic du stick droit": "右摇杆按下",
   "non réglé": "未设置",
-  "Appuie sur la combinaison…": "请按下组合键…",
-  "Appuie sur une touche…": "请按下一个按键…",
+  "Appuyer sur la combinaison…": "请按下组合键…",
+  "Appuyer sur une touche…": "请按下一个按键…",
   "Lecture des raccourcis…": "正在读取快捷键…",
   "Tout remettre par défaut": "全部恢复默认",
   "Raccourcis remis par défaut.": "快捷键已恢复默认。",
   "Les mêmes dans tous les émulateurs. Les combinaisons de boutons marchent pendant une partie, avec la manette du joueur 1.": "所有模拟器中均相同。按钮组合在游戏中使用玩家 1 的手柄时有效。",
-  "Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, coupe son ouverture par ce bouton dans les paramètres de Windows.": "在 Xbox 手柄上，HOME 即 Xbox 按钮。如果打开了 Windows 的 Game Bar，请在 Windows 设置中关闭通过此按钮打开它的选项。",
+  "Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, couper son ouverture par ce bouton dans les paramètres de Windows.": "在 Xbox 手柄上，HOME 即 Xbox 按钮。如果打开了 Windows 的 Game Bar，请在 Windows 设置中关闭通过此按钮打开它的选项。",
   "moins d'une minute": "不到一分钟",
   "Pas encore lancé": "尚未游玩",
-  "La manette de ce joueur est débranchée : choisis d'abord une manette branchée dans « Manette utilisée ».": "该玩家的手柄未连接：请先在“输入设备”中选择已连接的手柄。",
-  "Appuie sur la combinaison de boutons. Échap pour annuler.": "请按下按键组合。按 Esc 取消。",
-  "Appuie sur une touche du clavier.": "请按下键盘上的一个键。",
+  "La manette de ce joueur est débranchée : en choisir d'abord une branchée dans « Manette utilisée ».": "该玩家的手柄未连接：请先在“输入设备”中选择已连接的手柄。",
+  "Appuyer sur la combinaison de boutons. Échap pour annuler.": "请按下按键组合。按 Esc 取消。",
+  "Appuyer sur une touche du clavier.": "请按下键盘上的一个键。",
   "aujourd'hui": "今天",
   "hier": "昨天",
   "Temps de jeu :": "游戏时间：",
@@ -638,18 +639,18 @@
   "Dernière partie": "上次游玩",
   "Temps de jeu": "游戏时间",
   "Rechercher un jeu": "搜索游戏",
-  "Aucun jeu ne correspond à ta recherche.": "没有与你的搜索相符的游戏。",
+  "Aucun jeu ne correspond à la recherche.": "没有与搜索相符的游戏。",
   "Rapports": "报告",
   "Jouable": "可玩",
   "Manette dans NX2 Launcher": "NX2 Launcher 中的手柄",
-  "Les boutons qui servent à te déplacer dans NX2 Launcher. Ils restent dans NX2 Launcher : les émulateurs ne les voient pas, et tes contrôles de jeu ne changent pas.": "用于在 NX2 Launcher 中移动的按钮。它们仅在 NX2 Launcher 中生效：模拟器不会接收到，你的游戏按键设置也不会改变。",
+  "Les boutons qui servent à se déplacer dans NX2 Launcher. Ils restent dans NX2 Launcher : les émulateurs ne les voient pas, et les contrôles de jeu ne changent pas.": "用于在 NX2 Launcher 中移动的按钮。它们仅在 NX2 Launcher 中生效：模拟器不会接收到，游戏按键设置也不会改变。",
   "Mêmes boutons que le joueur 1": "与玩家 1 的按钮相同",
   "Se déplacer": "移动",
   "Stick": "摇杆",
   "Valider": "确认",
   "Page précédente": "上一页",
   "Page suivante": "下一页",
-  "Sur une liste de choix, appuie sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.": "在选项列表上，按“确认”打开，然后按左或右进行选择。“确认”保留选择，“返回”取消。",
+  "Sur une liste de choix, appuyer sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.": "在选项列表上，按“确认”打开，然后按左或右进行选择。“确认”保留选择，“返回”取消。",
   "Gauche ou droite pour choisir, A pour garder, B pour annuler.": "按左或右选择，按 A 保留，按 B 取消。",
   "Jouable ou parfait :": "可游玩或完美：",
   "rapport(s)": "份报告",
@@ -662,20 +663,20 @@
   "Choisi pour ce jeu": "此游戏已选",
   "Matériel :": "硬件：",
   "tous les matériels": "所有硬件",
-  "Ton build": "你的构建",
+  "Build utilisé": "当前构建",
   "Dernier build": "最新构建",
   "Jouables par build :": "按构建可游玩：",
   "Pas de données pour ce jeu": "此游戏暂无数据",
   "Pas de données pour ce jeu.": "此游戏暂无数据。",
   "Autres émulateurs": "其他模拟器",
-  "Ceux dont NX2 Compat compte les rapports, et qui ne sont pas encore dans ta liste.": "NX2 Compat 统计其报告、但尚未在你的列表中的模拟器。",
+  "Ceux dont NX2 Compat compte les rapports, et qui ne sont pas encore dans la liste.": "NX2 Compat 统计其报告、但尚未在列表中的模拟器。",
   "Les rapports ne sont pas encore lus : NX2 Compat ne répond pas.": "尚未读取报告：NX2 Compat 没有响应。",
-  "Comptés par NX2 Compat à partir de toutes les sources, pour ton build et ton matériel. Les derniers builds comptent le plus.": "由 NX2 Compat 根据所有来源统计，针对你的构建和硬件。最新构建权重最大。",
+  "Comptés par NX2 Compat à partir de toutes les sources, pour ce build et ce matériel. Les derniers builds comptent le plus.": "由 NX2 Compat 根据所有来源统计，针对此构建和硬件。最新构建权重最大。",
   "Cet outil n'existerait pas sans les projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, le site de rapports de Lichii, les rapports wichforks, SteamGridDB et les bibliothèques libres qu'il utilise.": "如果没有 Eden、Eglantine、Lichii、Fritchii、PokeDinner、Orchid、SmileyTatsu、Selevet 和 Eglantine Steam Deck 等项目，Lichii 报告网站、wichforks 报告，SteamGridDB 以及它所使用的开源库，就不会有本工具。",
   "Bien": "良好",
   "Bof": "一般",
   "Plus tard": "稍后",
-  "Ton vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de ta carte graphique et ton système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.": "你的投票会匿名发送到 NX2 Compat，仅包含构建版本、显卡厂商和系统。它能帮助其他玩家做出选择。可在设置中关闭。",
+  "Le vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de la carte graphique et le système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.": "投票会匿名发送到 NX2 Compat，仅包含构建版本、显卡厂商和系统。它能帮助其他玩家做出选择。可在设置中关闭。",
   "Après une partie, demander comment elle s'est passée": "游戏结束后询问运行情况",
   "Après 10 minutes de jeu au moins, une fois par semaine au plus pour un même jeu. Le vote est envoyé anonymement à NX2 Compat avec le build, la marque de la carte graphique et le système.": "至少游玩 10 分钟后询问，同一游戏每周最多一次。投票会匿名发送到 NX2 Compat，包含构建版本、显卡厂商和系统。",
   "Effacer mes votes de NX2 Compat": "从 NX2 Compat 删除我的投票",
@@ -691,7 +692,7 @@
    "$1：同一版本号下发布了新文件，已安装（已验证：文件大小）。旧文件保存在 Old Versions 中。"
   ],
   [
-   "^GitHub limite le nombre de vérifications par heure : réessaie dans (\\d+) min\\.$",
+   "^GitHub limite le nombre de vérifications par heure : réessayer dans (\\d+) min\\.$",
    "GitHub 限制了每小时的检查次数：请在 $1 分钟后重试。"
   ],
   [
@@ -731,8 +732,8 @@
    "版本 $1 已可用。"
   ],
   [
-   "^Tu as la dernière version \\((.+)\\)\\.$",
-   "你已是最新版本（$1）。"
+   "^Dernière version déjà installée \\((.+)\\)\\.$",
+   "已是最新版本（$1）。"
   ],
   [
    "^(.+) : préparation\\.\\.\\.$",
@@ -743,7 +744,7 @@
    "安装 $1"
   ],
   [
-   "^(\\d+) raccourci\\(s\\) pointe\\(nt\\) vers un ancien emplacement : clique sur Enregistrer dans Steam pour les réparer\\.$",
+   "^(\\d+) raccourci\\(s\\) pointe\\(nt\\) vers un ancien emplacement : cliquer sur Enregistrer dans Steam pour les réparer\\.$",
    "$1 个快捷方式指向旧位置：点击“应用到 Steam”进行修复。"
   ],
   [
@@ -775,8 +776,8 @@
    }
   ],
   [
-   "^(\\d+) retour\\(s\\) de joueurs, dont (\\d+) avec ta marque de carte graphique\\.$",
-   "$1 份玩家反馈，其中 $2 份来自与你显卡品牌相同的玩家。"
+   "^(\\d+) retour\\(s\\) de joueurs, dont (\\d+) avec la même marque de carte graphique\\.$",
+   "$1 份玩家反馈，其中 $2 份来自显卡品牌相同的玩家。"
   ],
   [
    "^Guide wichforks(.*?)(, copie hors ligne)?\\. Ce sont.*$",
@@ -854,7 +855,7 @@
    "没有正在运行的游戏。"
   ],
   [
-   "^Fermeture impossible : ferme le jeu depuis sa fenêtre\\.$",
+   "^Fermeture impossible : fermer le jeu depuis sa fenêtre\\.$",
    "无法关闭：请在游戏自己的窗口中关闭它。"
   ],
   [
@@ -866,7 +867,7 @@
    "已请求关闭。"
   ],
   [
-   "^Ferme d'abord l'émulateur : il écraserait ce réglage en se fermant\\.$",
+   "^Fermer d'abord l'émulateur : il écraserait ce réglage en se fermant\\.$",
    "请先关闭模拟器：它在关闭时会覆盖此设置。"
   ],
   [
@@ -878,7 +879,7 @@
    "未知设置。"
   ],
   [
-   "^Coche au moins un type d'image\\.$",
+   "^Cocher au moins un type d'image\\.$",
    "请至少勾选一种图片类型。"
   ],
   [
@@ -894,7 +895,7 @@
    "此文件夹已在使用中。"
   ],
   [
-   "^Choisis un dossier\\.$",
+   "^Choisir un dossier\\.$",
    "请选择一个文件夹。"
   ],
   [
@@ -918,15 +919,15 @@
    "$1 无法读取来源：$2。"
   ],
   [
-   "^Impossible d'écrire dans (.+) : choisis un autre dossier\\.$",
+   "^Impossible d'écrire dans (.+) : choisir un autre dossier\\.$",
    "无法写入 $1：请选择其他文件夹。"
   ],
   [
-   "^Un autre NX2 Launcher est déjà ouvert dans (.+) : ferme-le, puis réessaie\\.$",
+   "^Un autre NX2 Launcher est déjà ouvert dans (.+) : le fermer, puis réessayer\\.$",
    "另一个 NX2 Launcher 已在 $1 中打开：请将其关闭，然后重试。"
   ],
   [
-   "^(.+) est un dossier normal alors qu'un lien est attendu : déplace son contenu dans Data, puis supprime-le\\.$",
+   "^(.+) est un dossier normal alors qu'un lien est attendu : déplacer son contenu dans Data, puis le supprimer\\.$",
    "$1 是普通文件夹，而不是链接：请将其内容移到 Data，然后删除它。"
   ],
   [
@@ -938,8 +939,8 @@
    "无法复制：$1"
   ],
   [
-   "^Choisis ton fichier prod\\.keys\\.$",
-   "请选择你的 prod.keys 文件。"
+   "^Choisir le fichier prod\\.keys\\.$",
+   "请选择 prod.keys 文件。"
   ],
   [
    "^Ce fichier n'est pas un fichier de clés lisible\\.$",
@@ -970,7 +971,7 @@
    "固件已安装：$1 个文件。"
   ],
   [
-   "^Ferme les émulateurs avant de déplacer les données\\.$",
+   "^Fermer les émulateurs avant de déplacer les données\\.$",
    "移动数据前请先关闭模拟器。"
   ],
   [
@@ -986,7 +987,7 @@
    "复制不完整：未做任何更改。"
   ],
   [
-   "^Données déplacées vers (.+)\\. L'ancienne copie reste dans (.+) : supprime-la quand tout fonctionne\\.$",
+   "^Données déplacées vers (.+)\\. L'ancienne copie reste dans (.+) : la supprimer quand tout fonctionne\\.$",
    "数据已移动到 $1。旧副本保留在 $2 中：确认一切正常后再删除它。"
   ],
   [
@@ -1014,7 +1015,7 @@
    "$1：正在校验并安装..."
   ],
   [
-   "^Ferme l'émulateur avant de vider son cache de shaders\\.$",
+   "^Fermer l'émulateur avant de vider son cache de shaders\\.$",
    "清空着色器缓存前请先关闭模拟器。"
   ],
   [
@@ -1030,7 +1031,7 @@
    "$1 是本地副本：需要手动更新。"
   ],
   [
-   "^Ferme les émulateurs avant d'installer\\.$",
+   "^Fermer les émulateurs avant d'installer\\.$",
    "安装前请先关闭模拟器。"
   ],
   [
@@ -1042,7 +1043,7 @@
    "$1 已是 $2 版本。"
   ],
   [
-   "^GitHub limite le nombre de vérifications par heure : réessaie un peu plus tard\\.$",
+   "^GitHub limite le nombre de vérifications par heure : réessayer un peu plus tard\\.$",
    "GitHub 限制了每小时的检查次数：请稍后重试。"
   ],
   [
@@ -1094,7 +1095,7 @@
    "此名称为保留名称：$1。"
   ],
   [
-   "^Dépôt invalide : écris propriétaire/projet, ou colle son adresse GitHub\\.$",
+   "^Dépôt invalide : écrire propriétaire/projet, ou coller son adresse GitHub\\.$",
    "仓库无效：请输入 owner/repo，或粘贴其 GitHub 链接。"
   ],
   [
@@ -1106,11 +1107,11 @@
    "$1 上没有可用的版本：$2"
   ],
   [
-   "^(.+) ajouté : dernière version (.+)\\. Clique sur Installer\\.$",
+   "^(.+) ajouté : dernière version (.+)\\. Cliquer sur Installer\\.$",
    "$1 已添加：最新版本 $2。点击“安装”。"
   ],
   [
-   "^Choisis le programme de l'émulateur\\.$",
+   "^Choisir le programme de l'émulateur\\.$",
    "请选择模拟器程序。"
   ],
   [
@@ -1118,11 +1119,11 @@
    "文件夹已存在：$1"
   ],
   [
-   "^(.+) ajouté, utilisé sur place\\. Ses mises à jour passent par ton gestionnaire de paquets\\.$",
-   "$1 已添加，并在原位置使用。请通过你的包管理器更新它。"
+   "^(.+) ajouté, utilisé sur place\\. Ses mises à jour passent par le gestionnaire de paquets\\.$",
+   "$1 已添加，并在原位置使用。请通过包管理器更新它。"
   ],
   [
-   "^Ce dossier est trop gros pour être copié \\((.+)\\) : choisis le programme d'un émulateur portable\\.$",
+   "^Ce dossier est trop gros pour être copié \\((.+)\\) : choisir le programme d'un émulateur portable\\.$",
    "此文件夹太大，无法复制（$1）：请选择便携版模拟器的程序。"
   ],
   [
@@ -1154,7 +1155,7 @@
    "此文件夹中未识别到模拟器数据。"
   ],
   [
-   "^Ferme les émulateurs avant d'importer\\.$",
+   "^Fermer les émulateurs avant d'importer\\.$",
    "导入前请先关闭模拟器。"
   ],
   [
@@ -1214,7 +1215,7 @@
    "找不到同步文件夹：$1"
   ],
   [
-   "^Compte Google non connecté sur ce PC : clique sur Connecter mon compte Google dans la page Cloud\\.$",
+   "^Compte Google non connecté sur ce PC : cliquer sur Connecter mon compte Google dans la page Cloud\\.$",
    "此电脑上未连接 Google 账号：请在“云同步”页面点击“连接我的 Google 账号”。"
   ],
   [
@@ -1222,7 +1223,7 @@
    "Google 未返回令牌。"
   ],
   [
-   "^Renseigne d'abord l'identifiant et le secret du client OAuth\\.$",
+   "^Renseigner d'abord l'identifiant et le secret du client OAuth\\.$",
    "请先填写 OAuth 客户端 ID 和密钥。"
   ],
   [
@@ -1254,7 +1255,7 @@
    "有模拟器正在运行：暂时无法同步。"
   ],
   [
-   "^Choisis un dossier de synchronisation existant\\.$",
+   "^Choisir un dossier de synchronisation existant\\.$",
    "请选择一个已存在的同步文件夹。"
   ],
   [
@@ -1282,8 +1283,8 @@
    "无法检查云端：\n$1\n\n仍要开始游戏吗？下次同步时将比较两个版本。"
   ],
   [
-   "(?s)^Envoi vers le cloud impossible :\\n(.*)\\n\\nTa sauvegarde reste bien sur ce PC et sera envoyée à la prochaine synchronisation\\.$",
-   "无法上传到云端：\n$1\n\n你的存档仍安全地保存在此电脑上，并将在下次同步时上传。"
+   "(?s)^Envoi vers le cloud impossible :\\n(.*)\\n\\nLa sauvegarde reste bien sur ce PC et sera envoyée à la prochaine synchronisation\\.$",
+   "无法上传到云端：\n$1\n\n存档仍安全地保存在此电脑上，并将在下次同步时上传。"
   ],
   [
    "^Aucune version publiée pour l'instant\\.$",
@@ -1310,8 +1311,8 @@
    "未知命令：$1"
   ],
   [
-   "^Renseigne d'abord ta clé SteamGridDB dans la page Réglages\\.$",
-   "请先在“设置”页面填写你的 SteamGridDB 密钥。"
+   "^Renseigner d'abord la clé SteamGridDB dans la page Réglages\\.$",
+   "请先在“设置”页面填写 SteamGridDB 密钥。"
   ],
   [
    "^aucune sauvegarde$",
@@ -1346,8 +1347,8 @@
    "NX2 Launcher：存档冲突"
   ],
   [
-   "(?s)^Les deux versions ont changé depuis la dernière synchronisation\\.\\n\\nVersion locale \\(ce PC\\) : (.*)\\nVersion du cloud \\((.*)\\) : (.*)\\n\\nCelle que tu ne gardes pas.*$",
-   "自上次同步以来，两个版本都已更改。\n\n本地版本（此电脑）：$1\n云端版本（$2）：$3\n\n你未保留的版本将被替换。如果是本地版本，其副本会保留在 Save Backups 中。"
+   "(?s)^Les deux versions ont changé depuis la dernière synchronisation\\.\\n\\nVersion locale \\(ce PC\\) : (.*)\\nVersion du cloud \\((.*)\\) : (.*)\\n\\nCelle qui n'est pas gardée.*$",
+   "自上次同步以来，两个版本都已更改。\n\n本地版本（此电脑）：$1\n云端版本（$2）：$3\n\n未保留的版本将被替换。如果是本地版本，其副本会保留在 Save Backups 中。"
   ],
   [
    "^Ce thème n'a pas de nom valide\\.$",
@@ -1378,7 +1379,7 @@
    "未知类型：$1"
   ],
   [
-   "^Dossier de NX2 Launcher introuvable\\. Branche le disque, ou ouvre NX2 Launcher depuis son nouvel emplacement et clique sur Enregistrer dans Steam\\.$",
+   "^Dossier de NX2 Launcher introuvable\\. Brancher le disque, ou ouvrir NX2 Launcher depuis son nouvel emplacement et cliquer sur Enregistrer dans Steam\\.$",
    "找不到 NX2 Launcher 文件夹。请接上该磁盘，或从新位置打开 NX2 Launcher 并点击“应用到 Steam”。"
   ],
   [
@@ -1394,7 +1395,7 @@
    "自上次备份以来没有任何更改。"
   ],
   [
-   "^Ferme les émulateurs avant de restaurer\\.$",
+   "^Fermer les émulateurs avant de restaurer\\.$",
    "恢复前请先关闭模拟器。"
   ],
   [
@@ -1406,7 +1407,7 @@
    "副本已恢复。之前的状态保存在 Save Backups 中。"
   ],
   [
-   "^Ferme les émulateurs avant de changer de version\\.$",
+   "^Fermer les émulateurs avant de changer de version\\.$",
    "切换版本前请先关闭模拟器。"
   ],
   [
@@ -1430,8 +1431,8 @@
    "此文件既不包含“url”也不包含“direct”。"
   ],
   [
-   "^Aucune source active : ajoute ta clé SteamGridDB ou une source, dans Sources d'images\\.$",
-   "没有已启用的来源：请在“图片来源”中添加你的 SteamGridDB 密钥或一个来源。"
+   "^Aucune source active : ajouter une clé SteamGridDB ou une source, dans Sources d'images\\.$",
+   "没有已启用的来源：请在“图片来源”中添加 SteamGridDB 密钥或一个来源。"
   ],
   [
    "^Cette source n'existe plus ou est désactivée\\.$",
@@ -1454,8 +1455,8 @@
    "来源已添加：$1"
   ],
   [
-   "^Colle d'abord ta clé SteamGridDB\\.$",
-   "请先粘贴你的 SteamGridDB 密钥。"
+   "^Coller d'abord la clé SteamGridDB\\.$",
+   "请先粘贴 SteamGridDB 密钥。"
   ],
   [
    "^La clé fonctionne\\.$",
@@ -1470,11 +1471,11 @@
    "无法连接 SteamGridDB：$1"
   ],
   [
-   "^Choisis une source d'images$",
+   "^Choisir une source d'images$",
    "选择图片来源"
   ],
   [
-   "^Ce nom de profil n'est pas valide : évite (.+)$",
+   "^Ce nom de profil n'est pas valide : éviter (.+)$",
    "此配置文件名称无效：请避免使用 $1"
   ],
   [
@@ -1526,8 +1527,8 @@
    "Lichii 反馈网站无响应：$1"
   ],
   [
-   "^Merci ! Ton vote compte dans NX2 Compat à la prochaine mise à jour \\(toutes les 2 heures\\)\\.$",
-   "谢谢！你的投票将在下次更新（每 2 小时）时计入 NX2 Compat。"
+   "^Merci ! Le vote compte dans NX2 Compat à la prochaine mise à jour \\(toutes les 2 heures\\)\\.$",
+   "谢谢！投票将在下次更新（每 2 小时）时计入 NX2 Compat。"
   ],
   [
    "^Vote inconnu\\.$",
@@ -1555,7 +1556,7 @@
   ],
   [
    "(?s)^(.+) a changé sur ce PC et sur (.+) depuis la dernière synchronisation\\.\\n\\nSur ce PC : (.*)\\nDans le cloud : (.*)\\n\\nLes autres jeux.*$",
-   "自上次同步以来，$1 在这台电脑和 $2 上都有更改。\n\n这台电脑：$3\n云端：$4\n\n其他游戏已同步。对于这个游戏，你不保留的版本将被替换。如果是这台电脑的版本，副本会保留在 Save Backups 中。"
+   "自上次同步以来，$1 在这台电脑和 $2 上都有更改。\n\n这台电脑：$3\n云端：$4\n\n其他游戏已同步。对于这个游戏，未保留的版本将被替换。如果是这台电脑的版本，副本会保留在 Save Backups 中。"
   ],
   [
    "^Synchronisé jeu par jeu : les changements de ce PC sont envoyés, ceux du cloud installés\\. Une copie de la version locale est dans Save Backups\\.$",
@@ -1581,7 +1582,7 @@
   ],
   "Sauvegardes": [
    "存档",
-   "你的游戏进度"
+   "游戏进度"
   ],
   "Profils": [
    "用户",

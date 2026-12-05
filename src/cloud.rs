@@ -37,10 +37,11 @@ fn normalized_config(path: &Path) -> Result<String> {
 
 // Removes what depends on the PC or changes on every launch.
 fn normalize(t: &str) -> String {
-    let t = Regex::new(r"(?m)^(nand|sdmc|load|dump|tas)_directory=[^\r\n]*").unwrap().replace_all(t, "${1}_directory=__LOCAL__").into_owned();
-    let t = Regex::new(r"(?m)^(Screenshots\\screenshot_path)=[^\r\n]*").unwrap().replace_all(&t, "${1}=__LOCAL__").into_owned();
-    let t = Regex::new(r"(?m)^(Paths\\gamedirs\\\d+\\path)=([^\r\n]*)").unwrap().replace_all(&t, |c: &regex::Captures| if c[2].contains(":/") || c[2].starts_with('/') { format!("{}=__LOCAL__", &c[1]) } else { c[0].to_string() }).into_owned();
-    Regex::new(r"(?m)^(Paths\\recentFiles)=[^\r\n]*").unwrap().replace_all(&t, "${1}=").into_owned()
+    static RECENT: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| Regex::new(r"(?m)^(Paths\\recentFiles)=[^\r\n]*").unwrap());
+    let t = crate::setup::DIR_LINES.replace_all(t, "${1}_directory=__LOCAL__").into_owned();
+    let t = crate::setup::SHOT_LINE.replace_all(&t, "${1}=__LOCAL__").into_owned();
+    let t = crate::setup::GAME_DIR_LINES.replace_all(&t, |c: &regex::Captures| if c[2].contains(":/") || c[2].starts_with('/') { format!("{}=__LOCAL__", &c[1]) } else { c[0].to_string() }).into_owned();
+    RECENT.replace_all(&t, "${1}=").into_owned()
 }
 
 /// Each synced file with its checksum (the settings file as it is sent: without the paths of this PC).
@@ -164,23 +165,29 @@ pub fn clear_synced(data: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Changes the synced files with `change`, the copy `backup` of them being made first: on an error, they are put
+/// back from it as they were. The emulators' paths point here after either.
+pub(crate) fn replace_synced(data: &Path, backup: &Path, change: impl FnOnce() -> Result<()>) -> Result<()> {
+    let attempt = change().and_then(|_| set_config_paths(data));
+    if let Err(e) = attempt {
+        let _ = clear_synced(data);
+        copy_tree(backup, data, true)?;
+        set_config_paths(data)?;
+        return Err(e);
+    }
+    Ok(())
+}
+
 /// Replaces the local version: backup first, roll back if the result does not match.
 fn install_zip(zip_path: &Path, data: &Path, expected: &str, keep: u32) -> Result<()> {
     let backup = backup_local(data, keep)?;
-    let attempt = (|| -> Result<()> {
+    replace_synced(data, &backup, || {
         clear_synced(data)?;
         zip::ZipArchive::new(fs::File::open(zip_path)?)?.extract(data)?;
         set_config_paths(data)?;
         if !expected.is_empty() && local_hash(data)? != expected { bail!("contenu différent de la version du cloud"); }
         Ok(())
-    })();
-    if let Err(e) = attempt {
-        let _ = clear_synced(data);
-        copy_tree(&backup, data, true)?;
-        set_config_paths(data)?;
-        bail!("Remplacement annulé, version locale restaurée : {e}");
-    }
-    Ok(())
+    }).map_err(|e| anyhow!("Remplacement annulé, version locale restaurée : {e}"))
 }
 
 // --- Synced folder ---
@@ -194,7 +201,7 @@ fn folder_dir(s: &Settings) -> Result<PathBuf> {
 // --- Google Drive API ---
 fn google_token(s: &Settings) -> Result<String> {
     let refresh = unprotect(&s.sync.google_refresh_token);
-    if refresh.is_empty() { bail!("Compte Google non connecté sur ce PC : clique sur Connecter mon compte Google dans la page Cloud."); }
+    if refresh.is_empty() { bail!("Compte Google non connecté sur ce PC : cliquer sur Connecter mon compte Google dans la page Cloud."); }
     let v = net::post_form("https://oauth2.googleapis.com/token", &[("client_id", &s.sync.google_client_id), ("client_secret", &unprotect(&s.sync.google_client_secret)), ("refresh_token", &refresh), ("grant_type", "refresh_token")])?;
     v["access_token"].as_str().map(str::to_string).ok_or_else(|| anyhow!("Google n'a pas renvoyé de jeton."))
 }
@@ -206,9 +213,9 @@ fn google_find(token: &str) -> Result<Option<Value>> {
 }
 
 pub fn google_connect() -> Result<String> {
-    let mut s = load_settings();
+    let s = load_settings();
     let secret = unprotect(&s.sync.google_client_secret);
-    if s.sync.google_client_id.is_empty() || secret.is_empty() { bail!("Renseigne d'abord l'identifiant et le secret du client OAuth."); }
+    if s.sync.google_client_id.is_empty() || secret.is_empty() { bail!("Renseigner d'abord l'identifiant et le secret du client OAuth."); }
     let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
     let mut seed = [0u8; 32];
     getrandom::fill(&mut seed).map_err(|e| anyhow!("{e}"))?;
@@ -237,14 +244,15 @@ pub fn google_connect() -> Result<String> {
     let head = String::from_utf8_lossy(&buf[..n]).into_owned();
     let line = head.lines().next().unwrap_or("");
     let param = |k: &str| Regex::new(&format!(r"[?&]{k}=([^& ]+)")).unwrap().captures(line).map(|c| decode(&c[1]));
-    let page = "<html><body style='font-family:sans-serif;background:#12141c;color:#eee;padding:40px'><h2>NX2 Launcher</h2><p>Tu peux fermer cet onglet et revenir à l'outil.</p></body></html>";
+    let page = "<html><body style='font-family:sans-serif;background:#12141c;color:#eee;padding:40px'><h2>NX2 Launcher</h2><p>Cet onglet peut être fermé pour revenir à l'outil.</p></body></html>";
     let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{page}", page.len());
     if param("state").as_deref() != Some(state) { bail!("Réponse Google non reconnue : connexion refusée."); }
     let Some(code) = param("code") else { bail!("Connexion refusée par Google."); };
     let v = net::post_form("https://oauth2.googleapis.com/token", &[("client_id", &s.sync.google_client_id), ("client_secret", &secret), ("code", &code), ("code_verifier", &verifier), ("grant_type", "authorization_code"), ("redirect_uri", &redirect)])?;
     let refresh = v["refresh_token"].as_str().ok_or_else(|| anyhow!("Google n'a pas renvoyé de jeton durable."))?;
-    s.sync.google_refresh_token = protect(refresh);
-    save_settings(&s)?;
+    // Written at the end only: the wait in the browser can last minutes, and other settings may change meanwhile.
+    let token = protect(refresh);
+    update_settings(|s| { s.sync.google_refresh_token = token; Ok(()) })?;
     Ok("Compte Google connecté.".into())
 }
 
@@ -395,7 +403,7 @@ fn merge(s: &Settings, data: &Path, meta: &Meta, base: &Groups, remote_date: u64
 /// Puts the cloud version of these games in place, after a copy of the local version; rolls back on an error.
 fn install_groups(zip_path: &Path, data: &Path, take: &[String], local: &[(String, String)], keep: u32) -> Result<()> {
     let backup = backup_local(data, keep)?;
-    let attempt = (|| -> Result<()> {
+    replace_synced(data, &backup, || {
         for (rel, _) in local.iter().filter(|e| take.contains(&group_of(&e.0))) { fs::remove_file(data.join(rel))?; }
         let mut z = zip::ZipArchive::new(fs::File::open(zip_path)?)?;
         for i in 0..z.len() {
@@ -406,15 +414,8 @@ fn install_groups(zip_path: &Path, data: &Path, take: &[String], local: &[(Strin
             fs::create_dir_all(to.parent().unwrap_or(data))?;
             std::io::copy(&mut f, &mut fs::File::create(&to)?)?;
         }
-        set_config_paths(data)
-    })();
-    if let Err(e) = attempt {
-        let _ = clear_synced(data);
-        copy_tree(&backup, data, true)?;
-        set_config_paths(data)?;
-        bail!("Remplacement annulé, version locale restaurée : {e}");
-    }
-    Ok(())
+        Ok(())
+    }).map_err(|e| anyhow!("Remplacement annulé, version locale restaurée : {e}"))
 }
 
 /// What a group is, for a person: the game's name when it is in the list.
@@ -431,16 +432,8 @@ pub fn format_date(secs: u64) -> String {
     // Civil date from days since 1970 (UTC offset from the system when available).
     let offset = local_offset();
     let t = secs as i64 + offset;
-    let (days, rem) = (t.div_euclid(86400), t.rem_euclid(86400));
-    let z = days + 719468;
-    let era = z.div_euclid(146097);
-    let doe = z.rem_euclid(146097);
-    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    let rem = t.rem_euclid(86400);
+    let (y, m, d) = crate::log::civil_date(t.div_euclid(86400));
     if en { return format!("{y}-{m:02}-{d:02} at {:02}:{:02}", rem / 3600, rem % 3600 / 60); }
     format!("{d:02}/{m:02}/{y} à {:02}:{:02}", rem / 3600, rem % 3600 / 60)
 }
@@ -457,9 +450,9 @@ pub fn ask_conflict(what: &str, local: u64, remote: u64, machine: &str, can_canc
     use crate::i18n::t;
     let (a, b, c) = (t("Garder la version locale"), t("Garder la version du cloud"), t("Annuler"));
     let text = if what.is_empty() {
-        t(&format!("Les deux versions ont changé depuis la dernière synchronisation.\n\nVersion locale (ce PC) : {}\nVersion du cloud ({machine}) : {}\n\nCelle que tu ne gardes pas est remplacée. Si c'est la version locale, une copie reste dans Save Backups.", format_date(local), format_date(remote)))
+        t(&format!("Les deux versions ont changé depuis la dernière synchronisation.\n\nVersion locale (ce PC) : {}\nVersion du cloud ({machine}) : {}\n\nCelle qui n'est pas gardée est remplacée. Si c'est la version locale, une copie reste dans Save Backups.", format_date(local), format_date(remote)))
     } else {
-        t(&format!("{what} a changé sur ce PC et sur {machine} depuis la dernière synchronisation.\n\nSur ce PC : {}\nDans le cloud : {}\n\nLes autres jeux sont déjà synchronisés. Pour celui-ci, la version que tu ne gardes pas est remplacée. Si c'est celle de ce PC, une copie reste dans Save Backups.", format_date(local), format_date(remote)))
+        t(&format!("{what} a changé sur ce PC et sur {machine} depuis la dernière synchronisation.\n\nSur ce PC : {}\nDans le cloud : {}\n\nLes autres jeux sont déjà synchronisés. Pour celui-ci, la version qui n'est pas gardée est remplacée. Si c'est celle de ce PC, une copie reste dans Save Backups.", format_date(local), format_date(remote)))
     };
     let buttons = if can_cancel { rfd::MessageButtons::YesNoCancelCustom(a.clone(), b.clone(), c) } else { rfd::MessageButtons::OkCancelCustom(a.clone(), b.clone()) };
     let r = rfd::MessageDialog::new().set_title(t("NX2 Launcher : conflit de sauvegarde")).set_description(text).set_level(rfd::MessageLevel::Warning).set_buttons(buttons).show();

@@ -11,7 +11,7 @@ pub fn set_emulator_link(folder: &Path, data: &Path) -> Result<()> {
     let link = folder.join("user");
     if let Ok(meta) = fs::symlink_metadata(&link) {
         if !is_link(&meta) {
-            bail!("{} est un dossier normal alors qu'un lien est attendu : déplace son contenu dans Data, puis supprime-le.", link.display());
+            bail!("{} est un dossier normal alors qu'un lien est attendu : déplacer son contenu dans Data, puis le supprimer.", link.display());
         }
         if fs::canonicalize(&link).ok() == fs::canonicalize(data).ok() && fs::canonicalize(data).is_ok() {
             return Ok(());
@@ -57,11 +57,18 @@ pub fn clear_shader_cache(data: &Path, emu: &str) -> Result<()> {
     Ok(())
 }
 
+/// The lines of the emulators' settings that hold a path of this PC: pointed here at Data and Roms, and left out of
+/// what the cloud compares (cloud.rs).
+type Lazy = std::sync::LazyLock<Regex>;
+pub(crate) static DIR_LINES: Lazy = Lazy::new(|| Regex::new(r"(?m)^(nand|sdmc|load|dump|tas)_directory=[^\r\n]*").unwrap());
+pub(crate) static SHOT_LINE: Lazy = Lazy::new(|| Regex::new(r"(?m)^(Screenshots\\screenshot_path)=[^\r\n]*").unwrap());
+pub(crate) static GAME_DIR_LINES: Lazy = Lazy::new(|| Regex::new(r"(?m)^(Paths\\gamedirs\\\d+\\path)=([^\r\n]*)").unwrap());
+
 /// Points the emulator's folders at Data and its game folders at Roms.
 fn point_paths(text: &str, data: &str, roms: &str) -> String {
-    let new = Regex::new(r"(?m)^(nand|sdmc|load|dump|tas)_directory=[^\r\n]*").unwrap().replace_all(text, |c: &regex::Captures| format!("{0}_directory={data}/{0}", &c[1]));
-    let new = Regex::new(r"(?m)^(Screenshots\\screenshot_path)=[^\r\n]*").unwrap().replace_all(&new, |c: &regex::Captures| format!("{}={data}/screenshots", &c[1]));
-    Regex::new(r"(?m)^(Paths\\gamedirs\\\d+\\path)=([^\r\n]*)").unwrap().replace_all(&new, |c: &regex::Captures| {
+    let new = DIR_LINES.replace_all(text, |c: &regex::Captures| format!("{0}_directory={data}/{0}", &c[1]));
+    let new = SHOT_LINE.replace_all(&new, |c: &regex::Captures| format!("{}={data}/screenshots", &c[1]));
+    GAME_DIR_LINES.replace_all(&new, |c: &regex::Captures| {
         if c[2].contains(":/") || c[2].starts_with('/') || &c[2] == "__LOCAL__" { format!("{}={roms}", &c[1]) } else { c[0].to_string() }
     }).into_owned()
 }
@@ -105,7 +112,7 @@ pub fn firmware_count(data: &Path) -> usize {
 pub fn install_keys(path: &Path) -> Result<String> {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("").to_lowercase();
     if !name.ends_with(".keys") {
-        bail!("Choisis ton fichier prod.keys.");
+        bail!("Choisir le fichier prod.keys.");
     }
     let text = fs::read_to_string(path).map_err(|_| anyhow!("Ce fichier n'est pas un fichier de clés lisible."))?;
     if !text.lines().any(|l| l.contains('=') && l.to_lowercase().contains("key")) {
@@ -172,12 +179,13 @@ pub fn find_local_firmware() -> Option<PathBuf> {
 /// Moves Data. The old copy stays until the user deletes it.
 pub fn move_data(location: &str, custom: &str) -> Result<String> {
     if crate::emu::any_running() {
-        bail!("Ferme les émulateurs avant de déplacer les données.");
+        bail!("Fermer les émulateurs avant de déplacer les données.");
     }
     let mut s = load_settings();
     let from = data_path_for(&s);
-    s.data_location = location.into();
-    s.custom_data_path = custom.into();
+    let (location, custom) = (location.to_string(), custom.to_string());
+    s.data_location = location.clone();
+    s.custom_data_path = custom.clone();
     let to = data_path_for(&s);
     if from == to {
         return Ok("Les données sont déjà à cet endroit.".into());
@@ -189,7 +197,8 @@ pub fn move_data(location: &str, custom: &str) -> Result<String> {
     if tree_stats(&from) != tree_stats(&to) {
         bail!("La copie est incomplète : rien n'a changé.");
     }
-    save_settings(&s)?;
+    // The copy can be long: only the place of the data is written, over the settings as they are now.
+    update_settings(|s| { s.data_location = location; s.custom_data_path = custom; Ok(()) })?;
     repair_setup()?;
     let mut stamp = 0;
     let old = loop {
@@ -201,7 +210,7 @@ pub fn move_data(location: &str, custom: &str) -> Result<String> {
         stamp += 1;
     };
     fs::rename(&from, &old)?;
-    Ok(format!("Données déplacées vers {}. L'ancienne copie reste dans {} : supprime-la quand tout fonctionne.", to.display(), old.display()))
+    Ok(format!("Données déplacées vers {}. L'ancienne copie reste dans {} : la supprimer quand tout fonctionne.", to.display(), old.display()))
 }
 
 #[cfg(test)]

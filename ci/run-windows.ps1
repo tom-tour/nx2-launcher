@@ -180,7 +180,7 @@ $r = App $rootA 'state'; Check 'own image shown' (@($r.value.games | Where-Objec
 
 "-- languages"
 New-Item -ItemType Directory -Force "$rootA\Manager\locales" | Out-Null
-[IO.File]::WriteAllText("$rootA\Manager\locales\de.json", '{"name":"Deutsch","ui":{"Jeux":"Spiele"},"uiPatterns":[],"messages":[["^Choisis ton fichier prod\\.keys\\.$","Wahle deine prod.keys."]],"categories":{}}')
+[IO.File]::WriteAllText("$rootA\Manager\locales\de.json", '{"name":"Deutsch","ui":{"Jeux":"Spiele"},"uiPatterns":[],"messages":[["^Choisir le fichier prod\\.keys\\.$","Wahle deine prod.keys."]],"categories":{}}')
 function Lang([string]$code, [string]$cmd, $arg = @{}) { $env:FORKBAY_ROOT = $rootA; $env:FORKBAY_LANG = $code; $file = "$work\l.json"; if (Test-Path $file) { Remove-Item $file }; $json = ($arg | ConvertTo-Json -Compress).Replace('"', '\"'); Start-Process -FilePath $Bin -ArgumentList '--cli', $cmd, "`"$json`"", "`"$file`"" -Wait -NoNewWindow; Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json }
 $r = Lang 'de-DE' 'state'; Check 'dropped file detected' ($r.value.language -eq 'de'); Check 'listed' (@($r.value.languages | ForEach-Object code) -contains 'de')
 $r = Lang 'de-DE' 'install_keys' @{ path = "$work\bad.txt" }; Check 'translated message' ($r.error -match 'Wahle') ($r | ConvertTo-Json -Compress)

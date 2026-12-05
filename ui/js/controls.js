@@ -1,5 +1,5 @@
 // Controller page: the controls every emulator shares, set the way their own Controls window sets them.
-let CTL=null,CTLDEV=[],CTLTAB=0,CTLLIVE=null,CTLSTATES=[],CTLCAP=null,CTLKEYS=new Set(),CTLMENU=null;
+let CTL=null,CTLDEV=[],CTLTAB=0,CTLLIVE=false,CTLCAP=null,CTLKEYS=new Set(),CTLMENU=null;
 
 // --- The emulators' parameter strings, as src/params.rs reads them ---
 function pParse(t){const p={};if(!t||t=='[empty]')return p;for(const pair of String(t).replace(/^"|"$/g,'').split(',')){const kv=pair.split(':');if(kv.length!=2)continue;const un=s=>s.replace(/\$0/g,':').replace(/\$1/g,',').replace(/\$2/g,'$');p[un(kv[0])]=un(kv[1])}return p}
@@ -37,9 +37,11 @@ const GC=t=>t==5;
 
 // NX2 Launcher's own controls: player 1's until they are set apart. Kept by NX2 Launcher, the emulators never see them.
 const NAV_KEYS=['button_dup','button_ddown','button_dleft','button_dright','lstick','button_a','button_b','button_y','button_l','button_r'];
-function navMap(){if(CTL.nav)return CTL.nav;let P=CTL.players[0];if(P.type==4)P=CTL.players[8];const c=P.controls,m={};for(const k of NAV_KEYS)m[k]=k=='lstick'?c.sticks.lstick:c.buttons[k];return m}
+// Player 1, who is the handheld controller when set so.
+function ctlP1(){const P=CTL.players[0];return P.type==4?CTL.players[8]:P}
+function navMap(){if(CTL.nav)return CTL.nav;const c=ctlP1().controls,m={};for(const k of NAV_KEYS)m[k]=k=='lstick'?c.sticks.lstick:c.buttons[k];return m}
 function navPlayer(){if(!CTL)return null;const m=navMap(),buttons={};for(const k of NAV_KEYS)if(k!='lstick')buttons[k]=m[k]||'[empty]';return{controls:{buttons,sticks:{lstick:m.lstick||'[empty]'},motions:{}}}}
-function ctlPlayer(){if(!CTL)return null;if(CTLTAB=='nav')return navPlayer();const p=CTL.players[CTLTAB];return CTLTAB==0&&p.type==4?CTL.players[8]:p}
+function ctlPlayer(){if(!CTL)return null;if(CTLTAB=='nav')return navPlayer();return CTLTAB==0?ctlP1():CTL.players[CTLTAB]}
 
 async function loadControls(){const el=$('ctl');if(!el)return;HK=null;try{[CTL,CTLDEV]=await Promise.all([call('controls_get'),call('controls_devices').catch(()=>[])])}catch(e){el.innerHTML=`<div class="card">${esc(e.message)}</div>`;return}renderControls();ctlLiveStart()}
 function stopControls(){capCancel();ctlLiveStop();ctlCloseMenu()}
@@ -49,7 +51,7 @@ function ctlTabs(){const b=(k,label,cls='',extra='')=>`<button class="${CTLTAB==
 function ctlTab(t){capCancel();const kept=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ctlTabs');CTLTAB=t;renderControls();if(kept){const b=document.querySelector('#ctlTabs button.on');if(b)b.focus()}}
 
 function renderControls(){const el=$('ctl');if(!el||!CTL)return;ctlCloseMenu();
-  const warn=CTL.running?'<div class="card" style="margin-bottom:14px"><b>Un émulateur est ouvert.</b><p class="muted small">Tu peux changer tes contrôles : ils seront appliqués dès qu\'il se fermera, pour sa prochaine partie. Pour changer les touches de la partie en cours, passe par la fenêtre Contrôles de l\'émulateur.</p></div>':'';
+  const warn=CTL.running?'<div class="card" style="margin-bottom:14px"><b>Un émulateur est ouvert.</b><p class="muted small">Les contrôles restent modifiables : ils seront appliqués dès qu\'il se fermera, pour sa prochaine partie. Pour changer les touches de la partie en cours, passer par la fenêtre Contrôles de l\'émulateur.</p></div>':'';
   el.innerHTML=warn+ctlTabs()+(CTLTAB=='adv'?ctlAdvanced():CTLTAB=='keys'?ctlHotkeys():CTLTAB=='nav'?ctlNavHtml():ctlPlayerHtml());ctlRefreshLive()}
 
 function deviceOf(c){const seen=new Map();const add=t=>{const p=pParse(t);if(!p.engine||p.engine=='analog_from_button'){for(const d of['up','down','left','right','modifier'])if(p[d])add(p[d]);return}if(p.engine=='keyboard'||p.engine=='mouse'){seen.set('kb','kb');return}if(p.guid)seen.set(p.engine+p.guid+':'+(p.port||0),{guid:p.guid,port:Number(p.port||0)})};
@@ -59,9 +61,10 @@ function deviceOf(c){const seen=new Map();const add=t=>{const p=pParse(t);if(!p.
   if(v.length==2&&v.every(x=>x!='kb')){const d=CTLDEV.find(d=>d.guid2&&d.port==v[0].port&&((d.guid==v[0].guid&&d.guid2==v[1].guid)||(d.guid==v[1].guid&&d.guid2==v[0].guid)));if(d)return'pad:'+d.guid+':'+d.port+':'+d.guid2}
   return v.length&&!v.includes('kb')?'pad:'+v[0].guid+':'+v[0].port:''}
 
+// The controllers to choose from, with the one these controls use kept even when it is unplugged.
+function ctlDevices(dev){const devs=CTLDEV.map(d=>['pad:'+d.guid+':'+d.port+(d.guid2?':'+d.guid2:''),d.name]);if(dev.startsWith('pad:')&&!devs.some(d=>d[0]==dev))devs.push([dev,'Manette débranchée']);return devs}
 function ctlPlayerHtml(){const P=CTL.players[CTLTAB],T=ctlPlayer(),c=T.controls,type=P.type,L=layout(type),gc=GC(type);
-  const dev=deviceOf(c);const devs=CTLDEV.map(d=>['pad:'+d.guid+':'+d.port+(d.guid2?':'+d.guid2:''),d.name]);
-  if(dev.startsWith('pad:')&&!devs.some(d=>d[0]==dev))devs.push([dev,'Manette débranchée']);
+  const dev=deviceOf(c);const devs=ctlDevices(dev);
   const types=TYPES.filter(([v])=>v!=4||CTLTAB===0);if(!types.some(([v])=>v==type))types.push([type,'Autre manette']);
   const profs=CTL.profiles;
   const top=`<div class="card"><div class="row wrap" style="gap:14px;align-items:flex-end">
@@ -70,7 +73,7 @@ function ctlPlayerHtml(){const P=CTL.players[CTLTAB],T=ctlPlayer(),c=T.controls,
    <div style="flex:1 1 220px"><p class="muted small">Manette utilisée</p><select id="ctlDev" onchange="ctlDevice(this.value)"><option value="" ${dev==''?'selected':''}>Non choisie</option><option value="kb" ${dev=='kb'?'selected':''}>Clavier</option>${devs.map(([v,n])=>`<option value="${attr(v)}" ${v==dev?'selected':''} translate="no">${esc(n)}</option>`).join('')}</select></div>
    <div><p class="muted small">Profil</p><select id="ctlProf" onchange="ctlProfileLoad(this.value)"><option value="">—</option>${profs.map(n=>`<option translate="no">${esc(n)}</option>`).join('')}</select></div>
    <div class="row" style="gap:6px"><button class="btn" onclick="ctlProfileSave()">Enregistrer</button><button class="btn" onclick="ctlProfileNew()">Nouveau</button><button class="btn" onclick="ctlProfileDelete()">Supprimer</button></div>
-  </div><div id="ctlProfMore"></div>${CTLDEV.length?'':'<p class="muted small" style="margin-top:10px">Aucune manette détectée : branche-la, elle apparaîtra ici.</p>'}<p class="muted small" style="margin-top:10px">Choisir une manette remplit toutes les touches, comme dans les émulateurs. Clique ensuite sur une touche pour la changer, puis appuie sur le bouton voulu. Les touches s'allument quand tu appuies.</p></div>`;
+  </div><div id="ctlProfMore"></div>${CTLDEV.length?'':'<p class="muted small" style="margin-top:10px">Aucune manette détectée : une fois branchée, elle apparaîtra ici.</p>'}<p class="muted small" style="margin-top:10px">Choisir une manette remplit toutes les touches, comme dans les émulateurs. Cliquer ensuite sur une touche pour la changer, puis appuyer sur le bouton voulu. Les touches s'allument à chaque appui.</p></div>`;
   const b=(label,name,on=1,dis=0)=>on?`<div class="bind${dis?' off':''}"><span class="bl">${label}</span><button class="bv" data-k="${name}" ${dis?'disabled':''} onclick="ctlCapture(this)">${bindHtml(c.buttons[name])}</button><button class="bm" data-k="${name}" ${dis?'disabled':''} onclick="ctlMenu(this)" aria-label="Options">⋯</button></div>`:'';
   const thr=n=>{const p=pParse(c.buttons[n]);return p.threshold!==undefined&&p.axis!==undefined?`<div class="bind slim"><span class="bl muted small">Seuil</span><input type="range" min="0" max="100" value="${Math.round(Number(p.threshold)*100)}" data-k="${n}" onchange="ctlThreshold(this)"><span class="muted small">${Math.round(Number(p.threshold)*100)} %</span></div>`:''};
   const stick=(id,title,pressName,pressOn=1)=>{const s=pParse(c.sticks[id]);const pad=isPadStick(s);
@@ -88,7 +91,7 @@ function ctlPlayerHtml(){const P=CTL.players[CTLTAB],T=ctlPlayer(),c=T.controls,
    ${L.rstick?stick('rstick',gc?'Stick C':'Stick droit','button_rstick',!gc):''}
    ${L.slsrr?`<div class="grp ctlg"><h3>SL / SR</h3>${b('SL','button_slright')}${b('SR','button_srright')}</div>`:''}`;
   const under=`${mid([['Moins','button_minus',L.minus],['Capture','button_screenshot',L.capture],[gc?'Start / Pause':'Plus','button_plus',L.plus],['Home','button_home',L.home,gc]])}${L.motl||L.motr?`<div class="grp ctlg"><h3>Gyroscope</h3>${L.motl?mot('motionleft',L.motr?'Gauche':'Gyroscope'):''}${L.motr?mot('motionright',L.motl?'Droite':'Gyroscope'):''}</div>`:''}`;
-  const center=`<div class="ctlcenter"><div class="padstage"><div class="padart">${padSvg(type)}</div><p class="muted small" style="text-align:center">Clique sur une touche du dessin ou de la liste pour la régler.</p></div>${under}</div>`;
+  const center=`<div class="ctlcenter"><div class="padstage"><div class="padart">${padSvg(type)}</div><p class="muted small" style="text-align:center">Cliquer sur une touche du dessin ou de la liste pour la régler.</p></div>${under}</div>`;
   const bottom=`<div class="card" style="margin-top:14px"><div class="row wrap between" style="gap:14px"><div class="row wrap" style="gap:14px;align-items:center"><label class="check"><input type="checkbox" ${T.vibration?'checked':''} onchange="ctlVibration(this.checked)"> <span>Vibrations</span></label><span class="muted small">Force</span><input type="range" min="0" max="100" value="${T.vibrationStrength}" onchange="ctlVibrationStrength(this.value)"><span class="muted small">${T.vibrationStrength} %</span></div><div class="row" style="gap:8px"><button class="btn" onclick="ctlDefaults()">Valeurs par défaut</button><button class="btn" onclick="ctlClear()">Tout effacer</button></div></div></div>`;
   // A single Joy-Con has controls on one side only: no empty column.
   const hasL=colL.trim()!=='',hasR=colR.trim()!=='';
@@ -96,24 +99,24 @@ function ctlPlayerHtml(){const P=CTL.players[CTLTAB],T=ctlPlayer(),c=T.controls,
 
 function ctlNavHtml(){const c=ctlPlayer().controls,own=!!CTL.nav,dis=own?'':' disabled';
   // NX2 Launcher reads controllers only: the keyboard has its arrow keys.
-  const dev=deviceOf(c);const devs=CTLDEV.map(d=>['pad:'+d.guid+':'+d.port+(d.guid2?':'+d.guid2:''),d.name]);if(dev.startsWith('pad:')&&!devs.some(d=>d[0]==dev))devs.push([dev,'Manette débranchée']);
+  const dev=deviceOf(c);const devs=ctlDevices(dev);
   const b=(label,name)=>`<div class="bind${own?'':' off'}"><span class="bl">${label}</span><button class="bv" data-k="${name}"${dis} onclick="ctlCapture(this)">${bindHtml(c.buttons[name])}</button></div>`;
-  return`<div class="card"><h2 style="margin:0 0 6px">Manette dans NX2 Launcher</h2><p class="muted small">Les boutons qui servent à te déplacer dans NX2 Launcher. Ils restent dans NX2 Launcher : les émulateurs ne les voient pas, et tes contrôles de jeu ne changent pas.</p>
+  return`<div class="card"><h2 style="margin:0 0 6px">Manette dans NX2 Launcher</h2><p class="muted small">Les boutons qui servent à se déplacer dans NX2 Launcher. Ils restent dans NX2 Launcher : les émulateurs ne les voient pas, et les contrôles de jeu ne changent pas.</p>
    <div class="row wrap" style="gap:14px;align-items:flex-end;margin-top:10px"><label class="check"><input type="checkbox" ${own?'':'checked'} onchange="ctlNavFollow(this.checked)"> <span>Mêmes boutons que le joueur 1</span></label>
    <div style="flex:1 1 220px"><p class="muted small">Manette utilisée</p><select id="ctlDev"${dis} onchange="ctlNavDevice(this.value)"><option value="pads" ${devs.some(d=>d[0]==dev)?'':'selected'}>Non choisie</option>${devs.map(([v,n])=>`<option value="${attr(v)}" ${v==dev?'selected':''} translate="no">${esc(n)}</option>`).join('')}</select></div>
-   <button class="btn"${dis} onclick="ctlNavDefaults()">Valeurs par défaut</button></div>${CTLDEV.length?'':'<p class="muted small" style="margin-top:10px">Aucune manette détectée : branche-la, elle apparaîtra ici.</p>'}</div>
+   <button class="btn"${dis} onclick="ctlNavDefaults()">Valeurs par défaut</button></div>${CTLDEV.length?'':'<p class="muted small" style="margin-top:10px">Aucune manette détectée : une fois branchée, elle apparaîtra ici.</p>'}</div>
   <div class="ctlpad two"><div class="ctlside"><div class="grp ctlg"><h3>Se déplacer</h3>${b('Haut','button_dup')}${b('Bas','button_ddown')}${b('Gauche','button_dleft')}${b('Droite','button_dright')}<div class="bind${own?'':' off'}"><span class="bl">Stick</span><button class="bv" data-s="lstick" data-d="up"${dis} onclick="ctlCapture(this)">${stickHtml(c.sticks.lstick,'up')}</button></div></div></div>
    <div class="ctlside"><div class="grp ctlg"><h3>Boutons</h3>${b('Valider','button_a')}${b('Retour','button_b')}${b('Fiche du jeu','button_y')}${b('Page précédente','button_l')}${b('Page suivante','button_r')}</div></div></div>
-  <div class="card" style="margin-top:14px"><p class="muted small">Sur une liste de choix, appuie sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.</p></div>`}
+  <div class="card" style="margin-top:14px"><p class="muted small">Sur une liste de choix, appuyer sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.</p></div>`}
 async function ctlNavFollow(same){await ctlDo('controls_nav',{controls:same?null:navMap()})}
 async function ctlNavDevice(v){const [kind,guid,port,guid2]=v.split(':');if(kind!='pad')return;if(await ctlDo('controls_nav_device',{device:{guid,port:Number(port),guid2}}))toast('Touches remplies.')}
-function ctlNavDefaults(){const v=$('ctlDev').value;if(!v.startsWith('pad:'))return toast("Choisis d'abord la manette utilisée.",true);ctlNavDevice(v)}
+function ctlNavDefaults(){const v=$('ctlDev').value;if(!v.startsWith('pad:'))return toast("Choisir d'abord la manette utilisée.",true);ctlNavDevice(v)}
 
 function ctlAdvanced(){const a=CTL.advanced;const row=(k,t,d)=>`<div class="set"><div class="l"><b>${t}</b>${d?`<p class="muted small">${d}</p>`:''}</div><div class="v"><input type="checkbox" ${a[k]?'checked':''} onchange="ctlAdv('${k}',this.checked)"></div></div>`;
   return`<div class="card"><h2>Console</h2><div class="set"><div class="l"><b>Mode de la console</b><p class="muted small">Le mode portable va avec le type de manette « Portable » du joueur 1.</p></div><div class="v"><div class="seg small"><button class="${CTL.docked?'on':''}" onclick="ctlDocked(true)">TV</button><button class="${CTL.docked?'':'on'}" onclick="ctlDocked(false)">Portable</button></div></div></div></div>
   <div class="card" style="margin-top:14px"><h2>Pour tous les joueurs</h2>${row('vibration_enabled','Vibrations')}${row('enable_accurate_vibrations','Vibrations précises','Plus fidèles, mais certaines manettes vibrent moins bien.')}${row('motion_enabled','Gyroscope')}${row('controller_navigation','Naviguer dans les menus de l\'émulateur à la manette')}</div>
   <div class="card" style="margin-top:14px"><h2>Pilotes</h2><p class="muted small">À changer seulement si une manette n'est pas reconnue. NX2 Launcher les applique aussi à sa propre lecture des manettes.</p>${row('enable_joycon_driver','Pilote Joy-Con de l\'émulateur','Gère lui-même les Joy-Con, avec le gyroscope.')}${row('enable_procon_driver','Pilote Pro Controller de l\'émulateur')}${row('enable_raw_input','Entrée brute (Raw Input)','Pour plus de 4 manettes Xbox sous Windows.')}</div>
-  <div class="card" style="margin-top:14px"><h2>D'une manette à l'autre</h2><p class="muted small">Tes contrôles sont partagés par tous les émulateurs. Avant chaque partie, si la manette réglée n'est pas branchée mais qu'une du même modèle l'est, NX2 Launcher lui passe tes contrôles : tu peux jouer avec l'une ou l'autre sans rien refaire.</p><p class="muted small">Un jeu peut avoir son propre profil par joueur, depuis l'engrenage sur sa jaquette.</p></div>`}
+  <div class="card" style="margin-top:14px"><h2>D'une manette à l'autre</h2><p class="muted small">Les contrôles sont partagés par tous les émulateurs. Avant chaque partie, si la manette réglée n'est pas branchée mais qu'une du même modèle l'est, NX2 Launcher lui passe les contrôles : l'une ou l'autre fonctionne sans rien refaire.</p><p class="muted small">Un jeu peut avoir son propre profil par joueur, depuis l'engrenage sur sa jaquette.</p></div>`}
 
 // --- Changes ---
 async function ctlDo(cmd,args){const r=await act(cmd,args);if(r)await ctlReload();return r}
@@ -127,7 +130,7 @@ function ctlVibrationStrength(v){ctlDo('controls_vibration',{player:ctlIndex(),s
 function ctlAdv(key,on){ctlDo('controls_advanced',{key,on})}
 function ctlDocked(on){ctlDo('controls_docked',{on})}
 async function ctlDevice(v){if(!v)return;const [kind,guid,port,guid2]=v.split(':');const device=kind=='kb'?{kind:'keyboard'}:{kind:'pad',guid,port:Number(port),guid2};if(await ctlDo('controls_device',{player:ctlIndex(),device}))toast('Touches remplies.')}
-function ctlDefaults(){const v=$('ctlDev').value;if(!v)return toast('Choisis d\'abord la manette utilisée.',true);ctlDevice(v)}
+function ctlDefaults(){const v=$('ctlDev').value;if(!v)return toast('Choisir d\'abord la manette utilisée.',true);ctlDevice(v)}
 function ctlClear(){ctlDo('controls_clear',{player:ctlIndex()})}
 function ctlThreshold(el){const p=pParse(ctlPlayer().controls.buttons[el.dataset.k]);p.threshold=fl(el.value/100);ctlSet(el.dataset.k,pText(p))}
 function ctlStickValue(el){const s=pParse(ctlPlayer().controls.sticks[el.dataset.s]);if(!s.engine)return;s[el.dataset.f]=fl(el.value/100);ctlSet(el.dataset.s,pText(s))}
@@ -137,7 +140,7 @@ async function ctlProfileLoad(name){if(!name)return;if(await act('profile_load',
 async function ctlProfileSave(){const n=$('ctlProf').value;if(!n)return ctlProfileNew();if(await act('profile_save',{name:n,player:CTLTAB,new:false}))toast('Profil enregistré.')}
 function ctlProfileNew(){$('ctlProfMore').innerHTML=`<div class="row wrap" style="gap:8px;margin-top:12px"><input id="ctlProfName" maxlength="30" placeholder="Nom du profil" style="flex:1 1 200px" onkeydown="if(event.key=='Enter')ctlProfileCreate()"><button class="btn primary" onclick="ctlProfileCreate()">Créer</button><button class="btn" onclick="$('ctlProfMore').innerHTML=''">Annuler</button></div>`;$('ctlProfName').focus()}
 async function ctlProfileCreate(){const name=$('ctlProfName').value.trim();if(!name)return;if(await act('profile_save',{name,player:CTLTAB,new:true})){await ctlReload();const s=$('ctlProf');if(s)s.value=name;toast('Profil créé.')}}
-function ctlProfileDelete(){const n=$('ctlProf').value;if(!n)return toast('Choisis d\'abord un profil.',true);$('ctlProfMore').innerHTML=`<div class="row wrap" style="gap:8px;margin-top:12px;align-items:center"><span><span>Supprimer le profil</span> <b translate="no">${esc(n)}</b> ?</span><button class="btn" data-n="${attr(n)}" onclick="ctlProfileDrop(this.dataset.n)">Supprimer</button><button class="btn" onclick="$('ctlProfMore').innerHTML=''">Annuler</button></div>`}
+function ctlProfileDelete(){const n=$('ctlProf').value;if(!n)return toast('Choisir d\'abord un profil.',true);$('ctlProfMore').innerHTML=`<div class="row wrap" style="gap:8px;margin-top:12px;align-items:center"><span><span>Supprimer le profil</span> <b translate="no">${esc(n)}</b> ?</span><button class="btn" data-n="${attr(n)}" onclick="ctlProfileDrop(this.dataset.n)">Supprimer</button><button class="btn" onclick="$('ctlProfMore').innerHTML=''">Annuler</button></div>`}
 async function ctlProfileDrop(name){if(await act('profile_delete',{name})){await ctlReload();toast('Profil supprimé.')}}
 
 // --- Waiting for a control (HandleClick and SetPollingResult) ---
@@ -147,10 +150,10 @@ async function ctlCapture(el){if(CTLCAP||CTLSAVING)return;ctlCloseMenu();const t
   const kind=t.motion?'motion':t.stick&&t.dir!='modifier'?'stick':'button';const dev=$('ctlDev').value;
   const pads=dev!='kb',keys=dev==''||dev=='kb';const parts=dev.split(':');const args={kind};
   // The controller of this player is not plugged in: no other controller answers for it.
-  if(parts[0]=='pad'&&!parts[3]&&!(CTLDEV||[]).some(d=>d.guid==parts[1]&&d.port==Number(parts[2])))return toast('La manette de ce joueur est débranchée : choisis d\'abord une manette branchée dans « Manette utilisée ».',true);
+  if(parts[0]=='pad'&&!parts[3]&&!(CTLDEV||[]).some(d=>d.guid==parts[1]&&d.port==Number(parts[2])))return toast('La manette de ce joueur est débranchée : en choisir d\'abord une branchée dans « Manette utilisée ».',true);
   if(parts[0]=='pad'&&!parts[3]){args.guid=parts[1];args.port=Number(parts[2])}
-  el.innerHTML='<span>'+(kind=='motion'?'Secoue la manette…':kind=='stick'?'Bouge le stick…':'Appuie…')+'</span>';el.classList.add('wait');document.querySelectorAll(t.stick?`#ctl .padart [data-s="${t.stick}"]`:t.button?`#ctl .padart [data-k="${t.button}"]`:'#ctl .none').forEach(x=>x.classList.add('wait'));
-  if(kind=='stick')$('statusText').textContent='Pousse le stick vers la droite, puis vers le haut. Pour inverser les axes, commence par le haut.';
+  el.innerHTML='<span>'+(kind=='motion'?'Secouer la manette…':kind=='stick'?'Bouger le stick…':'Appuyer…')+'</span>';el.classList.add('wait');document.querySelectorAll(t.stick?`#ctl .padart [data-s="${t.stick}"]`:t.button?`#ctl .padart [data-k="${t.button}"]`:'#ctl .none').forEach(x=>x.classList.add('wait'));
+  if(kind=='stick')$('statusText').textContent='Pousser le stick vers la droite, puis vers le haut. Pour inverser les axes, commencer par le haut.';
   CTLCAP={el,t,kind,keys,until:Date.now()+(kind=='button'?4000:6000)};capHold(true);
   if(pads){try{await call('controls_capture',args)}catch(e){return ctlEnd(null,e.message)}}
   ctlCapturePoll(pads)}
@@ -204,21 +207,25 @@ function ctlMenu(el){if(CTLCAP)return;if(CTLMENU&&CTLMENU.dataset.for==ctlKeyOf(
   el.parentElement.after(m);const first=m.querySelector('button');if(first)first.focus()}
 function ctlKeyOf(el){return[el.dataset.k,el.dataset.s,el.dataset.d,el.dataset.m].join('|')}
 function ctlAskNumber(el,label,value,done){const m=CTLMENU;if(!m)return;m.innerHTML=`<span class="muted small">${label}</span><input type="number" min="0" max="100" value="${value}" style="width:90px"><button class="btn">OK</button>`;const i=m.querySelector('input');i.focus();m.querySelector('button').onclick=()=>{const v=Math.max(0,Math.min(100,Number(i.value)||0));ctlCloseMenu();done(v)}}
-async function ctlCenter(id){const s=pParse(ctlPlayer().controls.sticks[id]);const st=CTLSTATES.find(x=>x.guid==s.guid&&x.port==Number(s.port||0));if(!st)return toast('Cette manette n\'est pas branchée.',true);
+async function ctlCenter(id){const s=pParse(ctlPlayer().controls.sticks[id]);const st=padState(s);if(!st)return toast('Cette manette n\'est pas branchée.',true);
   // Core::HID::SanitizeStick undone, as "Center axis" does.
   const ox=Number(s.offset_x||0),oy=Number(s.offset_y||0);let x=st.axes[s.axis_x]||0,y=st.axes[s.axis_y]||0;if(Math.abs(ox)<0.5){x*=x>0?1+ox:1-ox;y*=y>0?1+oy:1-oy}s.offset_x=fl(-x+ox);s.offset_y=fl(-y+oy);ctlSet(id,pText(s))}
 
 // --- Controls lighting up while pressed ---
-function ctlLiveStart(){ctlLiveStop();CTLLIVE=setInterval(async()=>{if(!$('p-pad').classList.contains('on')||CTLCAP||!document.hasFocus())return;try{CTLSTATES=await call('controls_states')}catch(e){CTLSTATES=[]}ctlRefreshLive()},70)}
-function ctlLiveStop(){if(CTLLIVE){clearInterval(CTLLIVE);CTLLIVE=null}}
-function ctlActive(t,states=CTLSTATES){const p=pParse(t);if(!p.engine)return false;let on=false;
+// With each reading of the controllers (pad.js), paused while a control waits for its new value.
+function ctlLiveStart(){CTLLIVE=true}
+function ctlLiveStop(){CTLLIVE=false}
+function ctlStatesRead(){if(CTLLIVE&&!CTLCAP&&$('p-pad').classList.contains('on'))ctlRefreshLive()}
+// The reading of the controller a control names (its guid and port).
+function padState(p,states=PADSTATES){return states.find(x=>x.guid==p.guid&&x.port==Number(p.port||0))}
+function ctlActive(t,states=PADSTATES){const p=pParse(t);if(!p.engine)return false;let on=false;
   if(p.engine=='keyboard')on=CTLKEYS.has(Number(p.code));
-  else if(p.engine=='sdl'){const st=states.find(x=>x.guid==p.guid&&x.port==Number(p.port||0));if(!st)return false;
+  else if(p.engine=='sdl'){const st=padState(p,states);if(!st)return false;
     if(p.button!==undefined)on=!!st.buttons[p.button];
     else if(p.hat!==undefined)on=!!((st.hats[p.hat]||0)&({up:1,right:2,down:4,left:8}[p.direction]||0));
     else if(p.axis!==undefined){const v=(st.axes[p.axis]||0)*(p.invert=='-'?-1:1);on=v>Number(p.threshold??0.5)}}
   if(p.inverted=='1'||p.inverted=='true')on=!on;return on}
-function ctlStickPos(t,states=CTLSTATES){const p=pParse(t);if(p.engine=='analog_from_button'){const d=k=>ctlActive(p[k],states)?1:0;return[d('right')-d('left'),d('up')-d('down')]}if(p.engine!='sdl')return null;const st=states.find(x=>x.guid==p.guid&&x.port==Number(p.port||0));if(!st)return null;let x=(st.axes[p.axis_x]||0)+Number(p.offset_x||0),y=-((st.axes[p.axis_y]||0))+Number(p.offset_y||0);if(p.invert_x=='-')x=-x;if(p.invert_y=='-')y=-y;return[x,y]}
+function ctlStickPos(t,states=PADSTATES){const p=pParse(t);if(p.engine=='analog_from_button'){const d=k=>ctlActive(p[k],states)?1:0;return[d('right')-d('left'),d('up')-d('down')]}if(p.engine!='sdl')return null;const st=padState(p,states);if(!st)return null;let x=(st.axes[p.axis_x]||0)+Number(p.offset_x||0),y=-((st.axes[p.axis_y]||0))+Number(p.offset_y||0);if(p.invert_x=='-')x=-x;if(p.invert_y=='-')y=-y;return[x,y]}
 function ctlRefreshLive(){const T=ctlPlayer();if(!T||CTLTAB=='adv')return;const c=T.controls;
   document.querySelectorAll('#ctl .bv').forEach(b=>{let on=false;if(b.dataset.k)on=ctlActive(c.buttons[b.dataset.k]);else if(b.dataset.s){const s=pParse(c.sticks[b.dataset.s]);if(b.dataset.d=='modifier')on=ctlActive(s.modifier);else{const pos=ctlStickPos(c.sticks[b.dataset.s]);if(pos){const[x,y]=pos;on={left:x<-0.5,right:x>0.5,up:y>0.5,down:y<-0.5}[b.dataset.d]}}}b.classList.toggle('live',!!on)});
   // The drawing: pressed parts light up, and the sticks move.
@@ -242,10 +249,10 @@ function hkHtml(v,f){const ps=hkParts(v);if(!ps.length)return'<span>non réglé<
 async function hkLoad(){try{HK=await call('hotkeys_get')}catch(e){HK={error:e.message}}if(CTLTAB=='keys')renderControls()}
 function ctlHotkeys(){if(!HK){hkLoad();return'<div class="card muted">Lecture des raccourcis…</div>'}if(HK.error)return`<div class="card">${esc(HK.error)}</div>`;
   const by=Object.fromEntries(HK.list.map(h=>[h.id,h]));
-  const btn=(h,f)=>`<button class="hkb${HKCAP&&HKCAP.id==h.id&&HKCAP.f==f?' wait':''}${h[f]!=h[f+'Default']?' own':''}" data-id="${attr(h.id)}" data-f="${f}" onclick="hkCapture(this)">${HKCAP&&HKCAP.id==h.id&&HKCAP.f==f?`<span>${f=='pad'?'Appuie sur la combinaison…':'Appuie sur une touche…'}</span>`:hkHtml(h[f],f)}</button><button class="bm" title="Effacer" data-id="${attr(h.id)}" data-f="${f}" onclick="hkSet(this.dataset.id,this.dataset.f,'')" ${h[f]?'':'disabled'}>×</button>`;
+  const btn=(h,f)=>`<button class="hkb${HKCAP&&HKCAP.id==h.id&&HKCAP.f==f?' wait':''}${h[f]!=h[f+'Default']?' own':''}" data-id="${attr(h.id)}" data-f="${f}" onclick="hkCapture(this)">${HKCAP&&HKCAP.id==h.id&&HKCAP.f==f?`<span>${f=='pad'?'Appuyer sur la combinaison…':'Appuyer sur une touche…'}</span>`:hkHtml(h[f],f)}</button><button class="bm" title="Effacer" data-id="${attr(h.id)}" data-f="${f}" onclick="hkSet(this.dataset.id,this.dataset.f,'')" ${h[f]?'':'disabled'}>×</button>`;
   const row=([id,t,d])=>{const h=by[id];if(!h)return'';return`<div class="set hk"><div class="l"><b>${t}</b>${d?`<p class="muted small">${d}</p>`:''}</div><div class="v"><div class="hkc">${btn(h,'key')}</div><div class="hkc">${btn(h,'pad')}</div></div></div>`};
   const head='<div class="set hk hkhead"><div class="l"></div><div class="v"><div class="hkc muted small">Clavier</div><div class="hkc muted small">Manette</div></div></div>';
-  return`<div class="card"><div class="row wrap" style="justify-content:space-between;gap:12px;align-items:flex-start"><div style="flex:1 1 320px"><h2 style="margin:0 0 6px">Raccourcis</h2><p class="muted small">Les mêmes dans tous les émulateurs. Les combinaisons de boutons marchent pendant une partie, avec la manette du joueur 1.</p><p class="muted small">Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, coupe son ouverture par ce bouton dans les paramètres de Windows.</p></div><button class="btn" onclick="hkReset()">Tout remettre par défaut</button></div></div>
+  return`<div class="card"><div class="row wrap" style="justify-content:space-between;gap:12px;align-items:flex-start"><div style="flex:1 1 320px"><h2 style="margin:0 0 6px">Raccourcis</h2><p class="muted small">Les mêmes dans tous les émulateurs. Les combinaisons de boutons marchent pendant une partie, avec la manette du joueur 1.</p><p class="muted small">Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, couper son ouverture par ce bouton dans les paramètres de Windows.</p></div><button class="btn" onclick="hkReset()">Tout remettre par défaut</button></div></div>
   <div class="cfgCards hkcards">${HK_GROUPS.map(([g,rows],i)=>`<div class="card" style="margin-top:14px"><h2>${g}</h2>${head}${rows.map(row).join('')}</div>`).join('')}</div>`}
 async function hkSet(id,field,value){if(await act('hotkeys_set',{id,field,value}))await hkLoad()}
 async function hkReset(){if(await act('hotkeys_reset')){toast('Raccourcis remis par défaut.');await hkLoad()}}
@@ -253,26 +260,19 @@ async function hkReset(){if(await act('hotkeys_reset')){toast('Raccourcis remis 
 function hkFocus(id,f){const b=[...document.querySelectorAll('.hkb')].find(x=>x.dataset.id==id&&x.dataset.f==f);if(b)b.focus()}
 async function hkCapture(el){if(HKCAP){const same=HKCAP.id==el.dataset.id&&HKCAP.f==el.dataset.f;hkStop();if(same)return}
   HKCAP={id:el.dataset.id,f:el.dataset.f,until:Date.now()+6000,held:[],seen:false,armed:false};capHold(true);renderControls();hkFocus(HKCAP.id,HKCAP.f);
-  $('statusText').textContent=HKCAP.f=='pad'?'Appuie sur la combinaison de boutons. Échap pour annuler.':'Appuie sur une touche du clavier.';
+  $('statusText').textContent=HKCAP.f=='pad'?'Appuyer sur la combinaison de boutons. Échap pour annuler.':'Appuyer sur une touche du clavier.';
   if(HKCAP.f=='pad')hkPoll();else{const cap=HKCAP;setTimeout(()=>{if(HKCAP===cap)hkStop()},6000)}}
 function hkStop(){const cap=HKCAP;HKCAP=null;capHold(false);$('statusText').textContent='Prêt.';renderControls();if(cap)hkFocus(cap.id,cap.f)}
 async function hkDone(cap,f,v){HKCAP=null;capHold(false);$('statusText').textContent='Prêt.';await hkSet(cap.id,f,v);hkFocus(cap.id,f)}
-// The controller as the browser sees it, laid out as SDL shows an XInput controller (A B X Y, LB RB, Back Start,
-// stick clicks, Guide; the D-pad as a hat; the triggers on axes 2 and 5).
-function hkBrowserState(){const p=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x&&x.mapping=='standard');if(!p)return null;const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),v=i=>p.buttons[i]?p.buttons[i].value:0;
-  return{buttons:[0,1,2,3,4,5,8,9,10,11,16].map(b),hats:[(b(12)?1:0)|(b(15)?2:0)|(b(13)?4:0)|(b(14)?8:0)],axes:[0,0,v(6)*2-1,0,0,v(7)*2-1]}}
-// A button of player 1 is pressed: on the controller it was set with, or else on the controller seen in its place
-// (the same port, then the browser's), for a controller known to NX2 Launcher under another identifier.
-function hkActive(t){const p=pParse(t);if(p.engine!='sdl')return ctlActive(t);if(CTLSTATES.some(x=>x.guid==p.guid&&x.port==Number(p.port||0)))return ctlActive(t);
-  const as=st=>ctlActive(t,[{...st,guid:p.guid,port:Number(p.port||0)}]);const same=CTLSTATES.filter(x=>x.port==Number(p.port||0));
-  if(same.length)return same.some(as);const br=hkBrowserState();return br?as(br):false}
-async function hkPoll(){const cap=HKCAP;let P=CTL.players[0];if(P.type==4)P=CTL.players[8];const c=P.controls.buttons;
-  while(HKCAP===cap){if(Date.now()>cap.until)return hkStop();try{CTLSTATES=await call('controls_states')}catch(e){CTLSTATES=[]}if(HKCAP!==cap)return;
-    const on=HK_ORDER.filter(b=>hkActive(c[HK_CTL[b]]));
-    if(!cap.armed){if(!on.length){cap.armed=true;cap.until=Date.now()+6000}}
-    else if(on.length){cap.seen=true;cap.until=Date.now()+6000;for(const b of on)if(!cap.held.includes(b)&&cap.held.length<4)cap.held.push(b);$('statusText').textContent=cap.held.join(' + ')+'...'}
-    else if(cap.seen)return hkDone(cap,'pad',HK_ORDER.filter(b=>cap.held.includes(b)).join('+'));
-    await new Promise(f=>setTimeout(f,40))}}
+// The combination is read with player 1's controls, or those of the controller in its place (pad.js), one reading at a time.
+async function hkPoll(){const cap=HKCAP;let seen=-1;
+  while(HKCAP===cap){if(Date.now()>cap.until)return hkStop();
+    if(padSeq!=seen){seen=padSeq;const c=padControlsNow(ctlP1().controls);
+      const on=c?HK_ORDER.filter(b=>{const t=c.buttons[HK_CTL[b]];return pParse(t).engine=='sdl'&&ctlActive(t)}):[];
+      if(!cap.armed){if(!on.length){cap.armed=true;cap.until=Date.now()+6000}}
+      else if(on.length){cap.seen=true;cap.until=Date.now()+6000;for(const b of on)if(!cap.held.includes(b)&&cap.held.length<4)cap.held.push(b);$('statusText').textContent=cap.held.join(' + ')+'...'}
+      else if(cap.seen)return hkDone(cap,'pad',HK_ORDER.filter(b=>cap.held.includes(b)).join('+'))}
+    await new Promise(f=>setTimeout(f,20))}}
 function hkKeyName(e){const m={Escape:'Esc',Tab:'Tab',Backspace:'Backspace',Enter:e.location==3?'Enter':'Return',Insert:'Ins',Delete:'Del',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDown',ArrowLeft:'Left',ArrowUp:'Up',ArrowRight:'Right',ArrowDown:'Down',' ':'Space'};if(m[e.key])return m[e.key];if(/^F\d{1,2}$/.test(e.key))return e.key;if(e.key.length==1)return e.key.toUpperCase();return''}
 
 // --- A game's own profiles (ConfigureInputPerGame) ---
@@ -310,10 +310,13 @@ function padSvg(type){const L=layout(type),gc=GC(type);let body='',parts='';
 function ctlPartClick(e){const part=e.target.closest('.padart .part');if(!part||CTLCAP)return;const k=part.dataset.k||(e.target.closest('.cap')||{dataset:{}}).dataset.k;
   // A stick: its whole axes are set from the "Right" control, as moving it fills both axes.
   const sel=part.dataset.s?`#ctl .bv[data-s="${part.dataset.s}"][data-d="right"]`:`#ctl .bv[data-k="${part.dataset.k}"]`;const target=document.querySelector(sel);if(target)ctlCapture(target)}
-function ctlHover(e,on){const t=e.target.closest('#ctl .bind,#ctl .padart .part');if(!t)return;let key='';
-  if(t.classList.contains('part'))key=t.dataset.s?'s:'+t.dataset.s:'k:'+t.dataset.k;else{const v=t.querySelector('.bv');if(!v)return;key=v.dataset.s?'s:'+v.dataset.s:v.dataset.k?'k:'+v.dataset.k:''}
-  document.querySelectorAll('#ctl .hl').forEach(x=>x.classList.remove('hl'));if(!on||!key)return;const[kind,name]=key.split(':');
+// The control under the mouse or the focus lights up on the drawing too, and the other way round; leaving it turns it off.
+let CTLHL='';
+function ctlHover(e){const t=e.target.closest&&e.target.closest('#ctl .bind,#ctl .padart .part');let key='';
+  if(t){if(t.classList.contains('part'))key=t.dataset.s?'s:'+t.dataset.s:'k:'+t.dataset.k;else{const v=t.querySelector('.bv');if(v)key=v.dataset.s?'s:'+v.dataset.s:v.dataset.k?'k:'+v.dataset.k:''}}
+  if(key==CTLHL)return;CTLHL=key;
+  document.querySelectorAll('#ctl .hl').forEach(x=>x.classList.remove('hl'));if(!key)return;const[kind,name]=key.split(':');
   document.querySelectorAll(kind=='s'?`#ctl [data-s="${name}"]`:`#ctl [data-k="${name}"]`).forEach(x=>(x.closest('.bind')||x).classList.add('hl'))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ctl .padart'))ctlPartClick(e)});
-document.addEventListener('mouseover',e=>{if(e.target.closest&&e.target.closest('#ctl'))ctlHover(e,true)});
-document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#ctl .bind'))ctlHover(e,true)});
+document.addEventListener('mouseover',e=>{if(CTLHL||(e.target.closest&&e.target.closest('#ctl')))ctlHover(e)});
+document.addEventListener('focusin',e=>{if(CTLHL||(e.target.closest&&e.target.closest('#ctl .bind')))ctlHover(e)});

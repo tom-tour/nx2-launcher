@@ -3,7 +3,7 @@
 // Read and written the way the emulators do it (src/frontend_common/config.cpp,
 // src/qt_common/config/qt_config.cpp and src/yuzu/configuration/configure_input*.cpp in Eden and
 // its forks), so that a change made here is what any of them would have written.
-use crate::config::{load, prepare_common_edit, put, save, section_range};
+use crate::config::{load, put, save, section_range};
 use crate::core::*;
 use crate::params::{float, Params};
 use crate::sdl;
@@ -78,9 +78,7 @@ fn profiles_dir() -> PathBuf {
 }
 
 fn raw(lines: &[String], key: &str) -> Option<String> {
-    let (start, end) = section_range(lines, SECTION)?;
-    let prefix = format!("{key}=");
-    lines[start..end].iter().find_map(|l| l.strip_prefix(prefix.as_str()).map(|v| v.trim().to_string()))
+    crate::config::read(lines, SECTION, key)
 }
 
 /// A value as the emulators read it: the default unless "\default" says otherwise.
@@ -176,11 +174,7 @@ pub fn get() -> Value {
 }
 
 fn change(f: impl FnOnce(&mut Vec<String>) -> Result<()>) -> Result<()> {
-    prepare_common_edit()?;
-    let path = common_path();
-    let (mut lines, crlf) = load(&path);
-    f(&mut lines)?;
-    save(&path, &lines, crlf)
+    crate::config::edit_common(f)
 }
 
 /// A change to the players' controls: during a game, emulators that can read them again apply it at once.
@@ -270,7 +264,10 @@ pub fn set_vibration(player: usize, on: Option<bool>, strength: Option<u32>) -> 
 pub fn set_advanced(key: &str, on: bool) -> Result<()> {
     let (_, default) = ADVANCED.iter().find(|(k, _)| *k == key).ok_or_else(|| anyhow!("Réglage inconnu."))?;
     let default = *default;
-    change(|lines| { write(lines, key, on.to_string(), on == default); Ok(()) })
+    change(|lines| { write(lines, key, on.to_string(), on == default); Ok(()) })?;
+    // SDL takes these when it starts: it starts again with them at its next use.
+    if ["enable_raw_input", "disable_wgi_xinput", "enable_joycon_driver", "enable_procon_driver"].contains(&key) { sdl::stop(); }
+    Ok(())
 }
 
 pub fn set_docked(docked: bool) -> Result<()> {
@@ -295,10 +292,7 @@ pub fn use_device(player: usize, device: &Value) -> Result<()> {
     if device["kind"] == "keyboard" {
         for n in BUTTONS.iter().chain(&STICKS).chain(&MOTIONS) { set(n, default_of(n)); }
     } else {
-        let guid = device["guid"].as_str().ok_or_else(|| anyhow!("Manette inconnue."))?.to_string();
-        let port = device["port"].as_u64().unwrap_or(0) as usize;
-        let guid2 = device["guid2"].as_str().map(str::to_string);
-        let mapping = sdl::call(options(), move |s| s.defaults(&guid, port, guid2.as_deref()))??;
+        let mapping = defaults(device)?;
         for group in ["buttons", "sticks", "motions"] {
             if let Some(m) = mapping[group].as_object() { for (n, v) in m { set(n, v.as_str().unwrap_or("[empty]").to_string()); } }
         }
@@ -317,7 +311,7 @@ fn valid_name(name: &str) -> bool {
 }
 
 fn profile_path(name: &str) -> Result<PathBuf> {
-    if !valid_name(name) { bail!("Ce nom de profil n'est pas valide : évite < > : ; \" / \\ | , . ! ? *"); }
+    if !valid_name(name) { bail!("Ce nom de profil n'est pas valide : éviter < > : ; \" / \\ | , . ! ? *"); }
     Ok(profiles_dir().join(format!("{name}.ini")))
 }
 
@@ -385,11 +379,10 @@ pub fn game_profiles(file: &str) -> Result<Value> {
 pub fn set_game_profile(file: &str, player: usize, name: &str) -> Result<()> {
     if player >= 8 { bail!("Joueur inconnu."); }
     // A game's own file: it can change while the emulators run.
-    let path = crate::config::game_ini_path(file)?;
-    let (mut lines, crlf) = load(&path);
+    crate::config::edit_game_file(&crate::config::game_ini_path(file)?, |lines| {
     let pre = format!("player_{player}_");
     let mine = |l: &String| l.starts_with(&pre);
-    if let Some((start, end)) = section_range(&lines, SECTION) {
+    if let Some((start, end)) = section_range(lines, SECTION) {
         let keep: Vec<String> = lines[start + 1..end].iter().filter(|l| !mine(l)).cloned().collect();
         lines.splice(start + 1..end, keep);
     }
@@ -399,19 +392,20 @@ pub fn set_game_profile(file: &str, player: usize, name: &str) -> Result<()> {
         let source = profile_path(name)?;
         if !source.is_file() { bail!("Ce profil n'existe plus."); }
         let (profile, _) = load(&source);
-        if section_range(&lines, SECTION).is_none() {
+        if section_range(lines, SECTION).is_none() {
             if lines.last().is_some_and(|l| !l.is_empty()) { lines.push(String::new()); }
             lines.push(format!("[{SECTION}]"));
         }
         let kind = number(&profile, "type", 0);
-        write(&mut lines, &format!("{pre}profile_name"), name.to_string(), false);
-        write(&mut lines, &format!("{pre}type"), kind.to_string(), kind == 0);
-        write(&mut lines, &format!("{pre}connected"), "true".into(), player == 0);
+        write(lines, &format!("{pre}profile_name"), name.to_string(), false);
+        write(lines, &format!("{pre}type"), kind.to_string(), kind == 0);
+        write(lines, &format!("{pre}connected"), "true".into(), player == 0);
         for n in BUTTONS.iter().chain(&STICKS).chain(&MOTIONS) {
-            write_binding(&mut lines, &format!("{pre}{n}"), &binding(&profile, n, n));
+            write_binding(lines, &format!("{pre}{n}"), &binding(&profile, n, n));
         }
     }
-    save(&path, &lines, crlf)
+    Ok(())
+    })
 }
 
 // --- Moving around NX2 Launcher ---
@@ -421,8 +415,7 @@ pub const NAV: [&str; 10] = ["button_dup", "button_ddown", "button_dleft", "butt
 
 /// NX2 Launcher's own controls, kept with its settings: the emulators never see them. None goes back to player 1's.
 pub fn set_nav(controls: &Value) -> Result<()> {
-    let mut s = crate::core::load_settings();
-    s.nav_controls = match controls.as_object() {
+    let nav = match controls.as_object() {
         None => None,
         Some(m) => {
             let mut out = std::collections::BTreeMap::new();
@@ -434,15 +427,21 @@ pub fn set_nav(controls: &Value) -> Result<()> {
             Some(out)
         }
     };
-    crate::core::save_settings(&s)
+    crate::core::update_settings(|s| { s.nav_controls = nav; Ok(()) })
 }
 
 /// NX2 Launcher's own controls filled from a controller, as choosing it fills a player's.
-pub fn nav_device(device: &Value) -> Result<()> {
+/// The controls a controller gets when it is chosen. NX2 Launcher moves with them when the controller of its
+/// own controls is not plugged in.
+pub fn defaults(device: &Value) -> Result<Value> {
     let guid = device["guid"].as_str().ok_or_else(|| anyhow!("Manette inconnue."))?.to_string();
     let port = device["port"].as_u64().unwrap_or(0) as usize;
     let guid2 = device["guid2"].as_str().map(str::to_string);
-    let mapping = sdl::call(options(), move |s| s.defaults(&guid, port, guid2.as_deref()))??;
+    sdl::call(options, move |s| s.defaults(&guid, port, guid2.as_deref()))?
+}
+
+pub fn nav_device(device: &Value) -> Result<()> {
+    let mapping = defaults(device)?;
     let controls: serde_json::Map<String, Value> = NAV.iter().map(|n| {
         let group = if *n == "lstick" { "sticks" } else { "buttons" };
         (n.to_string(), json!(mapping[group][*n].as_str().unwrap_or("[empty]")))
@@ -453,24 +452,24 @@ pub fn nav_device(device: &Value) -> Result<()> {
 // --- Controllers ---
 
 pub fn devices() -> Result<Value> {
-    sdl::call(options(), |s| s.devices())
+    sdl::call(options, |s| s.devices())
 }
 
 pub fn states() -> Result<Value> {
-    sdl::call(options(), |s| s.states())
+    sdl::call(options, |s| s.states())
 }
 
 pub fn capture_begin(kind: &str, only: Option<(String, usize)>) -> Result<()> {
     let kind = match kind { "stick" => sdl::Kind::Stick, "motion" => sdl::Kind::Motion, _ => sdl::Kind::Button };
-    sdl::call(options(), move |s| s.begin(kind, only))
+    sdl::call(options, move |s| s.begin(kind, only))
 }
 
 pub fn capture_poll() -> Result<Value> {
-    Ok(json!(sdl::call(options(), |s| s.poll())?))
+    Ok(json!(sdl::call(options, |s| s.poll())?))
 }
 
 pub fn capture_stop() -> Result<()> {
-    sdl::call(options(), |s| s.stop())
+    sdl::call(options, |s| s.stop())
 }
 
 /// The family of a controller: its id without the version it reports, which differs from one
@@ -508,16 +507,14 @@ fn follow(lines: &mut [String], plugged: &[(String, usize)]) -> usize {
 /// Before a game: controls made with a controller that is not plugged in now move to the one of
 /// the same model that is, so that a controller swapped for its twin keeps working.
 pub fn follow_plugged() -> Result<usize> {
-    let path = common_path();
-    let (mut lines, crlf) = load(&path);
+    let (lines, _) = load(&common_path());
     if !lines.iter().any(|l| l.contains("engine:sdl")) { return Ok(0); }
-    let plugged = sdl::call(options(), |s| s.plugged())?;
+    let plugged = sdl::call(options, |s| s.plugged())?;
     sdl::stop();
-    let n = follow(&mut lines, &plugged);
-    if n > 0 {
-        save(&path, &lines, crlf)?;
-        crate::log::info(&format!("controls moved to the plugged-in controller: {n}"));
-    }
+    // Counted on a copy first: the file is written only when something moves.
+    if follow(&mut lines.clone(), &plugged) == 0 { return Ok(0); }
+    let n = crate::config::edit_common(|lines| Ok(follow(lines, &plugged)))?;
+    crate::log::info(&format!("controls moved to the plugged-in controller: {n}"));
     Ok(n)
 }
 

@@ -29,42 +29,60 @@ fn path_variants(path: &str, hidden: Option<&str>) -> Vec<String> {
     out
 }
 
+type Lazy = std::sync::LazyLock<Regex>;
+fn re(r: &str) -> Regex { Regex::new(r).unwrap() }
+
+/// What hides this PC's paths and names, built once for them: the journal hides them in every line it writes.
+struct Hider { key: String, paths: Vec<(Regex, &'static str)>, names: Vec<Regex> }
+static HIDER: std::sync::Mutex<Option<Hider>> = std::sync::Mutex::new(None);
+
 /// Removes paths, names, addresses and secrets from a text.
 pub fn sanitize(text: &str) -> String {
-    let mut out = text.to_string();
-    let exe_dir = exe_dir();
-    let mut known: Vec<(String, &str)> = vec![
+    static OTHER_WIN: Lazy = Lazy::new(|| re(r"(?i)([a-z]:[\\/]users[\\/])[^\\/\s]+"));
+    static OTHER_UNIX: Lazy = Lazy::new(|| re(r"(/(?:home|Users)/)[^/\s]+"));
+    static EMAIL: Lazy = Lazy::new(|| re(r"[\w.+-]+@[\w-]+\.[\w.-]+"));
+    static IP: Lazy = Lazy::new(|| re(r"(driver\s+)?\b(?:\d{1,3}\.){3}\d{1,5}\b"));
+    static SECRET: Lazy = Lazy::new(|| re(r"(?im)^.*(_key\b|prod\.keys\s*=|title\.keys\s*=|\btoken\b|\bsecret\b|\bpassword\b|refresh_token|client_secret|username=|nickname=).*$"));
+    let mut known: Vec<(String, &'static str)> = vec![
         (data_path().to_string_lossy().into_owned(), "<Data>"),
         (root().to_string_lossy().into_owned(), "<Files>"),
-        (exe_dir.to_string_lossy().into_owned(), "<App>"),
+        (exe_dir().to_string_lossy().into_owned(), "<App>"),
         (home().to_string_lossy().into_owned(), "<Home>"),
     ];
     known.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
     let hidden = emulator_hidden_name();
-    for (path, label) in &known {
-        if path.len() < 4 { continue; }
-        for variant in path_variants(path, hidden.as_deref()) {
-            // Only a whole folder name: C:\Users\S must not swallow the start of C:\Users\Sam.
-            let re = Regex::new(&format!(r"(?i){}(\W|$)", regex::escape(&variant))).unwrap();
-            out = re.replace_all(&out, |c: &regex::Captures| format!("{label}{}", &c[1])).into_owned();
-        }
-    }
-    // Any other user folder, on any drive.
-    out = Regex::new(r"(?i)([a-z]:[\\/]users[\\/])[^\\/\s]+").unwrap().replace_all(&out, "${1}<user>").into_owned();
-    out = Regex::new(r"(/(?:home|Users)/)[^/\s]+").unwrap().replace_all(&out, "${1}<user>").into_owned();
-    for var in ["USERNAME", "USER", "COMPUTERNAME", "HOSTNAME", "LOGNAME"] {
-        if let Ok(v) = std::env::var(var) {
-            if v.len() >= 3 {
-                let re = Regex::new(&format!(r"(?i)\b{}\b", regex::escape(&v))).unwrap();
-                out = re.replace_all(&out, "<name>").into_owned();
+    let key = format!("{known:?}{hidden:?}");
+    let mut out = text.to_string();
+    {
+        let mut h = HIDER.lock().unwrap_or_else(|e| e.into_inner());
+        if h.as_ref().map(|h| &h.key) != Some(&key) {
+            let mut paths = vec![];
+            for (path, label) in &known {
+                if path.len() < 4 { continue; }
+                for variant in path_variants(path, hidden.as_deref()) {
+                    // Only a whole folder name: C:\Users\S must not swallow the start of C:\Users\Sam.
+                    paths.push((re(&format!(r"(?i){}(\W|$)", regex::escape(&variant))), *label));
+                }
             }
+            let names = ["USERNAME", "USER", "COMPUTERNAME", "HOSTNAME", "LOGNAME"].iter()
+                .filter_map(|v| std::env::var(v).ok()).filter(|v| v.len() >= 3)
+                .map(|v| re(&format!(r"(?i)\b{}\b", regex::escape(&v)))).collect();
+            *h = Some(Hider { key, paths, names });
         }
+        let h = h.as_ref().expect("built just above");
+        for (r, label) in &h.paths {
+            out = r.replace_all(&out, |c: &regex::Captures| format!("{label}{}", &c[1])).into_owned();
+        }
+        // Any other user folder, on any drive.
+        out = OTHER_WIN.replace_all(&out, "${1}<user>").into_owned();
+        out = OTHER_UNIX.replace_all(&out, "${1}<user>").into_owned();
+        for r in &h.names { out = r.replace_all(&out, "<name>").into_owned(); }
     }
-    out = Regex::new(r"[\w.+-]+@[\w-]+\.[\w.-]+").unwrap().replace_all(&out, "<email>").into_owned();
+    out = EMAIL.replace_all(&out, "<email>").into_owned();
     // A driver version looks like an address, and is needed to debug.
-    out = Regex::new(r"(driver\s+)?\b(?:\d{1,3}\.){3}\d{1,5}\b").unwrap().replace_all(&out, |c: &regex::Captures| if c.get(1).is_some() { c[0].to_string() } else { "<ip>".to_string() }).into_owned();
+    out = IP.replace_all(&out, |c: &regex::Captures| if c.get(1).is_some() { c[0].to_string() } else { "<ip>".to_string() }).into_owned();
     // Lines that could carry a key or a token never stay.
-    out = Regex::new(r"(?im)^.*(_key\b|prod\.keys\s*=|title\.keys\s*=|\btoken\b|\bsecret\b|\bpassword\b|refresh_token|client_secret|username=|nickname=).*$").unwrap().replace_all(&out, "<line removed>").into_owned();
+    out = SECRET.replace_all(&out, "<line removed>").into_owned();
     out
 }
 

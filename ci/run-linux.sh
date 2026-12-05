@@ -74,7 +74,7 @@ grep -q 'BCF5E512' "$WORK/rep.json" && echo "ok   report keeps data" || { echo "
 
 # Language
 FORKBAY_LANG=en_US.UTF-8 "$BIN" --cli install_keys "{\"path\":\"$WORK/r.json\"}" "$WORK/en.json"
-grep -q "Choose your prod.keys" "$WORK/en.json" && echo "ok   english messages" || { echo "FAIL english: $(cat "$WORK/en.json")"; FAIL=1; }
+grep -q "Choose the prod.keys" "$WORK/en.json" && echo "ok   english messages" || { echo "FAIL english: $(cat "$WORK/en.json")"; FAIL=1; }
 # Game folders, images, Steam mode and first start
 mkdir -p "$WORK/games/Sub"; echo x > "$WORK/games/Sub/Other Game [0400000000000001].nsp"
 "$BIN" --cli game_dir_add "{\"path\":\"$WORK/games\"}" "$WORK/o.json"; grep -q '"ok":true' "$WORK/o.json" && echo "ok   games folder added" || { echo "FAIL games folder: $(cat "$WORK/o.json")"; FAIL=1; }

@@ -2,7 +2,6 @@
 use crate::cloud;
 use crate::core::*;
 use crate::files::*;
-use crate::setup::*;
 use anyhow::{bail, Result};
 use regex::Regex;
 use serde_json::{json, Value};
@@ -97,20 +96,17 @@ pub fn list() -> Value {
 }
 
 pub fn set(enabled: Option<bool>, keep: Option<u64>) -> Result<()> {
-    let mut s = load_settings();
-    if let Some(e) = enabled {
-        s.auto_backup = e;
-    }
-    if let Some(k) = keep {
-        s.backup_keep = k.clamp(1, 100) as u32;
-    }
-    save_settings(&s)
+    update_settings(|s| {
+        if let Some(e) = enabled { s.auto_backup = e; }
+        if let Some(k) = keep { s.backup_keep = k.clamp(1, 100) as u32; }
+        Ok(())
+    })
 }
 
 /// Puts a copy back. The current state is copied first, and comes back if anything fails.
 pub fn restore(name: &str) -> Result<String> {
     if crate::emu::any_running() {
-        bail!("Ferme les émulateurs avant de restaurer.");
+        bail!("Fermer les émulateurs avant de restaurer.");
     }
     let from = dir().join(name);
     if !Regex::new(r"^(save|auto)-\d+$").unwrap().is_match(name) || !from.is_dir() {
@@ -118,17 +114,10 @@ pub fn restore(name: &str) -> Result<String> {
     }
     let data = data_path();
     let safety = new_copy()?;
-    let attempt = (|| -> Result<()> {
+    cloud::replace_synced(&data, &safety, || {
         cloud::clear_synced(&data)?;
-        copy_tree(&from, &data, true)?;
-        set_config_paths(&data)
-    })();
-    if let Err(e) = attempt {
-        let _ = cloud::clear_synced(&data);
-        copy_tree(&safety, &data, true)?;
-        set_config_paths(&data)?;
-        return Err(e);
-    }
+        copy_tree(&from, &data, true).map(|_| ())
+    })?;
     rotate(load_settings().backup_keep);
     Ok("Copie restaurée. L'état précédent est gardé dans Save Backups.".to_string())
 }

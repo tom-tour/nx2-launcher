@@ -93,7 +93,7 @@ pub fn send(result: &str) -> Result<String> {
     fs::write(votes_file(), Value::Object(all).to_string())?;
     let _ = fs::remove_file(ask_file());
     crate::log::info("vote sent");
-    Ok("Merci ! Ton vote compte dans NX2 Compat à la prochaine mise à jour (toutes les 2 heures).".into())
+    Ok("Merci ! Le vote compte dans NX2 Compat à la prochaine mise à jour (toutes les 2 heures).".into())
 }
 
 /// Every vote of this install is deleted from NX2 Compat, and the id is drawn again next time.

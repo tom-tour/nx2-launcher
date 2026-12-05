@@ -35,6 +35,13 @@ pub fn cover_uri(file: &str) -> Option<String> {
     image_uri(file, "grid")
 }
 
+/// What tells a cover apart from the one the page already has: the page asks for the image only when this changes.
+pub fn cover_stamp(file: &str) -> Option<String> {
+    let m = fs::metadata(find_art(file, "grid")?).ok()?;
+    let t = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis();
+    Some(format!("{t}-{}", m.len()))
+}
+
 fn image_uri(file: &str, kind: &str) -> Option<String> {
     let p = find_art(file, kind)?;
     let bytes = fs::read(&p).ok()?;
@@ -205,10 +212,11 @@ pub fn source_list(s: &Settings) -> Value {
 }
 
 pub fn set_enabled(name: &str, on: bool) -> Result<()> {
-    let mut s = load_settings();
-    s.art_disabled.retain(|n| n != name);
-    if !on { s.art_disabled.push(name.to_string()); }
-    save_settings(&s)
+    update_settings(|s| {
+        s.art_disabled.retain(|n| n != name);
+        if !on { s.art_disabled.push(name.to_string()); }
+        Ok(())
+    })
 }
 
 /// Copies a source file chosen by the user into the sources folder, once it reads correctly.
@@ -227,7 +235,7 @@ pub fn add_source(path: &Path) -> Result<String> {
 /// Checks a SteamGridDB key with one search.
 pub fn test_key(key: &str) -> Result<String> {
     let key = if key.trim().is_empty() { unprotect(&load_settings().steam_grid_key) } else { key.trim().to_string() };
-    if key.is_empty() { bail!("Colle d'abord ta clé SteamGridDB."); }
+    if key.is_empty() { bail!("Coller d'abord la clé SteamGridDB."); }
     match crate::net::get_json("https://www.steamgriddb.com/api/v2/search/autocomplete/zelda", Some(&key)) {
         Ok(v) if v["success"].as_bool() == Some(true) => Ok("La clé fonctionne.".to_string()),
         Ok(_) => bail!("SteamGridDB refuse cette clé."),
@@ -283,18 +291,15 @@ fn from_source(src: &Source, file: &str, c: &Choice, done: &mut Vec<String>) -> 
 /// Downloads the chosen images. An image already present stays unless replacing was chosen.
 /// Sources are tried in order: the first one to have an image provides it.
 pub fn fetch(c: Choice) -> Result<String> {
-    let mut s = load_settings();
+    let s = load_settings();
     let usable = offered(&s);
     let key = if usable.iter().any(|n| n == STEAMGRID) { unprotect(&s.steam_grid_key) } else { String::new() };
     let (mut list, bad) = sources();
     list.retain(|x| usable.contains(&x.name));
-    if usable.is_empty() { bail!("Aucune source active : ajoute ta clé SteamGridDB ou une source, dans Sources d'images."); }
-    if c.kinds.is_empty() { bail!("Coche au moins un type d'image."); }
+    if usable.is_empty() { bail!("Aucune source active : ajouter une clé SteamGridDB ou une source, dans Sources d'images."); }
+    if c.kinds.is_empty() { bail!("Cocher au moins un type d'image."); }
     if c.source != "all" && !usable.contains(&c.source) { bail!("Cette source n'existe plus ou est désactivée."); }
-    s.art_kinds = c.kinds.clone();
-    s.art_source = c.source.clone();
-    s.art_replace = c.replace;
-    save_settings(&s)?;
+    update_settings(|s| { s.art_kinds = c.kinds.clone(); s.art_source = c.source.clone(); s.art_replace = c.replace; Ok(()) })?;
     let games: Vec<String> = rom_files().into_iter().filter(|f| c.file.is_empty() || *f == c.file).collect();
     if games.is_empty() { bail!("Jeu introuvable : {}", c.file); }
     let (mut got, mut missing, mut failed) = (0, vec![], 0);
@@ -323,7 +328,7 @@ pub fn update_steam_art(vdf: &Path) -> Result<usize> {
     let mut count = 0;
     for e in crate::steam::read_shortcuts(vdf)? {
         let Some(game) = crate::steam::managed_game(&e) else { continue };
-        let file = game.trim_start_matches("Roms/").trim_start_matches("Roms\\").to_string();
+        let file = crate::games::game_key_for(&game);
         let id = crate::steam::app_id(&e);
         for (kind, suffix) in [("grid", "p"), ("wide", ""), ("hero", "_hero"), ("logo", "_logo")] {
             let Some(art) = find_art(&file, kind) else { continue };

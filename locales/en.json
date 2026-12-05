@@ -2,23 +2,24 @@
  "name": "English",
  "ui": {
   "Signaler un bug": "Report a bug",
-  "Rien n'est envoyé sans ton accord : tu vois d'abord tout le texte, et c'est toi qui valides sur GitHub.": "Nothing is sent without your approval: you see the full text first, and you submit it yourself on GitHub.",
+  "Rien n'est envoyé sans accord : tout le texte est d'abord affiché, et l'envoi se valide à la main sur GitHub.": "Nothing is sent without approval: the full text is shown first, and it is submitted on GitHub by hand.",
   "Que s'est-il passé ?": "What happened?",
-  "Ce que tu attendais, et ce que tu as vu à la place.": "What you expected, and what you saw instead.",
+  "Ce qui était attendu, et ce qui s'est passé à la place.": "What was expected, and what happened instead.",
   "Comment reproduire le problème ?": "Steps to reproduce",
   "Inclure le journal de l'émulateur": "Include emulator log",
   "Préparer le rapport": "Prepare report",
   "Ce qui sera envoyé": "What will be sent",
-  "Chemins, noms, adresses et clés sont retirés automatiquement. Relis ce texte, tu peux le modifier. Il ne contient jamais de clés, de firmware ni de jeu.": "Paths, names, addresses and keys are removed automatically. Review this text and edit it if needed. It never contains keys, firmware or games.",
+  "Chemins, noms, adresses et clés sont retirés automatiquement. Relire ce texte, qui reste modifiable. Il ne contient jamais de clés, de firmware ni de jeu.": "Paths, names, addresses and keys are removed automatically. Review this text and edit it if needed. It never contains keys, firmware or games.",
   "Ouvrir le ticket sur GitHub": "Open issue on GitHub",
   "Copier": "Copy",
   "Ouvrir le fichier": "Open file",
-  "Il te faut un compte GitHub : ton pseudo sera visible sur le ticket.": "You need a GitHub account: your username will be visible on the issue.",
+  "Un compte GitHub est nécessaire : son pseudo sera visible sur le ticket.": "A GitHub account is needed: its username will be visible on the issue.",
   "Préparation du rapport...": "Preparing the report...",
-  "Rapport prêt : relis-le avant de l'envoyer.": "Report ready: read it before sending.",
-  "Rapport trop long pour être prérempli : ajoute le fichier bug-report.txt au ticket.": "Report too long to fit in the link: attach bug-report.txt to the issue.",
-  "Vérifie le ticket dans ton navigateur, puis valide-le.": "Check the issue in your browser, then submit it.",
+  "Rapport prêt : le relire avant de l'envoyer.": "Report ready: read it before sending.",
+  "Rapport trop long pour être prérempli : ajouter le fichier bug-report.txt au ticket.": "Report too long to fit in the link: attach bug-report.txt to the issue.",
+  "Vérifier le ticket dans le navigateur, puis le valider.": "Check the issue in the browser, then submit it.",
   "Rapport copié.": "Report copied.",
+  "Copie refusée par le système : le texte est sélectionné, Ctrl+C le copie.": "Copy refused by the system: the text is selected, Ctrl+C copies it.",
   "Prêt.": "Ready.",
   "Sombre": "Dark",
   "Clair": "Light",
@@ -27,11 +28,11 @@
   "Réglages": "Settings",
   "À propos": "About",
   "Manager": "Manager",
-  "Choisis l'émulateur de chaque jeu, puis lance-le. Le choix est retenu.": "Choose an emulator for each game, then launch the game. Your choice is remembered.",
+  "Choisir l'émulateur de chaque jeu, puis le lancer. Le choix est retenu.": "Choose an emulator for each game, then launch the game. The choice is remembered.",
   "Dossier des jeux": "Games folder",
   "Récupérer les jaquettes": "Download covers",
   "Jouer": "Play",
-  "Après une mise à jour, l'ancienne version reste dans Old Versions. Tes données ne changent pas.": "After an update, the previous version stays in Old Versions. Your data does not change.",
+  "Après une mise à jour, l'ancienne version reste dans Old Versions. Les données ne changent pas.": "After an update, the previous version stays in Old Versions. The data does not change.",
   "Actualiser": "Refresh",
   "Ajouter un émulateur": "Add an emulator",
   "Nom": "Name",
@@ -39,7 +40,7 @@
   "Filtre du fichier à télécharger (facultatif, expression régulière)": "Filter for the file to download (optional, regular expression)",
   "Ajouter depuis GitHub": "Add from GitHub",
   "Ajouter un programme local": "Add a local program",
-  "N'ajoute que des sources de confiance : un émulateur est un programme qui s'exécute sur ton PC.": "Only add sources you trust: an emulator is a program that runs on your PC.",
+  "N'ajouter que des sources de confiance : un émulateur est un programme qui s'exécute sur ce PC.": "Only add trusted sources: an emulator is a program that runs on this PC.",
   "Vérification des versions...": "Checking versions...",
   "Versions vérifiées.": "Versions checked.",
   "Copie locale": "Local copy",
@@ -54,25 +55,25 @@
   "Versions": "Releases",
   "Retirer": "Remove",
   "Vider le cache de shaders": "Clear shader cache",
-  "En cas d'écran noir ou de graphismes cassés après une mise à jour": "If you get a black screen or broken graphics after an update",
-  "Tes autres raccourcis ne changent pas. Après un déplacement du dossier de NX2 Launcher, clique simplement sur Enregistrer dans Steam.": "Your other shortcuts do not change. After moving the NX2 Launcher folder, simply click Apply to Steam.",
+  "En cas d'écran noir ou de graphismes cassés après une mise à jour": "In case of a black screen or broken graphics after an update",
+  "Les autres raccourcis ne changent pas. Après un déplacement du dossier de NX2 Launcher, il suffit de cliquer sur Enregistrer dans Steam.": "Other shortcuts do not change. After moving the NX2 Launcher folder, simply click Apply to Steam.",
   "Compte Steam": "Steam account",
   "Jeux dans Steam": "Games in Steam",
   "Enregistrer dans Steam": "Apply to Steam",
   "Steam introuvable sur ce PC.": "Steam not found on this PC.",
   "Aucun jeu.": "No games.",
-  "Steam sera fermé puis rouvert si nécessaire : quitte d'abord tout jeu Steam en cours. Les jaquettes récupérées sont aussi copiées.": "Steam will close and reopen if needed: quit any running Steam game first. Downloaded covers are copied too.",
+  "Steam sera fermé puis rouvert si nécessaire : quitter d'abord tout jeu Steam en cours. Les jaquettes récupérées sont aussi copiées.": "Steam will close and reopen if needed: quit any running Steam game first. Downloaded covers are copied too.",
   "Facultatif. Sauvegardes, profil et réglages seulement : les clés et le firmware ne sont jamais envoyés.": "Optional. Saves, profile and settings only: keys and firmware are never sent.",
   "Synchroniser avant et après chaque partie": "Sync before and after each play session",
-  "Si le cloud est plus récent, la version locale est remplacée automatiquement, avec une copie de secours. Si les deux ont changé, l'outil affiche les dates et te laisse choisir.": "If the cloud is newer, the local version is replaced automatically, after making a backup. If both changed, the tool shows the dates and lets you choose.",
+  "Si le cloud est plus récent, la version locale est remplacée automatiquement, avec une copie de secours. Si les deux ont changé, l'outil affiche les dates et laisse choisir.": "If the cloud is newer, the local version is replaced automatically, after making a backup. If both changed, the tool shows the dates and asks which one to keep.",
   "Dossier synchronisé": "Sync folder",
   "Le plus simple": "Easiest option",
   "Google Drive pour ordinateur, OneDrive, Dropbox ou un NAS. Aucune API à configurer.": "Google Drive for desktop, OneDrive, Dropbox or a NAS. No API needed.",
   "API Google Drive": "Google Drive API",
   "L'outil ne voit que les fichiers qu'il a créés.": "The tool only sees the files it created.",
-  "Sur console.cloud.google.com, crée un projet et active l'API Google Drive.": "On console.cloud.google.com, create a project and enable the Google Drive API.",
-  "Écran de consentement : type Externe, puis publie l'application (sinon la connexion expire après 7 jours).": "Consent screen: set the type to External, then publish the app (otherwise sign-in expires after 7 days).",
-  "Crée un client OAuth de type Application de bureau, puis colle son identifiant et son secret ici.": "Create an OAuth client of type Desktop app, then paste its ID and secret here.",
+  "Sur console.cloud.google.com, créer un projet et activer l'API Google Drive.": "On console.cloud.google.com, create a project and enable the Google Drive API.",
+  "Écran de consentement : type Externe, puis publier l'application (sinon la connexion expire après 7 jours).": "Consent screen: set the type to External, then publish the app (otherwise sign-in expires after 7 days).",
+  "Créer un client OAuth de type Application de bureau, puis coller son identifiant et son secret ici.": "Create an OAuth client of type Desktop app, then paste its ID and secret here.",
   "Identifiant client": "Client ID",
   "Secret client ": "Client secret ",
   "Enregistré": "Saved",
@@ -86,8 +87,8 @@
   "Dossier": "Folder",
   "Réglages du cloud enregistrés.": "Cloud settings saved.",
   "Synchronisation...": "Syncing...",
-  "Termine la connexion dans ton navigateur...": "Finish signing in in your browser...",
-  "L'emplacement de tes données et les options de l'outil.": "Where your data lives, and the tool's options.",
+  "Terminer la connexion dans le navigateur...": "Finish signing in in the browser...",
+  "L'emplacement des données et les options de l'outil.": "Where the data lives, and the tool's options.",
   "Langue": "Language",
   "Automatique (langue du système)": "Automatic (system language)",
   "Emplacement des données": "Data location",
@@ -111,7 +112,7 @@
   "NX2 Launcher, un logiciel libre.": "NX2 Launcher is free software.",
   "Version": "Version",
   "Mises à jour de l'outil": "Tool updates",
-  "Vérifie sur GitHub si une nouvelle version existe.": "Checks GitHub for a new version.",
+  "Recherche d'une nouvelle version sur GitHub.": "Checks GitHub for a new version.",
   "Vérifier": "Check",
   "Installer la mise à jour": "Install update",
   "Vérifier au démarrage": "Check at startup",
@@ -119,7 +120,7 @@
   "Mis à jour en dehors de NX2 Launcher : la version précédente n'a pas été gardée.": "Updated outside NX2 Launcher: the previous version was not kept.",
   "Choisir une version": "Choose a version",
   "Recherche des versions...": "Looking for versions...",
-  "Une version plus récente peut moins bien faire tourner un jeu. La version actuelle reste dans Old Versions, et une copie de tes sauvegardes est faite avant.": "A newer version can run a game worse. The current version stays in Old Versions, and your saves are copied first.",
+  "Une version plus récente peut moins bien faire tourner un jeu. La version actuelle reste dans Old Versions, et une copie des sauvegardes est faite avant.": "A newer version can run a game worse. The current version stays in Old Versions, and the saves are copied first.",
   "Versions en ligne non disponibles.": "Online versions not available.",
   "Déjà sur le disque": "Already on disk",
   "Installée": "Installed",
@@ -128,93 +129,93 @@
   "Page GitHub": "GitHub page",
   "Soutenir sur Ko-fi": "Support on Ko-fi",
   "Licence": "License",
-  "GPL-3.0-or-later. Tu peux utiliser, étudier, modifier et partager ce logiciel selon ses termes. Il est fourni sans aucune garantie.": "GPL-3.0-or-later. You may use, study, change and share this software under its terms. It comes with no warranty.",
+  "GPL-3.0-or-later. Ce logiciel peut être utilisé, étudié, modifié et partagé selon ses termes. Il est fourni sans aucune garantie.": "GPL-3.0-or-later. This software may be used, studied, changed and shared under its terms. It comes with no warranty.",
   "Lire la licence": "View license",
   "Aucune version publiée pour l'instant.": "No release published yet.",
   "Préparation de la mise à jour...": "Preparing the update...",
   "Bienvenue": "Welcome",
-  "Quelques minutes pour tout préparer. Tout reste modifiable ensuite.": "It only takes a few minutes to get everything ready. You can change it all later.",
+  "Quelques minutes pour tout préparer. Tout reste modifiable ensuite.": "It only takes a few minutes to get everything ready. Everything can be changed later.",
   "Voici les prochaines étapes :": "Next steps:",
-  "importer ce qui existe déjà sur ce PC, si tu le souhaites ;": "import anything already on this PC, if you wish",
-  "vérifier tes clés et ton firmware ;": "check your keys and firmware",
-  "choisir où ranger tes données ;": "choose where your data goes",
-  "installer un émulateur et trouver tes jeux ;": "install an emulator and find your games",
-  "choisir tes options : jaquettes et cloud.": "choose your options: covers and cloud.",
-  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de ta propre console.": "This tool provides no keys, firmware or games: they must come from your own console.",
+  "importer ce qui existe déjà sur ce PC, si besoin ;": "import anything already on this PC, if needed",
+  "vérifier les clés et le firmware ;": "check the keys and firmware",
+  "choisir où ranger les données ;": "choose where the data goes",
+  "installer un émulateur et trouver les jeux ;": "install an emulator and find the games",
+  "choisir les options : jaquettes et cloud.": "choose the options: covers and cloud.",
+  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de la console du joueur.": "This tool provides no keys, firmware or games: they must come from the player's own console.",
   "Commencer": "Start",
   "Continuer": "Continue",
   "Retour": "Back",
   "Terminer": "Finish",
   "Tout est prêt. Bonne partie !": "All set. Have fun!",
   "Importer ce qui existe déjà": "Import existing data",
-  "Coche ce que tu veux importer. Le dossier d'origine n'est jamais modifié et les fichiers déjà présents ne sont pas écrasés.": "Select what you want to import. The original folder is never changed and existing files are not overwritten.",
+  "Cocher ce qu'il faut importer. Le dossier d'origine n'est jamais modifié et les fichiers déjà présents ne sont pas écrasés.": "Select what to import. The original folder is never changed and existing files are not overwritten.",
   "Recherche...": "Searching...",
   "Choisir un autre dossier": "Choose another folder",
   "Rien trouvé automatiquement sur ce PC.": "Nothing found automatically on this PC.",
   "Importer la sélection": "Import selected",
-  "Coche au moins une catégorie.": "Select at least one category.",
+  "Cocher au moins une catégorie.": "Select at least one category.",
   "Import en cours...": "Importing...",
   "Clés et firmware": "Keys and firmware",
-  "Les émulateurs en ont besoin pour lancer tes jeux.": "Emulators need them to run your games.",
+  "Les émulateurs en ont besoin pour lancer les jeux.": "Emulators need them to run games.",
   "Clés": "Keys",
   "Installées": "Installed",
   "Manquantes": "Missing",
   "Firmware": "Firmware",
   "Manquant": "Missing",
-  "Il faut ton fichier ": "You need your ",
+  "Il faut le fichier ": "Required: the ",
   "prod.keys": "prod.keys",
-  ", issu de ta propre console. Un fichier title.keys placé à côté sera copié aussi.": " file, dumped from your own console. A title.keys file next to it is copied too.",
+  ", issu de la console du joueur. Un fichier title.keys placé à côté sera copié aussi.": " file, dumped from the player's own console. A title.keys file next to it is copied too.",
   "Installer ce fichier": "Install this file",
   "Choisir mon prod.keys": "Choose prod.keys",
-  "Il faut le firmware de ta console : une archive .zip ou un dossier contenant des fichiers .nca.": "You need your console's firmware: a .zip archive or a folder containing .nca files.",
+  "Il faut le firmware de la console : une archive .zip ou un dossier contenant des fichiers .nca.": "The console's firmware is needed: a .zip archive or a folder containing .nca files.",
   "Installer ce firmware": "Install this firmware",
   "Choisir un .zip": "Choose a .zip",
   "Choisir un dossier": "Choose a folder",
-  "Tu peux continuer sans, mais aucun jeu ne démarrera tant que les clés et le firmware ne seront pas installés.": "You can continue without them, but no game will start until the keys and firmware are installed.",
+  "Il est possible de continuer sans, mais aucun jeu ne démarrera tant que les clés et le firmware ne seront pas installés.": "It is possible to continue without them, but no game will start until the keys and firmware are installed.",
   "Installation des clés...": "Installing the keys...",
   "Installation du firmware...": "Installing the firmware...",
-  "Où ranger tes données ?": "Where should your data go?",
+  "Où ranger les données ?": "Where should the data go?",
   "Portable": "Handheld",
   "À côté de l'outil, rien sur le disque système. Idéal sur un disque externe.": "Next to the tool, nothing on the system drive. Ideal for an external drive.",
   "Installé": "Installed",
-  "Sur ce PC, dans le dossier de ton compte.": "On this PC, in your account folder.",
+  "Sur ce PC, dans le dossier du compte utilisateur.": "On this PC, in the user account folder.",
   "Émulateur": "Emulator",
-  "Tu peux en installer d'autres plus tard.": "You can install others later.",
+  "D'autres peuvent être installés plus tard.": "Others can be installed later.",
   "Aucun émulateur installé": "No emulator installed",
   "Fritchii est le plus polyvalent sous Windows, à essayer en premier.": "Fritchii is the most versatile on Windows: try it first.",
   "Installer Fritchii": "Install Fritchii",
-  "Tes jeux": "Your games",
+  "Les jeux": "Games",
   "Ouvrir le dossier": "Open folder",
   "Options": "Options",
-  "Dernière étape. Ces deux options sont facultatives et restent disponibles plus tard.": "Last step. Both of these are optional, and you can set them up later.",
+  "Dernière étape. Ces deux options sont facultatives et restent disponibles plus tard.": "Last step. Both of these are optional and stay available later.",
   "Cloud": "Cloud",
-  "Retrouve tes sauvegardes sur un autre PC. À configurer quand tu veux, depuis la page Cloud.": "Keep your saves in sync across PCs. Set it up whenever you like, from the Cloud page.",
+  "Retrouver les sauvegardes sur un autre PC. À configurer à tout moment, depuis la page Cloud.": "Keep saves in sync across PCs. Can be set up at any time, from the Cloud page.",
   "Configurer le cloud": "Set up the cloud",
   "Dossier de synchronisation": "Sync folder",
   "Dossier des données": "Data folder",
   "Programme de l'émulateur": "Emulator program",
-  "Ton fichier prod.keys": "Your prod.keys file",
+  "Le fichier prod.keys": "The prod.keys file",
   "Archive": "Archive",
-  "Donne d'abord un nom à cet émulateur.": "Give this emulator a name first.",
+  "Donner d'abord un nom à cet émulateur.": "Give this emulator a name first.",
   "Vérification du dépôt...": "Checking the repository...",
   "Copie...": "Copying...",
   "Lancement...": "Launching...",
   "Enregistrement dans Steam...": "Applying to Steam...",
-  "Choisis un dossier.": "Choose a folder.",
-  "L'installation guidée t'aide à tout préparer.": "The guided setup helps you get everything ready.",
+  "Choisir un dossier.": "Choose a folder.",
+  "L'installation guidée aide à tout préparer.": "The guided setup helps get everything ready.",
   "Installation guidée": "Guided setup",
   "Reprendre les étapes d'installation et d'import.": "Go through the setup and import steps again.",
-  "Pour ajouter une langue, dépose un fichier dans Manager/locales. Le mode d'emploi est dans le dossier locales du projet.": "To add a language, drop a file in Manager/locales. The instructions are in the project's locales folder.",
+  "Pour ajouter une langue, déposer un fichier dans Manager/locales. Le mode d'emploi est dans le dossier locales du projet.": "To add a language, drop a file in Manager/locales. The instructions are in the project's locales folder.",
   "Jaquettes (facultatives)": "Covers (optional)",
   "Récupérer": "Download",
   "Je confirme que mes clés, mon firmware et mes jeux viennent de ma propre console, et que j'utilise cet outil sous ma responsabilité.": "I confirm that my keys, firmware and games come from my own console, and that I use this tool at my own risk.",
   "Cet outil ne fournit aucun de ces fichiers. Il n'est lié à aucun fabricant de consoles et il est fourni sans garantie.": "This tool provides none of these files. It is not affiliated with any console maker and comes with no warranty.",
   "Pour les bugs de l'outil uniquement": "For bugs in the tool only",
-  "Installation, import, mises à jour, Steam, cloud, fenêtre. Un plantage ou un problème d'image dans un jeu vient de l'émulateur : consulte son projet, depuis le bouton Versions de la page Émulateurs.": "Setup, import, updates, Steam, cloud, the window. A crash or a graphics problem in a game is caused by the emulator: check its project, using the Releases button on the Emulators page.",
+  "Installation, import, mises à jour, Steam, cloud, fenêtre. Un plantage ou un problème d'image dans un jeu vient de l'émulateur : consulter son projet, depuis le bouton Versions de la page Émulateurs.": "Setup, import, updates, Steam, cloud, the window. A crash or a graphics problem in a game is caused by the emulator: check its project, using the Releases button on the Emulators page.",
   "Utile si l'outil n'arrive pas à lancer un émulateur. Les 200 dernières lignes, anonymisées.": "Useful if the tool cannot start an emulator. The last 200 lines, with personal details removed.",
   "Remerciements": "Thanks",
   "Licences des bibliothèques": "Library licenses",
-  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de ta propre console. Il n'est lié à aucun fabricant de consoles.": "This tool provides no keys, firmware or games: they must come from your own console. It is not affiliated with any console maker.",
+  "Cet outil ne fournit ni clés, ni firmware, ni jeux : ils doivent venir de la console du joueur. Il n'est lié à aucun fabricant de consoles.": "This tool provides no keys, firmware or games: they must come from the player's own console. It is not affiliated with any console maker.",
   "Utiliser": "Use",
   "Ajouter": "Add",
   "Émulateur changé pour ce jeu.": "Emulator changed for this game.",
@@ -250,16 +251,16 @@
   "Thème importé.": "Theme imported.",
   "Notes de version": "Release notes",
   "Aucune note pour cette version.": "No notes for this version.",
-  "L'ancienne version reste dans Old Versions, et une copie de tes sauvegardes est faite avant.": "The previous version stays in Old Versions, and your saves are copied first.",
+  "L'ancienne version reste dans Old Versions, et une copie des sauvegardes est faite avant.": "The previous version stays in Old Versions, and the saves are copied first.",
   "Installer cette version": "Install this version",
   "Annuler": "Cancel",
   "Revenir en arrière": "Roll back",
   "Revenir à une ancienne version": "Go back to an older version",
-  "La version actuelle reste dans Old Versions, et une copie de tes sauvegardes est faite avant.": "The current version stays in Old Versions, and your saves are copied first.",
+  "La version actuelle reste dans Old Versions, et une copie des sauvegardes est faite avant.": "The current version stays in Old Versions, and the saves are copied first.",
   "Rétablir": "Restore",
   "Changement de version...": "Changing version...",
   "Copies automatiques": "Automatic copies",
-  "Avant de jouer et avant de changer de version d'un émulateur, l'outil copie tes sauvegardes, ton profil et tes réglages dans Save Backups, si quelque chose a changé. Les clés et le firmware ne sont pas copiés.": "Before you play and before an emulator changes version, the tool copies your saves, profile and settings to Save Backups if anything changed. Keys and firmware are not copied.",
+  "Avant de jouer et avant de changer de version d'un émulateur, l'outil copie les sauvegardes, le profil et les réglages dans Save Backups, si quelque chose a changé. Les clés et le firmware ne sont pas copiés.": "Before playing and before an emulator changes version, the tool copies the saves, profile and settings to Save Backups if anything changed. Keys and firmware are not copied.",
   "Faire ces copies automatiquement": "Make these copies automatically",
   "Copies à garder": "Copies to keep",
   "Copier maintenant": "Copy now",
@@ -274,15 +275,15 @@
   "Bannière": "Banner",
   "Logo": "Logo",
   "Icône": "Icon",
-  "Choisis une image": "Choose an image",
+  "Choisir une image": "Choose an image",
   "Image enregistrée.": "Image saved.",
-  "Dépose l'image sur un jeu, dans la page Jeux.": "Drop the image on a game, on the Games page.",
+  "Déposer l'image sur un jeu, dans la page Jeux.": "Drop the image on a game, on the Games page.",
   "Ce fichier n'est pas une image PNG, JPEG, WebP ou ICO.": "This file is not a PNG, JPEG, WebP or ICO image.",
-  "Aucun jeu pour l'instant : ajoute le dossier où ils se trouvent depuis la page Réglages, ou place-les dans le dossier des jeux de NX2 Launcher.": "No games yet: add the folder they are in from the Settings page, or put them in NX2 Launcher's games folder.",
+  "Aucun jeu pour l'instant : ajouter le dossier où ils se trouvent depuis la page Réglages, ou les placer dans le dossier des jeux de NX2 Launcher.": "No games yet: add the folder they are in from the Settings page, or put them in NX2 Launcher's games folder.",
   "Ajouter un dossier de jeux": "Add a games folder",
   "Ouvrir le dossier des jeux de NX2 Launcher": "Open NX2 Launcher's games folder",
-  "Dossier où se trouvent tes jeux": "Folder your games are in",
-  "Dossier retiré de la liste. Tes jeux n'ont pas bougé.": "Folder removed from the list. Your games have not moved.",
+  "Dossier où se trouvent les jeux": "Folder the games are in",
+  "Dossier retiré de la liste. Les jeux n'ont pas bougé.": "Folder removed from the list. The games have not moved.",
   "Lancer les jeux en plein écran": "Launch games in full screen",
   "Pour les émulateurs de la liste fournie, aussi depuis Steam. Échap en sort par défaut.": "For the emulators in the built-in list, including from Steam. Esc leaves it by default.",
   "Dossiers de jeux": "Games folders",
@@ -290,17 +291,17 @@
   "Sources d'images": "Image sources",
   "Comment ajouter une source": "How to add a source",
   "Sources d'images :": "Image sources:",
-  "Tu choisis ce que tu ajoutes, et c'est à toi de respecter les conditions de ces sites.": "You choose what you add, and you are responsible for following those sites' terms.",
+  "Ce qui est ajouté reste un choix personnel, et les conditions de ces sites doivent être respectées.": "What gets added is a personal choice, and those sites' terms must be followed.",
   "Un raccourci vers l'outil dans Steam. En plein écran dans Big Picture et en mode Jeu, en fenêtre sinon. F11 passe de l'un à l'autre.": "A shortcut to the tool in Steam. Full screen in Big Picture and Gaming Mode, a window otherwise. F11 switches between them.",
-  "Indique le dossier où se trouvent déjà tes jeux : rien n'est déplacé ni copié. Tu peux aussi placer tes fichiers .nup, .nsp ou .xci dans le dossier des jeux de NX2 Launcher.": "Choose the folder your games are already in: nothing is moved or copied. You can also put your .nup, .nsp or .xci files in NX2 Launcher's games folder.",
-  "Avec une clé gratuite SteamGridDB (Preferences, puis API sur leur site), l'outil récupère les images de tes jeux. Sinon, ajoute les tiennes depuis la page Jeux, avec le bouton Images.": "With a free SteamGridDB key (Preferences, then API on their site), the tool downloads images for your games. Otherwise, add your own from the Games page, with the Images button.",
+  "Indiquer le dossier où se trouvent déjà les jeux : rien n'est déplacé ni copié. Les fichiers .nup, .nsp ou .xci peuvent aussi être placés dans le dossier des jeux de NX2 Launcher.": "Choose the folder the games are already in: nothing is moved or copied. .nup, .nsp or .xci files can also be put in NX2 Launcher's games folder.",
+  "Avec une clé gratuite SteamGridDB (Preferences, puis API sur leur site), l'outil récupère les images des jeux. Sinon, en ajouter depuis la page Jeux, avec le bouton Images.": "With a free SteamGridDB key (Preferences, then API on their site), the tool downloads images for the games. Otherwise, add custom ones from the Games page, with the Images button.",
   "Où installer NX2 Launcher ?": "Where should NX2 Launcher go?",
-  "Il garde ses émulateurs et ses données dans un dossier Files, à côté de lui. Choisis un endroit où il peut rester.": "It keeps its emulators and data in a Files folder next to itself. Choose a place where it can stay.",
+  "Il garde ses émulateurs et ses données dans un dossier Files, à côté de lui. Choisir un endroit où il peut rester.": "It keeps its emulators and data in a Files folder next to itself. Choose a place where it can stay.",
   "Ici": "Here",
   "Attention : ce dossier sert plutôt aux fichiers temporaires, et il est souvent vidé.": "Careful: this folder is usually for temporary files, and it often gets emptied.",
-  "Idéal sur un disque externe, ou si tu as déjà choisi ce dossier.": "Ideal on an external drive, or if you already chose this folder.",
+  "Idéal sur un disque externe, ou si ce dossier a déjà été choisi.": "Ideal on an external drive, or if this folder was already chosen.",
   "À l'endroit conseillé": "In the recommended place",
-  "Dans ton compte, sans droits d'administrateur, sur le disque système.": "In your account, without administrator rights, on the system drive.",
+  "Dans le compte utilisateur, sans droits d'administrateur, sur le disque système.": "In the user account, without administrator rights, on the system drive.",
   "Dans un autre dossier": "In another folder",
   "Par exemple sur un disque avec plus de place. Un sous-dossier NX2 Launcher y sera créé.": "For example on a drive with more room. A NX2 Launcher subfolder will be created there.",
   "Raccourci dans le menu Démarrer": "Start menu shortcut",
@@ -319,26 +320,26 @@
   "Le grand fond de la page du jeu dans Steam": "The large background on the game's Steam page",
   "Le logo posé sur ce fond dans Steam": "The logo shown over that background in Steam",
   "La petite icône du jeu dans Steam": "The game's small icon in Steam",
-  "Choisis une image ou glisse-la sur la bonne case. Le nom du fichier n'a pas d'importance.": "Choose an image or drag it onto the right box. The file name does not matter.",
+  "Choisir une image ou la glisser sur la bonne case. Le nom du fichier n'a pas d'importance.": "Choose an image or drag it onto the right box. The file name does not matter.",
   "Aucune image": "No image",
   "Choisir": "Choose",
   "Confirmer le retrait": "Confirm removal",
   "Télécharger pour ce jeu": "Download for this game",
   "Télécharger des images": "Download images",
-  "Pour tous tes jeux. Coche seulement ce que tu veux.": "For all your games. Tick only what you want.",
-  "Coche seulement ce que tu veux.": "Tick only what you want.",
+  "Pour tous les jeux. Cocher seulement le nécessaire.": "For all games. Tick only what is needed.",
+  "Cocher seulement le nécessaire.": "Tick only what is needed.",
   "Images à télécharger": "Images to download",
   "Source": "Source",
   "Toutes, dans l'ordre": "All, in order",
   "Remplacer les images que j'ai déjà": "Replace the images I already have",
   "Sinon, seules les images manquantes sont téléchargées.": "Otherwise, only missing images are downloaded.",
   "Télécharger": "Download",
-  "Coche au moins un type d'image.": "Tick at least one image type.",
+  "Cocher au moins un type d'image.": "Tick at least one image type.",
   "Réglage enregistré.": "Setting saved.",
   "Console et image": "Console and picture",
-  "Pour tous tes émulateurs. Les réglages propres à un jeu dans l'émulateur restent prioritaires. Ferme l'émulateur avant de changer un réglage.": "For all your emulators. Per-game settings in the emulator still come first. Close the emulator before changing a setting.",
+  "Pour tous les émulateurs. Les réglages propres à un jeu dans l'émulateur restent prioritaires. Fermer l'émulateur avant de changer un réglage.": "For all emulators. Per-game settings in the emulator still come first. Close the emulator before changing a setting.",
   "La langue des jeux n'agit que si le jeu la contient. Certains jeux demandent aussi la bonne région.": "The game language only works if the game includes it. Some games also need the right region.",
-  "Le plus simple : page Jeux, puis Images sur le jeu voulu, pour voir et changer toutes ses images. Tu peux aussi les récupérer depuis SteamGridDB avec ta clé gratuite, ou depuis tes propres sources d'images.": "The easiest way: on the Games page, open Images on the game you want, to see and change all its images. You can also download them from SteamGridDB with your free key, or from your own image sources.",
+  "Le plus simple : page Jeux, puis Images sur le jeu voulu, pour voir et changer toutes ses images. Elles peuvent aussi être récupérées depuis SteamGridDB avec une clé gratuite, ou depuis des sources d'images personnelles.": "The easiest way: on the Games page, open Images on the chosen game, to see and change all its images. They can also be downloaded from SteamGridDB with a free key, or from custom image sources.",
   "Langue des jeux": "Game language",
   "Région de la console": "Console region",
   "Mode de la console": "Console mode",
@@ -392,9 +393,9 @@
   "Fiche du jeu": "Game details",
   "Installés": "Installed",
   "Réglages des jeux": "Game settings",
-  "Pour tous tes jeux, quel que soit l'émulateur : ils partagent le même dossier de données. Un jeu peut avoir ses propres réglages, depuis l'engrenage sur sa jaquette. Ferme l'émulateur avant de changer un réglage.": "For all your games, whatever the emulator: they share the same data folder. A game can have its own settings, from the gear on its cover. Close the emulator before changing a setting.",
+  "Pour tous les jeux, quel que soit l'émulateur : ils partagent le même dossier de données. Un jeu peut avoir ses propres réglages, depuis l'engrenage sur sa jaquette. Fermer l'émulateur avant de changer un réglage.": "For all games, whatever the emulator: they share the same data folder. A game can have its own settings, from the gear on its cover. Close the emulator before changing a setting.",
   "Émulateur :": "Emulator:",
-  "Le nom du fichier de ce jeu ne contient pas son identifiant, comme [0100000000010000] : NX2 Launcher ne sait pas où l'émulateur range ses réglages. Change-les directement dans l'émulateur.": "This game's file name does not contain its ID, such as [0100000000010000], so NX2 Launcher does not know where the emulator keeps its settings. Change them in the emulator itself.",
+  "Le nom du fichier de ce jeu ne contient pas son identifiant, comme [0100000000010000] : NX2 Launcher ne sait pas où l'émulateur range ses réglages. Les changer directement dans l'émulateur.": "This game's file name does not contain its ID, such as [0100000000010000], so NX2 Launcher does not know where the emulator keeps its settings. Change them in the emulator itself.",
   "Télécharger des images pour ce jeu": "Download images for this game",
   "Comme partout": "Common",
   "Comme partout :": "Common:",
@@ -403,7 +404,7 @@
   "Joueur": "Player",
   "Joueurs": "Players",
   "Réglés dans l'émulateur": "Set in the emulator",
-  "Ce jeu a aussi ses propres valeurs pour ces réglages. NX2 Launcher ne sait pas les changer : modifie-les dans l'émulateur, ou remets-les comme partout.": "This game also has its own values for these settings. NX2 Launcher cannot change them: edit them in the emulator, or set them back to common.",
+  "Ce jeu a aussi ses propres valeurs pour ces réglages. NX2 Launcher ne sait pas les changer : les modifier dans l'émulateur, ou les remettre comme partout.": "This game also has its own values for these settings. NX2 Launcher cannot change them: edit them in the emulator, or set them back to common.",
   "Mémoire émulée": "Emulated memory",
   "Processeur multicœur": "Multicore CPU",
   "Précision du processeur": "CPU accuracy",
@@ -422,18 +423,18 @@
   "Vitesse des cœurs synchronisée": "Synchronized core speed",
   "Propre à ce jeu": "Set for this game",
   "Réglages communs à tous les jeux": "Settings common to all games",
-  "Ferme l'émulateur avant de changer un réglage.": "Close the emulator before changing a setting.",
+  "Fermer l'émulateur avant de changer un réglage.": "Close the emulator before changing a setting.",
   "Ce jeu suit de nouveau le réglage commun.": "This game follows the common setting again.",
   "Réglage du jeu enregistré.": "Game setting saved.",
   "Retour aux images": "Back to images",
   "Images de tous les jeux": "Images for all games",
-  "Aucune source active pour l'instant : ajoute ta clé SteamGridDB gratuite ou une source, juste en dessous.": "No active source yet: add your free SteamGridDB key or a source, just below.",
+  "Aucune source active pour l'instant : ajouter une clé SteamGridDB gratuite ou une source, juste en dessous.": "No active source yet: add a free SteamGridDB key or a source, just below.",
   "Active": "On",
   "Clé enregistrée": "Key saved",
   "Pas de clé": "No key",
-  "Des images faites par la communauté. Il faut une clé gratuite, liée à ton compte SteamGridDB.": "Images made by the community. It needs a free key, tied to your SteamGridDB account.",
+  "Des images faites par la communauté. Il faut une clé gratuite, liée à un compte SteamGridDB.": "Images made by the community. It needs a free key, tied to a SteamGridDB account.",
   "Nouvelle clé": "New key",
-  "Colle ta clé ici": "Paste your key here",
+  "Coller la clé ici": "Paste the key here",
   "Tester": "Test",
   "Obtenir une clé gratuite": "Get a free key",
   "Retirer la clé": "Remove the key",
@@ -442,9 +443,9 @@
   "Illisible :": "Unreadable:",
   "Ajouter une source": "Add a source",
   "Comment écrire une source": "How to write a source",
-  "Avec « Toutes », NX2 Launcher essaie tes sources dans l'ordre, puis SteamGridDB. Pour retirer une source, désactive-la ou supprime son fichier dans le dossier.": "With “All”, NX2 Launcher tries your sources in order, then SteamGridDB. To remove a source, turn it off or delete its file in the folder.",
+  "Avec « Toutes », NX2 Launcher essaie les sources dans l'ordre, puis SteamGridDB. Pour retirer une source, la désactiver ou supprimer son fichier dans le dossier.": "With “All”, NX2 Launcher tries the sources in order, then SteamGridDB. To remove a source, turn it off or delete its file in the folder.",
   "Test de la clé...": "Testing the key...",
-  "Colle d'abord ta clé SteamGridDB.": "Paste your SteamGridDB key first.",
+  "Coller d'abord la clé SteamGridDB.": "Paste the SteamGridDB key first.",
   "Système": "System",
   "Image": "Display",
   "Performances": "Performance",
@@ -454,9 +455,9 @@
   "FIFO évite les déchirures d'image.": "FIFO prevents screen tearing.",
   "Jeux qui ont leurs propres réglages": "Games with their own settings",
   "Voir la fiche": "Open details",
-  "Aucun pour l'instant. Ouvre un jeu avec l'engrenage sur sa jaquette pour lui donner ses propres réglages.": "None yet. Open a game with the gear on its cover to give it its own settings.",
+  "Aucun pour l'instant. Ouvrir un jeu avec l'engrenage sur sa jaquette pour lui donner ses propres réglages.": "None yet. Open a game with the gear on its cover to give it its own settings.",
   "Images des jeux": "Game images",
-  "Tes sources d'images, dont SteamGridDB, et le dossier où sont rangées les images.": "Your image sources, SteamGridDB included, and the folder where images are kept.",
+  "Les sources d'images, dont SteamGridDB, et le dossier où sont rangées les images.": "Image sources, SteamGridDB included, and the folder where images are kept.",
   "Langue, région, mode TV, résolution et le reste sont dans la page Émulateurs.": "Language, region, TV mode, resolution and the rest are on the Emulators page.",
   "Cartes trouvées :": "Cards found:",
   "Pour tous les émulateurs : ils partagent les mêmes contrôles et les mêmes profils.": "For every emulator: they share the same controls and profiles.",
@@ -475,8 +476,8 @@
   "Joy-Con gauche": "Left Joy-Con",
   "Joy-Con droit": "Right Joy-Con",
   "Manette GameCube": "GameCube Controller",
-  "Aucune manette détectée : branche-la, elle apparaîtra ici.": "No controller found: plug it in and it will show up here.",
-  "Choisir une manette remplit toutes les touches, comme dans les émulateurs. Clique ensuite sur une touche pour la changer, puis appuie sur le bouton voulu. Les touches s'allument quand tu appuies.": "Choosing a controller fills in every button, as in the emulators. Then click a control to change it, and press the button you want. Controls light up as you press them.",
+  "Aucune manette détectée : une fois branchée, elle apparaîtra ici.": "No controller found: once plugged in, it will show up here.",
+  "Choisir une manette remplit toutes les touches, comme dans les émulateurs. Cliquer ensuite sur une touche pour la changer, puis appuyer sur le bouton voulu. Les touches s'allument à chaque appui.": "Choosing a controller fills in every button, as in the emulators. Then click a control to change it, and press the button wanted. Controls light up when pressed.",
   "Stick gauche": "Left stick",
   "Stick droit": "Right stick",
   "Stick de contrôle": "Control stick",
@@ -510,17 +511,17 @@
   "bascule": "toggle",
   "inversé": "inverted",
   "axe inversé": "inverted axis",
-  "Appuie…": "Press a button…",
-  "Bouge le stick…": "Move the stick…",
-  "Secoue la manette…": "Shake the controller…",
-  "Pousse le stick vers la droite, puis vers le haut. Pour inverser les axes, commence par le haut.": "Push the stick right, then up. To swap the axes, start with up.",
+  "Appuyer…": "Press a button…",
+  "Bouger le stick…": "Move the stick…",
+  "Secouer la manette…": "Shake the controller…",
+  "Pousser le stick vers la droite, puis vers le haut. Pour inverser les axes, commencer par le haut.": "Push the stick right, then up. To swap the axes, start with up.",
   "Un émulateur est ouvert.": "An emulator is open.",
-  "Ferme-le avant de changer tes contrôles : il les remplacerait par les siens en se fermant.": "Close it before changing your controls: it would replace them with its own when it closes.",
-  "Ferme d'abord l'émulateur.": "Close the emulator first.",
-  "Tu peux changer tes contrôles : ils seront appliqués dès qu'il se fermera, pour sa prochaine partie. Pour changer les touches de la partie en cours, passe par la fenêtre Contrôles de l'émulateur.": "You can change your controls: they are applied as soon as it closes, for its next game. To change the buttons of the game being played, use the emulator's own Controls window.",
+  "Le fermer avant de changer les contrôles : il les remplacerait par les siens en se fermant.": "Close it before changing the controls: it would replace them with its own when it closes.",
+  "Fermer d'abord l'émulateur.": "Close the emulator first.",
+  "Les contrôles restent modifiables : ils seront appliqués dès qu'il se fermera, pour sa prochaine partie. Pour changer les touches de la partie en cours, passer par la fenêtre Contrôles de l'émulateur.": "The controls can still be changed: they are applied as soon as it closes, for its next game. To change the buttons of the game being played, use the emulator's own Controls window.",
   "Réglage gardé : il sera appliqué à la fermeture de l'émulateur, pour sa prochaine partie.": "Setting kept: it is applied when the emulator closes, for its next game.",
   "Les réglages gardés pendant la partie sont appliqués.": "The settings kept during the game are now applied.",
-  "Réglage enregistré : il sera appliqué au jeu dès que tu y reviens.": "Setting saved: it is applied to the game as soon as you go back to it.",
+  "Réglage enregistré : il sera appliqué au jeu dès le retour dans sa fenêtre.": "Setting saved: it is applied to the game as soon as its window is back in focus.",
   "Réglage appliqué au jeu en cours.": "Setting applied to the game being played.",
   "Le réglage n'a pas pu être appliqué pendant la partie : il le sera au prochain lancement du jeu.": "The setting could not be applied during the game: it will be the next time the game starts.",
   "Touches appliquées tout de suite dans la partie.": "Controls applied right away in the game.",
@@ -535,8 +536,8 @@
   "Seuil (0 à 100)": "Threshold (0 to 100)",
   "OK": "OK",
   "Cette manette n'est pas branchée.": "This controller is not plugged in.",
-  "Choisis d'abord la manette utilisée.": "Choose the device first.",
-  "Choisis d'abord un profil.": "Choose a profile first.",
+  "Choisir d'abord la manette utilisée.": "Choose the device first.",
+  "Choisir d'abord un profil.": "Choose a profile first.",
   "Touches remplies.": "Controls filled in.",
   "Nom du profil": "Profile name",
   "Créer": "Create",
@@ -556,7 +557,7 @@
   "Entrée brute (Raw Input)": "Raw Input",
   "Pour plus de 4 manettes Xbox sous Windows.": "For more than 4 Xbox controllers on Windows.",
   "D'une manette à l'autre": "From one controller to another",
-  "Tes contrôles sont partagés par tous les émulateurs. Avant chaque partie, si la manette réglée n'est pas branchée mais qu'une du même modèle l'est, NX2 Launcher lui passe tes contrôles : tu peux jouer avec l'une ou l'autre sans rien refaire.": "Your controls are shared by every emulator. Before each game, if the controller they were set with is not plugged in but one of the same model is, NX2 Launcher moves your controls to it: you can play with either one without setting anything again.",
+  "Les contrôles sont partagés par tous les émulateurs. Avant chaque partie, si la manette réglée n'est pas branchée mais qu'une du même modèle l'est, NX2 Launcher lui passe les contrôles : l'une ou l'autre fonctionne sans rien refaire.": "Controls are shared by every emulator. Before each game, if the controller they were set with is not plugged in but one of the same model is, NX2 Launcher moves the controls to it: either one works without setting anything again.",
   "Un jeu peut avoir son propre profil par joueur, depuis l'engrenage sur sa jaquette.": "A game can have its own profile per player, from the gear on its cover.",
   "Manette pour ce jeu": "Controller for this game",
   "Un profil donné à un joueur ne sert que pour ce jeu. Les profils se créent sur la page Manette.": "A profile given to a player is only used for this game. Profiles are created on the Controller page.",
@@ -580,7 +581,7 @@
   "Alt": "Alt",
   "Verr. maj": "Caps Lock",
   "Espace": "Space",
-  "Clique sur une touche du dessin ou de la liste pour la régler.": "Click a button on the drawing or in the list to set it.",
+  "Cliquer sur une touche du dessin ou de la liste pour la régler.": "Click a button on the drawing or in the list to set it.",
   "L et ZL": "L and ZL",
   "R et ZR": "R and ZR",
   "R et Z": "R and Z",
@@ -618,18 +619,18 @@
   "Clic du stick gauche": "Left stick click",
   "Clic du stick droit": "Right stick click",
   "non réglé": "not set",
-  "Appuie sur la combinaison…": "Press the combination…",
-  "Appuie sur une touche…": "Press a key…",
+  "Appuyer sur la combinaison…": "Press the combination…",
+  "Appuyer sur une touche…": "Press a key…",
   "Lecture des raccourcis…": "Reading the shortcuts…",
   "Tout remettre par défaut": "Reset all to default",
   "Raccourcis remis par défaut.": "Shortcuts reset to default.",
   "Les mêmes dans tous les émulateurs. Les combinaisons de boutons marchent pendant une partie, avec la manette du joueur 1.": "The same in every emulator. Button combinations work during a game, on player 1's controller.",
-  "Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, coupe son ouverture par ce bouton dans les paramètres de Windows.": "On an Xbox controller, HOME is the Xbox button. If the Windows Game Bar opens, turn off opening it with this button in the Windows settings.",
+  "Sur une manette Xbox, HOME est le bouton Xbox. Si la Game Bar de Windows s'ouvre, couper son ouverture par ce bouton dans les paramètres de Windows.": "On an Xbox controller, HOME is the Xbox button. If the Windows Game Bar opens, turn off opening it with this button in the Windows settings.",
   "moins d'une minute": "less than a minute",
   "Pas encore lancé": "Not played yet",
-  "La manette de ce joueur est débranchée : choisis d'abord une manette branchée dans « Manette utilisée ».": "This player's controller is unplugged: first choose a plugged-in controller in “Input device”.",
-  "Appuie sur la combinaison de boutons. Échap pour annuler.": "Press the button combination. Escape to cancel.",
-  "Appuie sur une touche du clavier.": "Press a key on the keyboard.",
+  "La manette de ce joueur est débranchée : en choisir d'abord une branchée dans « Manette utilisée ».": "This player's controller is unplugged: first choose a plugged-in controller in “Input device”.",
+  "Appuyer sur la combinaison de boutons. Échap pour annuler.": "Press the button combination. Escape to cancel.",
+  "Appuyer sur une touche du clavier.": "Press a key on the keyboard.",
   "aujourd'hui": "today",
   "hier": "yesterday",
   "Temps de jeu :": "Play time:",
@@ -638,18 +639,18 @@
   "Dernière partie": "Last played",
   "Temps de jeu": "Play time",
   "Rechercher un jeu": "Search games",
-  "Aucun jeu ne correspond à ta recherche.": "No game matches your search.",
+  "Aucun jeu ne correspond à la recherche.": "No game matches the search.",
   "Rapports": "Reports",
   "Jouable": "Playable",
   "Manette dans NX2 Launcher": "Controller in NX2 Launcher",
-  "Les boutons qui servent à te déplacer dans NX2 Launcher. Ils restent dans NX2 Launcher : les émulateurs ne les voient pas, et tes contrôles de jeu ne changent pas.": "The buttons that move you around NX2 Launcher. They stay in NX2 Launcher: the emulators never see them, and your game controls do not change.",
+  "Les boutons qui servent à se déplacer dans NX2 Launcher. Ils restent dans NX2 Launcher : les émulateurs ne les voient pas, et les contrôles de jeu ne changent pas.": "The buttons used to move around NX2 Launcher. They stay in NX2 Launcher: the emulators never see them, and the game controls do not change.",
   "Mêmes boutons que le joueur 1": "Same buttons as player 1",
   "Se déplacer": "Moving around",
   "Stick": "Stick",
   "Valider": "Confirm",
   "Page précédente": "Previous page",
   "Page suivante": "Next page",
-  "Sur une liste de choix, appuie sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.": "On a list of choices, press Confirm to open it, then left or right to choose. Confirm keeps the choice, Back cancels it.",
+  "Sur une liste de choix, appuyer sur Valider pour l'ouvrir, puis sur gauche ou droite pour choisir. Valider garde le choix, Retour l'annule.": "On a list of choices, press Confirm to open it, then left or right to choose. Confirm keeps the choice, Back cancels it.",
   "Gauche ou droite pour choisir, A pour garder, B pour annuler.": "Left or right to choose, A to keep, B to cancel.",
   "Jouable ou parfait :": "Playable or perfect:",
   "rapport(s)": "report(s)",
@@ -662,20 +663,20 @@
   "Choisi pour ce jeu": "Chosen for this game",
   "Matériel :": "Hardware:",
   "tous les matériels": "every machine",
-  "Ton build": "Your build",
+  "Build utilisé": "Build in use",
   "Dernier build": "Latest build",
   "Jouables par build :": "Playable per build:",
   "Pas de données pour ce jeu": "No data for this game",
   "Pas de données pour ce jeu.": "No data for this game.",
   "Autres émulateurs": "Other emulators",
-  "Ceux dont NX2 Compat compte les rapports, et qui ne sont pas encore dans ta liste.": "The ones NX2 Compat counts reports for, not yet in your list.",
+  "Ceux dont NX2 Compat compte les rapports, et qui ne sont pas encore dans la liste.": "The ones NX2 Compat counts reports for, not yet in the list.",
   "Les rapports ne sont pas encore lus : NX2 Compat ne répond pas.": "The reports are not read yet: NX2 Compat does not answer.",
-  "Comptés par NX2 Compat à partir de toutes les sources, pour ton build et ton matériel. Les derniers builds comptent le plus.": "Counted by NX2 Compat from every source, for your build and your hardware. The latest builds count most.",
+  "Comptés par NX2 Compat à partir de toutes les sources, pour ce build et ce matériel. Les derniers builds comptent le plus.": "Counted by NX2 Compat from every source, for this build and this hardware. The latest builds count most.",
   "Cet outil n'existerait pas sans les projets Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet et Eglantine Steam Deck, le site de rapports de Lichii, les rapports wichforks, SteamGridDB et les bibliothèques libres qu'il utilise.": "This tool would not exist without the Eden, Eglantine, Lichii, Fritchii, PokeDinner, Orchid, SmileyTatsu, Selevet and Eglantine Steam Deck projects, the Lichii report site, the wichforks reports, SteamGridDB and the free libraries it uses.",
   "Bien": "Well",
   "Bof": "So-so",
   "Plus tard": "Later",
-  "Ton vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de ta carte graphique et ton système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.": "Your vote is sent anonymously to NX2 Compat, with only the build, your graphics card maker and your system. It helps other players choose. Can be turned off in Settings.",
+  "Le vote est envoyé anonymement à NX2 Compat, avec seulement le build, la marque de la carte graphique et le système. Il aide les autres joueurs à choisir. Désactivable dans Réglages.": "The vote is sent anonymously to NX2 Compat, with only the build, the graphics card maker and the system. It helps other players choose. Can be turned off in Settings.",
   "Après une partie, demander comment elle s'est passée": "After a game, ask how it went",
   "Après 10 minutes de jeu au moins, une fois par semaine au plus pour un même jeu. Le vote est envoyé anonymement à NX2 Compat avec le build, la marque de la carte graphique et le système.": "After at least 10 minutes of play, at most once a week for the same game. The vote is sent anonymously to NX2 Compat with the build, the graphics card maker and the system.",
   "Effacer mes votes de NX2 Compat": "Delete my votes from NX2 Compat",
@@ -691,7 +692,7 @@
    "$1: a new file was published under the same number, installed (verified: size). The old one is kept in Old Versions."
   ],
   [
-   "^GitHub limite le nombre de vérifications par heure : réessaie dans (\\d+) min\\.$",
+   "^GitHub limite le nombre de vérifications par heure : réessayer dans (\\d+) min\\.$",
    "GitHub limits the number of checks per hour: try again in $1 min."
   ],
   [
@@ -731,8 +732,8 @@
    "Version $1 available."
   ],
   [
-   "^Tu as la dernière version \\((.+)\\)\\.$",
-   "You have the latest version ($1)."
+   "^Dernière version déjà installée \\((.+)\\)\\.$",
+   "Latest version already installed ($1)."
   ],
   [
    "^(.+) : préparation\\.\\.\\.$",
@@ -743,7 +744,7 @@
    "Install $1"
   ],
   [
-   "^(\\d+) raccourci\\(s\\) pointe\\(nt\\) vers un ancien emplacement : clique sur Enregistrer dans Steam pour les réparer\\.$",
+   "^(\\d+) raccourci\\(s\\) pointe\\(nt\\) vers un ancien emplacement : cliquer sur Enregistrer dans Steam pour les réparer\\.$",
    "$1 shortcut(s) point to an old location: click Apply to Steam to fix them."
   ],
   [
@@ -775,8 +776,8 @@
    }
   ],
   [
-   "^(\\d+) retour\\(s\\) de joueurs, dont (\\d+) avec ta marque de carte graphique\\.$",
-   "$1 player report(s), $2 from players with your graphics card brand."
+   "^(\\d+) retour\\(s\\) de joueurs, dont (\\d+) avec la même marque de carte graphique\\.$",
+   "$1 player report(s), $2 from players with the same graphics card brand."
   ],
   [
    "^Guide wichforks(.*?)(, copie hors ligne)?\\. Ce sont.*$",
@@ -854,7 +855,7 @@
    "No game is running."
   ],
   [
-   "^Fermeture impossible : ferme le jeu depuis sa fenêtre\\.$",
+   "^Fermeture impossible : fermer le jeu depuis sa fenêtre\\.$",
    "Cannot close it: close the game from its own window."
   ],
   [
@@ -866,7 +867,7 @@
    "Close requested."
   ],
   [
-   "^Ferme d'abord l'émulateur : il écraserait ce réglage en se fermant\\.$",
+   "^Fermer d'abord l'émulateur : il écraserait ce réglage en se fermant\\.$",
    "Close the emulator first: it would overwrite this setting when it closes."
   ],
   [
@@ -878,7 +879,7 @@
    "Unknown setting."
   ],
   [
-   "^Coche au moins un type d'image\\.$",
+   "^Cocher au moins un type d'image\\.$",
    "Tick at least one image type."
   ],
   [
@@ -894,7 +895,7 @@
    "This folder is already in use."
   ],
   [
-   "^Choisis un dossier\\.$",
+   "^Choisir un dossier\\.$",
    "Choose a folder."
   ],
   [
@@ -918,15 +919,15 @@
    "$1 Unreadable source: $2."
   ],
   [
-   "^Impossible d'écrire dans (.+) : choisis un autre dossier\\.$",
+   "^Impossible d'écrire dans (.+) : choisir un autre dossier\\.$",
    "Cannot write to $1: choose another folder."
   ],
   [
-   "^Un autre NX2 Launcher est déjà ouvert dans (.+) : ferme-le, puis réessaie\\.$",
+   "^Un autre NX2 Launcher est déjà ouvert dans (.+) : le fermer, puis réessayer\\.$",
    "Another NX2 Launcher is already open in $1: close it, then try again."
   ],
   [
-   "^(.+) est un dossier normal alors qu'un lien est attendu : déplace son contenu dans Data, puis supprime-le\\.$",
+   "^(.+) est un dossier normal alors qu'un lien est attendu : déplacer son contenu dans Data, puis le supprimer\\.$",
    "$1 is a regular folder, not a link: move its contents to Data, then delete it."
   ],
   [
@@ -938,8 +939,8 @@
    "Could not copy: $1"
   ],
   [
-   "^Choisis ton fichier prod\\.keys\\.$",
-   "Choose your prod.keys file."
+   "^Choisir le fichier prod\\.keys\\.$",
+   "Choose the prod.keys file."
   ],
   [
    "^Ce fichier n'est pas un fichier de clés lisible\\.$",
@@ -970,7 +971,7 @@
    "Firmware installed: $1 files."
   ],
   [
-   "^Ferme les émulateurs avant de déplacer les données\\.$",
+   "^Fermer les émulateurs avant de déplacer les données\\.$",
    "Close the emulators before moving the data."
   ],
   [
@@ -986,7 +987,7 @@
    "The copy is incomplete: nothing changed."
   ],
   [
-   "^Données déplacées vers (.+)\\. L'ancienne copie reste dans (.+) : supprime-la quand tout fonctionne\\.$",
+   "^Données déplacées vers (.+)\\. L'ancienne copie reste dans (.+) : la supprimer quand tout fonctionne\\.$",
    "Data moved to $1. The old copy stays in $2: delete it once everything works."
   ],
   [
@@ -1014,12 +1015,12 @@
    "$1: checking and installing..."
   ],
   [
-   "^Ferme l'émulateur avant de vider son cache de shaders\\.$",
+   "^Fermer l'émulateur avant de vider son cache de shaders\\.$",
    "Close the emulator before clearing its shader cache."
   ],
   [
    "^Cache de shaders de (.+) vidé\\. Les shaders seront recompilés en jouant\\.$",
-   "$1 shader cache cleared. Shaders will be rebuilt as you play."
+   "$1 shader cache cleared. Shaders will be rebuilt during play."
   ],
   [
    "^Émulateur inconnu : (.+)$",
@@ -1030,7 +1031,7 @@
    "$1 is a local copy: update it manually."
   ],
   [
-   "^Ferme les émulateurs avant d'installer\\.$",
+   "^Fermer les émulateurs avant d'installer\\.$",
    "Close the emulators before installing."
   ],
   [
@@ -1042,7 +1043,7 @@
    "$1 is already on version $2."
   ],
   [
-   "^GitHub limite le nombre de vérifications par heure : réessaie un peu plus tard\\.$",
+   "^GitHub limite le nombre de vérifications par heure : réessayer un peu plus tard\\.$",
    "GitHub limits how many checks can be made per hour: try again a bit later."
   ],
   [
@@ -1094,7 +1095,7 @@
    "This name is reserved: $1."
   ],
   [
-   "^Dépôt invalide : écris propriétaire/projet, ou colle son adresse GitHub\\.$",
+   "^Dépôt invalide : écrire propriétaire/projet, ou coller son adresse GitHub\\.$",
    "Invalid repository: enter owner/repo, or paste its GitHub link."
   ],
   [
@@ -1106,11 +1107,11 @@
    "No usable release on $1: $2"
   ],
   [
-   "^(.+) ajouté : dernière version (.+)\\. Clique sur Installer\\.$",
+   "^(.+) ajouté : dernière version (.+)\\. Cliquer sur Installer\\.$",
    "$1 added: latest version $2. Click Install."
   ],
   [
-   "^Choisis le programme de l'émulateur\\.$",
+   "^Choisir le programme de l'émulateur\\.$",
    "Choose the emulator program."
   ],
   [
@@ -1118,11 +1119,11 @@
    "The folder already exists: $1"
   ],
   [
-   "^(.+) ajouté, utilisé sur place\\. Ses mises à jour passent par ton gestionnaire de paquets\\.$",
-   "$1 added and used where it is. Update it with your package manager."
+   "^(.+) ajouté, utilisé sur place\\. Ses mises à jour passent par le gestionnaire de paquets\\.$",
+   "$1 added and used where it is. Update it with the package manager."
   ],
   [
-   "^Ce dossier est trop gros pour être copié \\((.+)\\) : choisis le programme d'un émulateur portable\\.$",
+   "^Ce dossier est trop gros pour être copié \\((.+)\\) : choisir le programme d'un émulateur portable\\.$",
    "This folder is too big to copy ($1): choose the program of a portable emulator."
   ],
   [
@@ -1154,7 +1155,7 @@
    "No emulator data recognized in this folder."
   ],
   [
-   "^Ferme les émulateurs avant d'importer\\.$",
+   "^Fermer les émulateurs avant d'importer\\.$",
    "Close the emulators before importing."
   ],
   [
@@ -1214,7 +1215,7 @@
    "Sync folder not found: $1"
   ],
   [
-   "^Compte Google non connecté sur ce PC : clique sur Connecter mon compte Google dans la page Cloud\\.$",
+   "^Compte Google non connecté sur ce PC : cliquer sur Connecter mon compte Google dans la page Cloud\\.$",
    "Google account not connected on this PC: click Connect my Google account on the Cloud page."
   ],
   [
@@ -1222,7 +1223,7 @@
    "Google returned no token."
   ],
   [
-   "^Renseigne d'abord l'identifiant et le secret du client OAuth\\.$",
+   "^Renseigner d'abord l'identifiant et le secret du client OAuth\\.$",
    "Enter the OAuth client ID and secret first."
   ],
   [
@@ -1254,7 +1255,7 @@
    "An emulator is running: cannot sync right now."
   ],
   [
-   "^Choisis un dossier de synchronisation existant\\.$",
+   "^Choisir un dossier de synchronisation existant\\.$",
    "Choose an existing sync folder."
   ],
   [
@@ -1282,8 +1283,8 @@
    "Could not check the cloud:\n$1\n\nPlay anyway? Versions will be compared at the next sync."
   ],
   [
-   "(?s)^Envoi vers le cloud impossible :\\n(.*)\\n\\nTa sauvegarde reste bien sur ce PC et sera envoyée à la prochaine synchronisation\\.$",
-   "Could not upload to the cloud:\n$1\n\nYour save is safe on this PC and will be uploaded at the next sync."
+   "(?s)^Envoi vers le cloud impossible :\\n(.*)\\n\\nLa sauvegarde reste bien sur ce PC et sera envoyée à la prochaine synchronisation\\.$",
+   "Could not upload to the cloud:\n$1\n\nThe save is safe on this PC and will be uploaded at the next sync."
   ],
   [
    "^Aucune version publiée pour l'instant\\.$",
@@ -1310,8 +1311,8 @@
    "Unknown command: $1"
   ],
   [
-   "^Renseigne d'abord ta clé SteamGridDB dans la page Réglages\\.$",
-   "Enter your SteamGridDB key in Settings first."
+   "^Renseigner d'abord la clé SteamGridDB dans la page Réglages\\.$",
+   "Enter the SteamGridDB key in Settings first."
   ],
   [
    "^aucune sauvegarde$",
@@ -1346,8 +1347,8 @@
    "NX2 Launcher: save conflict"
   ],
   [
-   "(?s)^Les deux versions ont changé depuis la dernière synchronisation\\.\\n\\nVersion locale \\(ce PC\\) : (.*)\\nVersion du cloud \\((.*)\\) : (.*)\\n\\nCelle que tu ne gardes pas.*$",
-   "Both versions changed since the last sync.\n\nLocal version (this PC): $1\nCloud version ($2): $3\n\nThe one you do not keep is replaced. If it is the local version, a copy stays in Save Backups."
+   "(?s)^Les deux versions ont changé depuis la dernière synchronisation\\.\\n\\nVersion locale \\(ce PC\\) : (.*)\\nVersion du cloud \\((.*)\\) : (.*)\\n\\nCelle qui n'est pas gardée.*$",
+   "Both versions changed since the last sync.\n\nLocal version (this PC): $1\nCloud version ($2): $3\n\nThe one not kept is replaced. If it is the local version, a copy stays in Save Backups."
   ],
   [
    "^Ce thème n'a pas de nom valide\\.$",
@@ -1378,7 +1379,7 @@
    "Unknown type: $1"
   ],
   [
-   "^Dossier de NX2 Launcher introuvable\\. Branche le disque, ou ouvre NX2 Launcher depuis son nouvel emplacement et clique sur Enregistrer dans Steam\\.$",
+   "^Dossier de NX2 Launcher introuvable\\. Brancher le disque, ou ouvrir NX2 Launcher depuis son nouvel emplacement et cliquer sur Enregistrer dans Steam\\.$",
    "NX2 Launcher folder not found. Plug in the drive, or open NX2 Launcher from its new location and click Apply to Steam."
   ],
   [
@@ -1394,7 +1395,7 @@
    "Nothing changed since the last copy."
   ],
   [
-   "^Ferme les émulateurs avant de restaurer\\.$",
+   "^Fermer les émulateurs avant de restaurer\\.$",
    "Close the emulators before restoring."
   ],
   [
@@ -1406,7 +1407,7 @@
    "Copy restored. The previous state is kept in Save Backups."
   ],
   [
-   "^Ferme les émulateurs avant de changer de version\\.$",
+   "^Fermer les émulateurs avant de changer de version\\.$",
    "Close the emulators before changing version."
   ],
   [
@@ -1430,8 +1431,8 @@
    "This file contains neither “url” nor “direct”."
   ],
   [
-   "^Aucune source active : ajoute ta clé SteamGridDB ou une source, dans Sources d'images\\.$",
-   "No active source: add your SteamGridDB key or a source, in Image sources."
+   "^Aucune source active : ajouter une clé SteamGridDB ou une source, dans Sources d'images\\.$",
+   "No active source: add a SteamGridDB key or a source, in Image sources."
   ],
   [
    "^Cette source n'existe plus ou est désactivée\\.$",
@@ -1454,8 +1455,8 @@
    "Source added: $1"
   ],
   [
-   "^Colle d'abord ta clé SteamGridDB\\.$",
-   "Paste your SteamGridDB key first."
+   "^Coller d'abord la clé SteamGridDB\\.$",
+   "Paste the SteamGridDB key first."
   ],
   [
    "^La clé fonctionne\\.$",
@@ -1470,11 +1471,11 @@
    "SteamGridDB cannot be reached: $1"
   ],
   [
-   "^Choisis une source d'images$",
+   "^Choisir une source d'images$",
    "Choose an image source"
   ],
   [
-   "^Ce nom de profil n'est pas valide : évite (.+)$",
+   "^Ce nom de profil n'est pas valide : éviter (.+)$",
    "This profile name is not valid: avoid $1"
   ],
   [
@@ -1526,8 +1527,8 @@
    "The Lichii report site does not answer: $1"
   ],
   [
-   "^Merci ! Ton vote compte dans NX2 Compat à la prochaine mise à jour \\(toutes les 2 heures\\)\\.$",
-   "Thanks! Your vote counts in NX2 Compat at the next update (every 2 hours)."
+   "^Merci ! Le vote compte dans NX2 Compat à la prochaine mise à jour \\(toutes les 2 heures\\)\\.$",
+   "Thanks! The vote counts in NX2 Compat at the next update (every 2 hours)."
   ],
   [
    "^Vote inconnu\\.$",
@@ -1555,7 +1556,7 @@
   ],
   [
    "(?s)^(.+) a changé sur ce PC et sur (.+) depuis la dernière synchronisation\\.\\n\\nSur ce PC : (.*)\\nDans le cloud : (.*)\\n\\nLes autres jeux.*$",
-   "$1 changed on this PC and on $2 since the last sync.\n\nOn this PC: $3\nIn the cloud: $4\n\nThe other games are already synced. For this one, the version you do not keep is replaced. If it is the one of this PC, a copy stays in Save Backups."
+   "$1 changed on this PC and on $2 since the last sync.\n\nOn this PC: $3\nIn the cloud: $4\n\nThe other games are already synced. For this one, the version not kept is replaced. If it is the one of this PC, a copy stays in Save Backups."
   ],
   [
    "^Synchronisé jeu par jeu : les changements de ce PC sont envoyés, ceux du cloud installés\\. Une copie de la version locale est dans Save Backups\\.$",
@@ -1581,7 +1582,7 @@
   ],
   "Sauvegardes": [
    "Saves",
-   "Your game progress"
+   "Game progress"
   ],
   "Profils": [
    "Profiles",

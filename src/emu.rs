@@ -29,6 +29,13 @@ pub struct Emu {
     pub old_names: Vec<String>,
 }
 
+impl Emu {
+    /// The download for this system: empty when the emulator has none for it.
+    pub fn asset_here(&self) -> &str {
+        if cfg!(windows) { &self.asset } else { &self.linux_asset }
+    }
+}
+
 pub struct Release {
     pub tag: String,
     pub date: String,
@@ -54,8 +61,10 @@ fn save_user_list(list: &[Emu]) -> Result<()> {
     Ok(())
 }
 
+static BUILT_IN: std::sync::LazyLock<Vec<Emu>> = std::sync::LazyLock::new(|| serde_json::from_str(include_str!("../emulators.json")).expect("emulators.json"));
+
 pub fn list() -> Vec<Emu> {
-    let mut all: Vec<Emu> = serde_json::from_str(include_str!("../emulators.json")).expect("emulators.json");
+    let mut all: Vec<Emu> = BUILT_IN.clone();
     for mut e in user_list() {
         if !all.iter().any(|x| x.name == e.name) {
             e.user = true;
@@ -68,11 +77,14 @@ pub fn list() -> Vec<Emu> {
 /// The name an emulator has now, for a name saved by an older NX2 Launcher ("Lichii" is now "Fritchii").
 /// A folder still holding an emulator under the old name keeps it.
 pub fn current_name(name: &str) -> String {
-    let all = list();
+    current_name_in(&list(), name)
+}
+
+pub fn current_name_in(all: &[Emu], name: &str) -> String {
     if all.iter().any(|e| e.name == name) || find_exe(&root().join(name)).is_some() {
         return name.to_string();
     }
-    all.into_iter().find(|e| e.old_names.iter().any(|o| o == name)).map(|e| e.name).unwrap_or_else(|| name.to_string())
+    all.iter().find(|e| e.old_names.iter().any(|o| o == name)).map(|e| e.name.clone()).unwrap_or_else(|| name.to_string())
 }
 
 /// Gives a renamed emulator its new name on disk: its folder, its kept versions and its shader cache.
@@ -167,7 +179,7 @@ fn page_url(e: &Emu) -> String {
 
 /// Releases usable on this system, newest first.
 pub fn releases(e: &Emu) -> Result<Vec<Release>> {
-    let wanted = if cfg!(windows) { &e.asset } else { &e.linux_asset };
+    let wanted = e.asset_here();
     if wanted.is_empty() {
         bail!("Pas de version pour ce système.");
     }
@@ -226,7 +238,7 @@ pub fn versions(name: &str) -> Result<Value> {
 
 pub fn status() -> Value {
     // An emulator with no build for this system is only shown once installed.
-    let rows: Vec<Value> = list().iter().filter(|e| e.user || find_exe(&root().join(&e.name)).is_some() || !(if cfg!(windows) { &e.asset } else { &e.linux_asset }).is_empty()).map(|e| {
+    let rows: Vec<Value> = list().iter().filter(|e| e.user || find_exe(&root().join(&e.name)).is_some() || !e.asset_here().is_empty()).map(|e| {
         let folder = root().join(&e.name);
         let present = find_exe(&folder).is_some();
         let local = e.source == "local";
@@ -327,7 +339,7 @@ pub fn install(name: &str, tag: &str) -> Result<String> {
         bail!("{name} est une copie locale : elle se met à jour à la main.");
     }
     if any_running() {
-        bail!("Ferme les émulateurs avant d'installer.");
+        bail!("Fermer les émulateurs avant d'installer.");
     }
     let all = releases(&e)?;
     check_outside(&e.name, &all);
@@ -486,7 +498,7 @@ pub fn old_versions(name: &str) -> Vec<String> {
 /// Puts a version from Old Versions back, and keeps the current one there.
 pub fn rollback(name: &str, version: &str) -> Result<String> {
     if any_running() {
-        bail!("Ferme les émulateurs avant de changer de version.");
+        bail!("Fermer les émulateurs avant de changer de version.");
     }
     if !old_versions(name).iter().any(|v| v == version) {
         bail!("Cette version n'existe plus.");
@@ -545,7 +557,7 @@ pub fn add_github(name: &str, repo: &str, filter: &str) -> Result<String> {
     check_name(name)?;
     let repo = repo.trim().trim_start_matches("https://github.com/").trim_matches('/').to_string();
     if !Regex::new(r"^[\w.-]+/[\w.-]+$").unwrap().is_match(&repo) {
-        bail!("Dépôt invalide : écris propriétaire/projet, ou colle son adresse GitHub.");
+        bail!("Dépôt invalide : écrire propriétaire/projet, ou coller son adresse GitHub.");
     }
     let (asset, exclude, linux) = if filter.is_empty() {
         (r"(?i)win.*\.zip$".to_string(), r"(?i)symbols|debug|source|pgo".to_string(), r"(?i)linux.*x86_64.*\.AppImage$".to_string())
@@ -558,13 +570,13 @@ pub fn add_github(name: &str, repo: &str, filter: &str) -> Result<String> {
     let mut all = user_list();
     all.push(e);
     save_user_list(&all)?;
-    Ok(format!("{name} ajouté : dernière version {}. Clique sur Installer.", rel.tag))
+    Ok(format!("{name} ajouté : dernière version {}. Cliquer sur Installer.", rel.tag))
 }
 
 pub fn add_local(name: &str, exe: &Path) -> Result<String> {
     check_name(name)?;
     if !exe.is_file() {
-        bail!("Choisis le programme de l'émulateur.");
+        bail!("Choisir le programme de l'émulateur.");
     }
     let folder = root().join(name);
     if folder.exists() {
@@ -576,7 +588,7 @@ pub fn add_local(name: &str, exe: &Path) -> Result<String> {
         // The whole folder is copied: refuse one that is clearly not an emulator's own folder.
         let (files, size) = tree_stats(exe.parent().unwrap());
         if files > 20_000 || size > 20 * 1024 * 1024 * 1024 {
-            bail!("Ce dossier est trop gros pour être copié ({files} fichiers, {} Mo) : choisis le programme d'un émulateur portable.", size / 1_048_576);
+            bail!("Ce dossier est trop gros pour être copié ({files} fichiers, {} Mo) : choisir le programme d'un émulateur portable.", size / 1_048_576);
         }
     }
     if appimage {
@@ -595,7 +607,7 @@ pub fn add_local(name: &str, exe: &Path) -> Result<String> {
     let mut all = user_list();
     all.push(Emu { name: name.into(), source: "local".into(), about: if in_place { "Installé dans le système" } else { "Copie locale" }.into(), user: true, ..Default::default() });
     save_user_list(&all)?;
-    Ok(if in_place { format!("{name} ajouté, utilisé sur place. Ses mises à jour passent par ton gestionnaire de paquets.") } else { format!("{name} ajouté. Ses mises à jour restent à faire à la main.") })
+    Ok(if in_place { format!("{name} ajouté, utilisé sur place. Ses mises à jour passent par le gestionnaire de paquets.") } else { format!("{name} ajouté. Ses mises à jour restent à faire à la main.") })
 }
 
 /// On Linux, a program outside the home folder (/usr/bin from a package, /opt…) belongs to the
@@ -606,7 +618,7 @@ fn installed_in_system(exe: &Path, home: &Path, windows: bool) -> bool {
 
 pub fn clear_shaders(name: &str) -> Result<String> {
     if !list().iter().any(|e| e.name == name) { bail!("Émulateur inconnu : {name}"); }
-    if any_running() { bail!("Ferme l'émulateur avant de vider son cache de shaders."); }
+    if any_running() { bail!("Fermer l'émulateur avant de vider son cache de shaders."); }
     clear_shader_cache(&data_path(), name)?;
     Ok(format!("Cache de shaders de {name} vidé. Les shaders seront recompilés en jouant."))
 }
@@ -679,12 +691,12 @@ fn session_file() -> PathBuf {
 pub fn session() -> Option<Value> {
     let v: Value = serde_json::from_str(&fs::read_to_string(session_file()).ok()?).ok()?;
     let pid = v["pid"].as_u64()?;
-    if crate::sys::is_process(pid,v["exe"].as_str().unwrap_or("")) {
-        Some(json!({ "file": v["file"], "emu": v["emu"], "start": v["start"] }))
-    } else {
+    // The file goes only once the program is known to be gone: a check that fails says nothing.
+    if crate::sys::is_process(pid, v["exe"].as_str().unwrap_or(""), v["start"].as_u64().unwrap_or(0)) == Some(false) {
         let _ = fs::remove_file(session_file());
-        None
+        return None;
     }
+    Some(json!({ "file": v["file"], "emu": v["emu"], "start": v["start"] }))
 }
 
 /// Asks the emulator to close like its own close button would. Forcing skips anything it had left to write.
@@ -699,7 +711,7 @@ pub fn close(force: bool) -> Result<String> {
     } else {
         c.args([if force { "-KILL" } else { "-TERM" }, pid.as_str()]);
     }
-    if !c.output()?.status.success() { bail!("Fermeture impossible : ferme le jeu depuis sa fenêtre."); }
+    if !c.output()?.status.success() { bail!("Fermeture impossible : fermer le jeu depuis sa fenêtre."); }
     crate::log::info(if force { "game closed by force" } else { "game close requested" });
     Ok(if force { "Jeu fermé.".to_string() } else { "Fermeture demandée.".to_string() })
 }

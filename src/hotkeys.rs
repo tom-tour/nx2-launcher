@@ -2,7 +2,7 @@
 // [UI] Shortcuts\Main%20Window\<name>\KeySeq for the keyboard and \Controller_KeySeq for a
 // combination on player 1's controller (QtConfig::SaveShortcutValues, ControllerShortcut::SetKey).
 
-use crate::config::{load, prepare_common_edit, put, read, save};
+use crate::config::{load, put, read};
 use crate::controls::{common_path, quote};
 use anyhow::{anyhow, bail, Result};
 use serde_json::{json, Value};
@@ -87,17 +87,16 @@ pub fn set(id: &str, field: &str, v: &str) -> Result<()> {
         "pad" => { check_pad(v)?; ("Controller_KeySeq", *p) }
         _ => bail!("Raccourci inconnu."),
     };
-    prepare_common_edit()?;
-    let path = common_path();
-    let (mut lines, crlf) = load(&path);
-    if !v.is_empty() {
-        let same = |a: &str| if field == "pad" { sorted(a) == sorted(v) } else { a.eq_ignore_ascii_case(v) };
-        if LIST.iter().any(|(other, k2, p2)| other[0] != id && same(&value(&lines, other, ini_field, if field == "key" { k2 } else { p2 }))) {
-            bail!("Ce raccourci sert déjà à une autre action.");
+    crate::config::edit_common(|lines| {
+        if !v.is_empty() {
+            let same = |a: &str| if field == "pad" { sorted(a) == sorted(v) } else { a.eq_ignore_ascii_case(v) };
+            if LIST.iter().any(|(other, k2, p2)| other[0] != id && same(&value(lines, other, ini_field, if field == "key" { k2 } else { p2 }))) {
+                bail!("Ce raccourci sert déjà à une autre action.");
+            }
         }
-    }
-    write(&mut lines, names, ini_field, v, default);
-    save(&path, &lines, crlf)
+        write(lines, names, ini_field, v, default);
+        Ok(())
+    })
 }
 
 fn sorted(v: &str) -> Vec<&str> {
@@ -108,14 +107,13 @@ fn sorted(v: &str) -> Vec<&str> {
 
 /// Puts every shortcut of the list back to the emulators' defaults.
 pub fn reset() -> Result<()> {
-    prepare_common_edit()?;
-    let path = common_path();
-    let (mut lines, crlf) = load(&path);
-    for (names, k, p) in LIST.iter() {
-        write(&mut lines, names, "KeySeq", k, k);
-        write(&mut lines, names, "Controller_KeySeq", p, p);
-    }
-    save(&path, &lines, crlf)
+    crate::config::edit_common(|lines| {
+        for (names, k, p) in LIST.iter() {
+            write(lines, names, "KeySeq", k, k);
+            write(lines, names, "Controller_KeySeq", p, p);
+        }
+        Ok(())
+    })
 }
 
 #[cfg(test)]

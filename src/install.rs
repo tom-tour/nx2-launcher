@@ -43,9 +43,7 @@ pub fn options() -> Value {
 }
 
 pub fn stay() -> Result<()> {
-    let mut s = load_settings();
-    s.install_asked = true;
-    save_settings(&s)
+    update_settings(|s| { s.install_asked = true; Ok(()) })
 }
 
 /// A chosen folder gets its own NX2 Launcher subfolder, because Files is created next to the program.
@@ -54,7 +52,7 @@ fn target_dir(kind: &str, custom: &str) -> Result<PathBuf> {
         return Ok(recommended());
     }
     if custom.trim().is_empty() {
-        bail!("Choisis un dossier.");
+        bail!("Choisir un dossier.");
     }
     let p = PathBuf::from(custom.trim());
     if p.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("nx2 launcher") || n.to_string_lossy().eq_ignore_ascii_case("forkbay")) { Ok(p) } else { Ok(p.join("NX2 Launcher")) }
@@ -68,14 +66,14 @@ pub fn install(kind: &str, custom: &str, start_menu: bool, desktop: bool) -> Res
         stay()?;
         return Ok(current);
     }
-    let cannot = || anyhow!("Impossible d'écrire dans {} : choisis un autre dossier.", dir.display());
+    let cannot = || anyhow!("Impossible d'écrire dans {} : choisir un autre dossier.", dir.display());
     fs::create_dir_all(&dir).map_err(|_| cannot())?;
     let target = dir.join(EXE_NAME);
     let tmp = dir.join(format!("{EXE_NAME}.tmp"));
     fs::copy(&current, &tmp).map_err(|_| cannot())?;
     if fs::rename(&tmp, &target).is_err() {
         let _ = fs::remove_file(&tmp);
-        bail!("Un autre NX2 Launcher est déjà ouvert dans {} : ferme-le, puis réessaie.", dir.display());
+        bail!("Un autre NX2 Launcher est déjà ouvert dans {} : le fermer, puis réessayer.", dir.display());
     }
     // The new copy must not ask again.
     let manager = dir.join("Files").join("Manager");

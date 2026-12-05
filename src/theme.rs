@@ -9,7 +9,8 @@ use std::path::Path;
 const MAX_SIZE: u64 = 16 * 1024;
 
 fn hex(v: &Value) -> Option<String> {
-    v.as_str().filter(|s| Regex::new("^#[0-9a-fA-F]{6}$").unwrap().is_match(s)).map(str::to_lowercase)
+    static HEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| Regex::new("^#[0-9a-fA-F]{6}$").unwrap());
+    v.as_str().filter(|s| HEX.is_match(s)).map(str::to_lowercase)
 }
 
 /// Keeps only known fields with valid values, and refuses the rest.
@@ -40,12 +41,13 @@ pub fn import(path: &Path) -> Result<Value> {
         bail!("Ce fichier ne ressemble pas à un thème NX2 Launcher.");
     }
     let theme = clean(&raw)?;
-    let mut s = load_settings();
     let name = theme["name"].clone();
-    s.user_themes.retain(|t| t["name"] != name);
-    s.user_themes.push(theme.clone());
-    s.theme = format!("user:{}", name.as_str().unwrap_or(""));
-    save_settings(&s)?;
+    update_settings(|s| {
+        s.user_themes.retain(|t| t["name"] != name);
+        s.user_themes.push(theme.clone());
+        s.theme = format!("user:{}", name.as_str().unwrap_or(""));
+        Ok(())
+    })?;
     Ok(theme)
 }
 
@@ -56,12 +58,11 @@ pub fn export(path: &Path, theme: &Value) -> Result<String> {
 }
 
 pub fn remove(name: &str) -> Result<()> {
-    let mut s = load_settings();
-    s.user_themes.retain(|t| t["name"].as_str() != Some(name));
-    if s.theme == format!("user:{name}") {
-        s.theme = "aurora".into();
-    }
-    save_settings(&s)
+    update_settings(|s| {
+        s.user_themes.retain(|t| t["name"].as_str() != Some(name));
+        if s.theme == format!("user:{name}") { s.theme = "aurora".into(); }
+        Ok(())
+    })
 }
 
 /// Older settings stored the mode in the theme field.
@@ -76,7 +77,7 @@ pub fn migrate(s: &mut Settings) {
 }
 
 pub fn set(a: &Value) -> Result<()> {
-    let mut s = load_settings();
+    update_settings(|s| {
     if let Some(m) = a["mode"].as_str().filter(|m| ["dark", "light", "black"].contains(m)) {
         s.mode = m.to_string();
     }
@@ -92,7 +93,8 @@ pub fn set(a: &Value) -> Result<()> {
     if let Some(c) = a["custom"].as_object() {
         s.custom_colors = c.iter().filter_map(|(k, v)| hex(v).map(|x| (k.clone(), x))).collect();
     }
-    save_settings(&s)
+    Ok(())
+    })
 }
 
 #[cfg(test)]

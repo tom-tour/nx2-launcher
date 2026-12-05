@@ -68,27 +68,27 @@ pub fn game_key_for(arg: &str) -> String {
 }
 
 pub fn add_game_dir(path: &Path) -> Result<String> {
-    if !path.is_dir() { bail!("Choisis un dossier."); }
+    if !path.is_dir() { bail!("Choisir un dossier."); }
     let same = |a: &Path, b: &Path| fs::canonicalize(a).ok().is_some_and(|x| fs::canonicalize(b).ok() == Some(x));
     if same(path, &root().join("Roms")) { bail!("Ce dossier est déjà utilisé."); }
-    let mut s = load_settings();
-    if s.game_dirs.iter().any(|d| same(Path::new(d), path)) { bail!("Ce dossier est déjà utilisé."); }
-    s.game_dirs.push(path.to_string_lossy().into_owned());
-    save_settings(&s)?;
+    update_settings(|s| {
+        if s.game_dirs.iter().any(|d| same(Path::new(d), path)) { bail!("Ce dossier est déjà utilisé."); }
+        s.game_dirs.push(path.to_string_lossy().into_owned());
+        Ok(())
+    })?;
     let mut found = vec![];
     scan_games(path, 3, &mut found);
     Ok(format!("Dossier ajouté : {} jeu(x) trouvé(s). Rien n'a été déplacé.", found.len()))
 }
 
 pub fn remove_game_dir(path: &str) -> Result<()> {
-    let mut s = load_settings();
-    s.game_dirs.retain(|d| d != path);
-    save_settings(&s)
+    update_settings(|s| { s.game_dirs.retain(|d| d != path); Ok(()) })
 }
 
 pub fn display_name(file: &str) -> String {
     let stem = Path::new(file).file_stem().and_then(|s| s.to_str()).unwrap_or(file);
-    let clean = Regex::new(r"\s*[\[(][^\])]*[\])]").unwrap().replace_all(stem, "").trim().to_string();
+    static TAGS: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| Regex::new(r"\s*[\[(][^\])]*[\])]").unwrap());
+    let clean = TAGS.replace_all(stem, "").trim().to_string();
     if clean.is_empty() { stem.to_string() } else { clean }
 }
 

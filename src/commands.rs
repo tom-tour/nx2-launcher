@@ -21,8 +21,8 @@ fn state() -> Result<Value> {
     let s = load_settings();
     let data = data_path();
     let times = playtime::Times::read();
-    let games: Vec<Value> = rom_files().iter().map(|f| { let (played, last) = times.of(f); json!({ "file": f, "name": display_name(f), "emu": game_emulator(&s, f), "cover": art::cover_uri(f), "own": config::has_own(f), "hasId": config::game_id(f).is_some(), "played": played, "last": last }) }).collect();
-    let emus: Vec<Value> = emu::list().iter().map(|e| json!({ "name": e.name, "present": emu::find_exe(&root().join(&e.name)).is_some(), "available": e.user || !(if cfg!(windows) { &e.asset } else { &e.linux_asset }).is_empty() })).collect();
+    let games: Vec<Value> = rom_files().iter().map(|f| { let (played, last) = times.of(f); json!({ "file": f, "name": display_name(f), "emu": game_emulator(&s, f), "cover": art::cover_stamp(f), "own": config::has_own(f), "hasId": config::game_id(f).is_some(), "played": played, "last": last }) }).collect();
+    let emus: Vec<Value> = emu::list().iter().map(|e| json!({ "name": e.name, "present": emu::find_exe(&root().join(&e.name)).is_some(), "available": e.user || !e.asset_here().is_empty() })).collect();
     Ok(json!({
         "setupDone": s.setup_done, "theme": s.theme, "mode": s.mode, "gradient": s.gradient, "customSurfaces": s.custom_surfaces, "userThemes": s.user_themes, "customColors": s.custom_colors, "fullscreen": FULLSCREEN.load(Ordering::Relaxed), "padTest": std::env::var("FORKBAY_PADTEST").unwrap_or_default(), "secTest": std::env::var("FORKBAY_SECTEST").is_ok(), "uiTest": std::env::var("FORKBAY_UITEST").unwrap_or_default(), "installPrompt": install::needed(), "fullscreenGames": s.fullscreen_games, "voteAsk": s.vote_ask, "gameDirs": s.game_dirs, "coverSources": art::source_names(), "artSources": art::offered(&s), "artChoice": { "kinds": s.art_kinds, "source": s.art_source, "replace": s.art_replace }, "language": i18n::current(), "languageSetting": s.language, "languages": i18n::languages(), "termsAccepted": s.terms_accepted >= 1, "autoUpdateCheck": s.auto_update_check, "version": update::version(),
         "dataLocation": s.data_location, "customDataPath": s.custom_data_path,
@@ -62,17 +62,17 @@ pub fn dispatch(cmd: &str, a: &Value) -> Result<Value> {
 fn run_command(cmd: &str, a: &Value) -> Result<Value> {
     let msg = |m: String| json!({ "message": i18n::t(&m) });
     Ok(match cmd {
-        "set_language" => { let mut s = load_settings(); s.language = s_arg(a, "language"); save_settings(&s)?; i18n::page_locale() }
+        "set_language" => { update_settings(|s| { s.language = s_arg(a, "language"); Ok(()) })?; i18n::page_locale() }
         "locale" => i18n::page_locale(),
-        "accept_terms" => { let mut s = load_settings(); s.terms_accepted = 1; save_settings(&s)?; json!({}) }
+        "accept_terms" => { update_settings(|s| { s.terms_accepted = 1; Ok(()) })?; json!({}) }
         "compat" => compat::data()?,
         "vote_pending" => json!({ "ask": crate::vote::pending() }),
         "vote" => msg(crate::vote::send(&s_arg(a, "result"))?),
         "vote_skip" => { crate::vote::skip(); json!({}) }
         "vote_forget" => msg(crate::vote::forget()?),
-        "set_vote_ask" => { let mut s = load_settings(); s.vote_ask = a["enabled"].as_bool().unwrap_or(true); save_settings(&s)?; if !s.vote_ask { crate::vote::skip(); } json!({}) }
+        "set_vote_ask" => { let on = a["enabled"].as_bool().unwrap_or(true); update_settings(|s| { s.vote_ask = on; Ok(()) })?; if !on { crate::vote::skip(); } json!({}) }
         "notices" => json!({ "text": include_str!("../assets/THIRD-PARTY.txt") }),
-        "set_auto_update" => { let mut s = load_settings(); s.auto_update_check = a["enabled"].as_bool().unwrap_or(true); save_settings(&s)?; json!({}) }
+        "set_auto_update" => { update_settings(|s| { s.auto_update_check = a["enabled"].as_bool().unwrap_or(true); Ok(()) })?; json!({}) }
         "about" => json!({ "version": update::version(), "license": include_str!("../LICENSE"), "repo": update::REPO_URL, "kofi": update::KOFI_URL }),
         "report_collect" => report::collect(&s_arg(a, "game"), a["log"].as_bool().unwrap_or(true))?,
         "report_save" => { report::save(&s_arg(a, "text"))?; json!({}) }
@@ -105,8 +105,8 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
         "backup_set" => { backup::set(a["enabled"].as_bool(), a["keep"].as_u64())?; json!({}) }
         "emu_clear_shaders" => msg(emu::clear_shaders(&s_arg(a, "name"))?),
         "emu_remove" => msg(emu::remove(&s_arg(a, "name"))?),
-        "set_game_emu" => { let mut s = load_settings(); s.games.insert(s_arg(a, "file"), s_arg(a, "emu")); save_settings(&s)?; json!({}) }
-        "set_default_emu" => { let mut s = load_settings(); s.default_emulator = s_arg(a, "emu"); save_settings(&s)?; json!({}) }
+        "set_game_emu" => { update_settings(|s| { s.games.insert(s_arg(a, "file"), s_arg(a, "emu")); Ok(()) })?; json!({}) }
+        "set_default_emu" => { update_settings(|s| { s.default_emulator = s_arg(a, "emu"); Ok(()) })?; json!({}) }
         "set_theme" => { theme::set(a)?; json!({}) }
         "theme_import" => {
             let p = if a["path"].is_string() { Some(PathBuf::from(s_arg(a, "path"))) } else { rfd::FileDialog::new().add_filter("NX2 Launcher", &["json"]).pick_file() };
@@ -123,7 +123,7 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
         "selftest" => { if let Ok(f) = std::env::var("FORKBAY_SELFTEST") { std::fs::write(f, s_arg(a, "text"))?; } json!({}) }
         "selftest_crash" => { if std::env::var("FORKBAY_SELFTEST").is_ok() { panic!("test crash in {}", data_path().display()); } json!({}) }
         "quit" => std::process::exit(0),
-        "finish_setup" => { let mut s = load_settings(); s.setup_done = true; save_settings(&s)?; json!({}) }
+        "finish_setup" => { update_settings(|s| { s.setup_done = true; Ok(()) })?; json!({}) }
         "play" => { crate::sdl::stop(); std::process::Command::new(std::env::current_exe()?).arg("--launch").arg(game_arg(&s_arg(a, "file"))).spawn()?; json!({}) }
         "open_emulator" => { std::process::Command::new(std::env::current_exe()?).arg("--open").arg(s_arg(a, "name")).spawn()?; json!({}) }
         "sources" => import::sources(),
@@ -180,6 +180,8 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
             json!({})
         }
         "controls_poll" => controls::capture_poll()?,
+        "cover" => json!(art::cover_uri(&s_arg(a, "file"))),
+        "controls_defaults" => controls::defaults(&a["device"])?,
         "controls_nav_device" => { controls::nav_device(&a["device"])?; json!({}) }
         "controls_nav" => { controls::set_nav(&a["controls"])?; json!({}) }
         "controls_release" => { crate::sdl::stop(); json!({}) }
@@ -193,15 +195,15 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
         "art_sources" => art::source_list(&load_settings()),
         "art_source_enable" => { art::set_enabled(&s_arg(a, "name"), a["enabled"].as_bool().unwrap_or(true))?; json!({}) }
         "art_source_add" => {
-            let p = if a["path"].is_string() { Some(PathBuf::from(s_arg(a, "path"))) } else { rfd::FileDialog::new().set_title(i18n::t("Choisis une source d'images")).add_filter("JSON", &["json"]).pick_file() };
+            let p = if a["path"].is_string() { Some(PathBuf::from(s_arg(a, "path"))) } else { rfd::FileDialog::new().set_title(i18n::t("Choisir une source d'images")).add_filter("JSON", &["json"]).pick_file() };
             match p { Some(p) => msg(art::add_source(&p)?), None => json!({}) }
         }
         "grid_key_test" => msg(art::test_key(&s_arg(a, "key"))?),
-        "grid_key_remove" => { let mut s = load_settings(); s.steam_grid_key.clear(); save_settings(&s)?; json!({}) }
+        "grid_key_remove" => { update_settings(|s| { s.steam_grid_key.clear(); Ok(()) })?; json!({}) }
         "game_session" => json!({ "session": emu::session(), "other": a["other"].as_bool().unwrap_or(false).then(emu::any_running) }),
         "game_close" => msg(emu::close(a["force"].as_bool().unwrap_or(false))?),
         "set_image" => { art::set_image(&s_arg(a, "file"), &s_arg(a, "kind"), Path::new(&s_arg(a, "path")))?; json!({}) }
-        "set_fullscreen_games" => { let mut s = load_settings(); s.fullscreen_games = a["enabled"].as_bool().unwrap_or(true); save_settings(&s)?; json!({}) }
+        "set_fullscreen_games" => { update_settings(|s| { s.fullscreen_games = a["enabled"].as_bool().unwrap_or(true); Ok(()) })?; json!({}) }
         "game_dir_add" => msg(add_game_dir(Path::new(&s_arg(a, "path")))?),
         "game_dir_remove" => { remove_game_dir(&s_arg(a, "path"))?; json!({}) }
         "steam_ui_detect" => json!({ "active": steam::big_picture() }),
@@ -218,9 +220,9 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
             if target != std::env::current_exe()? { install::restart_at(&target)?; }
             json!({ "path": target.to_string_lossy() })
         }
-        "set_grid_key" => { let mut s = load_settings(); s.steam_grid_key = protect(s_arg(a, "key").trim()); save_settings(&s)?; json!({}) }
+        "set_grid_key" => { update_settings(|s| { s.steam_grid_key = protect(s_arg(a, "key").trim()); Ok(()) })?; json!({}) }
         "cloud_save" => {
-            let mut s = load_settings();
+            update_settings(|s| {
             s.sync.enabled = a["enabled"].as_bool().unwrap_or(false);
             s.sync.provider = s_arg(a, "provider");
             s.sync.folder_path = s_arg(a, "folderPath").trim().to_string();
@@ -228,8 +230,9 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
             s.sync.keep_backups = a["keepBackups"].as_u64().unwrap_or(10).max(1) as u32;
             let secret = s_arg(a, "googleSecret");
             if !secret.is_empty() { s.sync.google_client_secret = protect(secret.trim()); }
-            if s.sync.enabled && s.sync.provider == "folder" && !Path::new(&s.sync.folder_path).is_dir() { bail!("Choisis un dossier de synchronisation existant."); }
-            save_settings(&s)?;
+            if s.sync.enabled && s.sync.provider == "folder" && !Path::new(&s.sync.folder_path).is_dir() { bail!("Choisir un dossier de synchronisation existant."); }
+            Ok(())
+            })?;
             json!({})
         }
         "cloud_sync" => {

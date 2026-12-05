@@ -166,7 +166,7 @@ pub fn find_and_run() {
             }
         }
     }
-    rfd::MessageDialog::new().set_title("NX2 Launcher").set_description(crate::i18n::t("Dossier de NX2 Launcher introuvable. Branche le disque, ou ouvre NX2 Launcher depuis son nouvel emplacement et clique sur Enregistrer dans Steam.")).set_level(rfd::MessageLevel::Warning).show();
+    rfd::MessageDialog::new().set_title("NX2 Launcher").set_description(crate::i18n::t("Dossier de NX2 Launcher introuvable. Brancher le disque, ou ouvrir NX2 Launcher depuis son nouvel emplacement et cliquer sur Enregistrer dans Steam.")).set_level(rfd::MessageLevel::Warning).show();
 }
 
 fn exe_path() -> PathBuf { std::env::current_exe().unwrap_or_default() }
@@ -253,7 +253,7 @@ pub fn save_shortcuts(path: &Path, wanted: &[String], tool: bool) -> Result<()> 
             continue;
         }
         let Some(game) = managed_game(&e) else { result.push(e); continue };
-        let file = game.trim_start_matches("Roms/").trim_start_matches("Roms\\").to_string();
+        let file = crate::games::game_key_for(&game);
         if !wanted.contains(&file) { continue; }
         let (exe, opts) = exe_and_options(&file, &launcher);
         set_text(&mut e, "Exe", &exe);
@@ -334,7 +334,7 @@ pub fn load(account: &str) -> Result<Value> {
     for e in &entries {
         if is_tool(e) { tool = true; if !is_current(e) || !text_field(e, "LaunchOptions").contains(TOOL_FLAG) { stale += 1; } continue; }
         if let Some(g) = managed_game(e) {
-            managed.push(g.trim_start_matches("Roms/").trim_start_matches("Roms\\").to_string());
+            managed.push(crate::games::game_key_for(&g));
             if !is_current(e) { stale += 1; }
         }
     }
@@ -346,11 +346,19 @@ fn steam_running() -> bool { running_processes().iter().any(|p| p == "steam") }
 /// Closes Steam when needed (it would overwrite the change), then reopens it.
 pub fn save(account: &str, games: &[String], tool: bool) -> Result<String> {
     let steam = steam_dir().ok_or_else(|| anyhow::anyhow!("Steam introuvable sur ce PC."))?;
-    let bin = if cfg!(windows) { steam.join("steam.exe") } else { PathBuf::from("steam") };
+    // Steam installed with Flatpak is started through it.
+    let flatpak = steam.to_string_lossy().contains(".var/app/com.valvesoftware.Steam");
+    let run = |arg: Option<&str>| {
+        let mut c = if cfg!(windows) { std::process::Command::new(steam.join("steam.exe")) }
+            else if flatpak { let mut c = std::process::Command::new("flatpak"); c.args(["run", "com.valvesoftware.Steam"]); c }
+            else { std::process::Command::new("steam") };
+        if let Some(a) = arg { c.arg(a); }
+        c.spawn()
+    };
     let test_mode = std::env::var("FORKBAY_STEAM").is_ok();
     let mut restart = false;
     if !test_mode && steam_running() {
-        let _ = std::process::Command::new(&bin).arg("-shutdown").spawn();
+        let _ = run(Some("-shutdown"));
         for _ in 0..90 {
             if !steam_running() { break; }
             std::thread::sleep(std::time::Duration::from_millis(500));
@@ -359,7 +367,7 @@ pub fn save(account: &str, games: &[String], tool: bool) -> Result<String> {
         restart = true;
     }
     let r = save_shortcuts(&vdf_path(&steam, account), games, tool).and_then(|_| crate::art::update_steam_art(&vdf_path(&steam, account)));
-    if restart { let _ = std::process::Command::new(&bin).spawn(); }
+    if restart { let _ = run(None); }
     let images = r?;
     Ok(format!("Enregistré : {} jeu(x) dans Steam, {images} image(s).", games.len()))
 }

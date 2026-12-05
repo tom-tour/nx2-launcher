@@ -114,7 +114,7 @@ fn launch(game: Option<&str>, forced: Option<&str>) -> Result<()> {
     emu::run(&emu_name, path.as_deref(), &game.map(game_key_for).unwrap_or_default())?;
     if do_sync {
         if let Err(e) = cloud::sync(&load_settings(), &|w, l, d, m| cloud::ask_conflict(w, l, d, m, false)) {
-            notify(&format!("Envoi vers le cloud impossible :\n{e}\n\nTa sauvegarde reste bien sur ce PC et sera envoyée à la prochaine synchronisation."));
+            notify(&format!("Envoi vers le cloud impossible :\n{e}\n\nLa sauvegarde reste bien sur ce PC et sera envoyée à la prochaine synchronisation."));
         }
     }
     Ok(())
@@ -140,15 +140,16 @@ fn window_icon() -> Option<Icon> {
 /// Keeps the window's size for the next start. A maximized or full screen window keeps the size it had before.
 fn remember_window(window: &tao::window::Window) {
     if window.fullscreen().is_some() { return; }
-    let mut s = load_settings();
     let maximized = window.is_maximized();
     let size = window.inner_size().to_logical::<f64>(window.scale_factor());
-    s.window = Some(match (maximized, s.window) {
-        (true, Some((w, h, _))) => (w, h, true),
-        (true, None) => (0.0, 0.0, true),
-        (false, _) => (size.width.round(), size.height.round(), false),
+    let _ = update_settings(|s| {
+        s.window = Some(match (maximized, s.window) {
+            (true, Some((w, h, _))) => (w, h, true),
+            (true, None) => (0.0, 0.0, true),
+            (false, _) => (size.width.round(), size.height.round(), false),
+        });
+        Ok(())
     });
-    let _ = save_settings(&s);
 }
 
 fn run_gui(fullscreen: bool) -> Result<()> {

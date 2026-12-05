@@ -30,35 +30,41 @@ function padCycle(sel,d){const n=sel.selectedIndex+d;if(n<0||n>=sel.options.leng
 document.addEventListener('focusout',e=>{if(PADSEL&&e.target==PADSEL.sel)padSelClose(false)});
 function padPage(d){if($('wiz').style.display=='block')return;const i=pages.findIndex(([p])=>$('p-'+p).classList.contains('on'));const n=(i+d+pages.length)%pages.length;go(pages[n][0]);const b=$('n-'+pages[n][0]);b.focus()}
 window.padAction=name=>{document.documentElement.dataset.pad='1';const cur=document.activeElement;if(PADSEL&&PADSEL.sel!=cur)padSelClose(false);if(PADSEL){if(name=='a'||name=='b')return padSelClose(name=='a');if(name=='left'||name=='up')return padCycle(cur,-1);if(name=='right'||name=='down')return padCycle(cur,1);return}if(['up','down','left','right'].includes(name))return padMove(name);if(name=='a'){if(cur&&cur.tagName=='SELECT'&&padItems().includes(cur))return padSelOpen(cur);if(cur&&padItems().includes(cur))cur.click();else padMove('down');return}if(name=='y'){const g=cur&&cur.closest&&cur.closest('.game');if(g)g.querySelector('.gear').click();return}if(name=='b'){if($('imgBox').style.display=='block')return closeBox();if($('wiz').style.display=='block'){if(wi>0)wiz(-1);return}const n=document.querySelector('nav button.on');if(n)n.focus();return}if(name=='lb')padPage(-1);if(name=='rb')padPage(1)};
-const PAD_MAP={12:'up',13:'down',14:'left',15:'right',0:'a',1:'b',3:'y',4:'lb',5:'rb'};let padHeld={},padSeen=false;
-// The controller is read by NX2 Launcher itself, with its own controls from the Controller page, which are
-// player 1's until they are set apart: A in NX2 Launcher is then the button that is A in the games. The browser's own reading stays for a controller those
-// controls do not use. The controller is let go while a game runs and while NX2 Launcher is not in front.
+let padHeld={},padSeen=false;
+// The controllers are read by NX2 Launcher itself (SDL), the same on every system: one reading for the whole page,
+// every 45 ms while the page moves with the controller or shows the Controller page. The page moves with its own
+// controls from the Controller page, player 1's until they are set apart: A in NX2 Launcher is then the button that
+// is A in the games. When the controller of those controls is not plugged in, the first one plugged in is used with
+// the controls it gets when chosen. The controllers are let go while a game runs and while NX2 Launcher is not in front.
 const NAV_CTL={up:'button_dup',down:'button_ddown',left:'button_dleft',right:'button_dright',a:'button_a',b:'button_b',y:'button_y',lb:'button_l',rb:'button_r'};
-let NAVSTATES=null,navBusy=false,navAt=0,navCtlAt=0,navHeld=false;
+let PADSTATES=[],padBusy=false,padAt=0,padSeq=0,navCtlAt=0,navHeld=false;
 function navFree(){return document.hasFocus()&&!SESSION&&!OTHER&&!(window.NAVPAUSE>Date.now())}
-function navRead(now){if(navBusy||now-navAt<45)return;navBusy=true;navAt=now;
+function padRead(now){if(padBusy||now-padAt<45)return;padBusy=true;padAt=now;
   if(!CTL&&now-navCtlAt>5000){navCtlAt=now;call('controls_get').then(c=>{if(!CTL)CTL=c}).catch(()=>{})}
-  call('controls_states').then(s=>{NAVSTATES=navFree()?s:null;navHeld=true}).catch(()=>{NAVSTATES=null}).finally(()=>{navBusy=false})}
-function navRelease(){NAVSTATES=null;if(!navHeld)return;navHeld=false;if(!$('p-pad').classList.contains('on')||!document.hasFocus())call('controls_release').catch(()=>{})}
-// What the controller presses now, or null when it is not plugged in or its controls are keys.
-function navFromSdl(){if(!CTL||!NAVSTATES||!NAVSTATES.length)return null;const c=navPlayer().controls;
-  const sdl=t=>{const p=pParse(t);return p.engine=='sdl'&&NAVSTATES.some(x=>x.guid==p.guid&&x.port==Number(p.port||0))};
-  const stick=pParse(c.sticks.lstick).engine=='sdl'&&sdl(c.sticks.lstick);
-  if(!stick&&!Object.values(NAV_CTL).some(k=>sdl(c.buttons[k])))return null;
-  const on={};for(const n in NAV_CTL)if(sdl(c.buttons[NAV_CTL[n]])&&ctlActive(c.buttons[NAV_CTL[n]],NAVSTATES))on[n]=1;
-  const pos=stick?ctlStickPos(c.sticks.lstick,NAVSTATES):null;if(pos){if(pos[0]<-.6)on.left=1;if(pos[0]>.6)on.right=1;if(pos[1]>.6)on.up=1;if(pos[1]<-.6)on.down=1}return on}
-function navFromBrowser(){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];if(!pads.length)return null;const p=pads[0],on={};for(const k in PAD_MAP)if(p.buttons[k]&&p.buttons[k].pressed)on[PAD_MAP[k]]=1;const x=p.axes[0]||0,y=p.axes[1]||0;if(x<-.6)on.left=1;if(x>.6)on.right=1;if(y<-.6)on.up=1;if(y>.6)on.down=1;return on}
-// While a control or a shortcut waits for a press, the buttons held are only noted: the press that sets it
-// is still held when the wait ends, and must not move the page or open the wait again.
-// After the wait, the page answers the controller again only once every button has been let go for a moment:
-// the two readings (NX2 Launcher's and the browser's) do not see a press at the same instant.
-let padQuiet=0;
-function padPoll(now){if(window.PADHOLD){if(navFree())navRead(now);padQuiet=-1;padHeld={};requestAnimationFrame(padPoll);return}
-  if(navFree())navRead(now);else navRelease();
-  const on=document.hasFocus()?(navFromSdl()||navFromBrowser()):null;
-  if(padQuiet){const any=on&&Object.keys(on).length;if(any||padQuiet<0)padQuiet=any?-1:now+150;if(padQuiet>0&&now>padQuiet)padQuiet=0;padHeld={};if(on)for(const n in on)padHeld[n]={t:now+1e12,r:true};requestAnimationFrame(padPoll);return}
-  if(on){if(!padSeen){padSeen=true;$('padHint').textContent='A / B / Y / L / R';}for(const n in on){const h=padHeld[n];const move=['up','down','left','right'].includes(n);if(!h||(move&&now-h.t>(h.r?140:420))){padAction(n);padHeld[n]={t:now,r:!!h}}}for(const n in padHeld)if(!on[n])delete padHeld[n]}else padHeld={};
+  call('controls_states',{},2000).then(s=>{PADSTATES=s;padSeq++;navHeld=true;padStatesRead()}).catch(()=>{PADSTATES=[]}).finally(()=>{padBusy=false})}
+function navRelease(){PADSTATES=[];if(!navHeld)return;navHeld=false;if(!$('p-pad').classList.contains('on')||!document.hasFocus())call('controls_release').catch(()=>{})}
+// Who uses each new reading: the Controller page lights up what is pressed.
+function padStatesRead(){if(typeof ctlStatesRead=='function')ctlStatesRead()}
+// The controls a set of controls stands for now: themselves when their controller is plugged in, else those the first
+// controller plugged in gets when chosen (asked once per controller; null until the answer comes).
+let PADFALLBACK={};
+function padPlugged(t){const p=pParse(t);return p.engine=='sdl'&&!!padState(p)}
+function padControlsNow(c){if(!PADSTATES.length)return null;if(Object.values(c.buttons).some(padPlugged)||Object.values(c.sticks).some(padPlugged))return c;
+  const d=PADSTATES[0],key=d.guid+':'+d.port,f=PADFALLBACK[key];if(f===undefined){PADFALLBACK[key]=null;call('controls_defaults',{device:{guid:d.guid,port:d.port}}).then(m=>{PADFALLBACK[key]={buttons:m.buttons||{},sticks:m.sticks||{},motions:{}}}).catch(()=>{})}return f||null}
+// What the controller presses now for the page, worked out once per reading.
+let navOn=null,navSeq=-1;
+function navFromSdl(){if(navSeq==padSeq)return navOn;navSeq=padSeq;navOn=null;if(!CTL)return null;const c=padControlsNow(navPlayer().controls);if(!c)return null;
+  // Only the controller: keys set in these controls are the keyboard's, which moves the page by itself.
+  const pad=t=>pParse(t).engine=='sdl';
+  const on={};for(const n in NAV_CTL)if(pad(c.buttons[NAV_CTL[n]])&&ctlActive(c.buttons[NAV_CTL[n]]))on[n]=1;
+  const pos=pad(c.sticks.lstick)?ctlStickPos(c.sticks.lstick):null;if(pos){if(pos[0]<-.6)on.left=1;if(pos[0]>.6)on.right=1;if(pos[1]>.6)on.up=1;if(pos[1]<-.6)on.down=1}return navOn=on}
+// While a control or a shortcut waits for a press, the buttons held are only noted: the press that sets it is still
+// held when the wait ends, and acts on the page only once let go and pressed again.
+function padPoll(now){const pageOn=$('p-pad').classList.contains('on'),free=navFree();
+  if(document.hasFocus()&&(free||pageOn))padRead(now);else navRelease();
+  const on=window.PADFAKE?PADFAKE():free?navFromSdl():null;
+  if(window.PADHOLD){padHeld={};if(on)for(const n in on)padHeld[n]={t:Infinity,r:true};requestAnimationFrame(padPoll);return}
+  if(on){if(!padSeen&&Object.keys(on).length){padSeen=true;$('padHint').textContent='A / B / Y / L / R';}for(const n in on){const h=padHeld[n];const move=['up','down','left','right'].includes(n);if(!h||(move&&now-h.t>(h.r?140:420))){padAction(n);padHeld[n]={t:now,r:!!h}}}for(const n in padHeld)if(!on[n])delete padHeld[n]}else padHeld={};
   requestAnimationFrame(padPoll)}
 // Controls changed in an emulator's own window are read again when NX2 Launcher comes back in front.
 window.addEventListener('focus',()=>{if(!$('p-pad').classList.contains('on'))call('controls_get').then(c=>{CTL=c}).catch(()=>{})});

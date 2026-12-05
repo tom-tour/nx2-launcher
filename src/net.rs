@@ -99,8 +99,8 @@ pub fn get_json_cached(url: &str, fresh_secs: u64) -> Result<Value> {
                 crate::log::info(&format!("{url}: {e}, last copy used"));
                 Ok(s["body"].clone())
             }
-            None if matches!(status(&e), Some(403 | 429)) && wait_min > 0 => Err(anyhow!("GitHub limite le nombre de vérifications par heure : réessaie dans {wait_min} min.")),
-            None if matches!(status(&e), Some(403 | 429)) => Err(anyhow!("GitHub limite le nombre de vérifications par heure : réessaie un peu plus tard.")),
+            None if matches!(status(&e), Some(403 | 429)) && wait_min > 0 => Err(anyhow!("GitHub limite le nombre de vérifications par heure : réessayer dans {wait_min} min.")),
+            None if matches!(status(&e), Some(403 | 429)) => Err(anyhow!("GitHub limite le nombre de vérifications par heure : réessayer un peu plus tard.")),
             None => Err(e),
         },
     }
@@ -265,6 +265,6 @@ mod tests {
         let reset = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() + 600;
         let url = serve(vec![Box::new(move |_| format!("HTTP/1.1 403 Forbidden\r\nx-ratelimit-reset: {reset}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}").into_bytes())]);
         let err = super::get_json_cached(&url, 300).unwrap_err().to_string();
-        assert!(err.contains("réessaie dans 10 min") || err.contains("réessaie dans 9 min"), "{err}");
+        assert!(err.contains("réessayer dans 10 min") || err.contains("réessayer dans 9 min"), "{err}");
     }
 }

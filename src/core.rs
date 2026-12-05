@@ -104,13 +104,29 @@ pub fn manager_dir() -> PathBuf {
     root().join("Manager")
 }
 
+/// The settings as last read, with the file's date and size then: read again only when the file changed.
+type Stamp = Option<(std::time::SystemTime, u64)>;
+static LOADED: std::sync::Mutex<Option<(Stamp, Settings)>> = std::sync::Mutex::new(None);
+
 pub fn load_settings() -> Settings {
     let path = manager_dir().join("settings.json");
-    let mut s: Settings = match fs::read_to_string(&path) {
+    let stamp: Stamp = fs::metadata(&path).ok().and_then(|m| Some((m.modified().ok()?, m.len())));
+    if stamp.is_some() {
+        if let Some((st, s)) = LOADED.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+            if *st == stamp { return s.clone(); }
+        }
+    }
+    let s = read_settings(&path);
+    if stamp.is_some() { *LOADED.lock().unwrap_or_else(|e| e.into_inner()) = Some((stamp, s.clone())); }
+    s
+}
+
+fn read_settings(path: &Path) -> Settings {
+    let mut s: Settings = match fs::read_to_string(path) {
         // Text editors may add a byte order mark: it must not reset the settings.
         Ok(t) => serde_json::from_str(t.trim_start_matches('\u{feff}')).unwrap_or_else(|e| {
             // A damaged file is kept aside instead of being overwritten by the next save.
-            let _ = fs::copy(&path, path.with_extension("json.damaged"));
+            let _ = fs::copy(path, path.with_extension("json.damaged"));
             // Written directly: the normal journal reads the settings, which would loop here.
             crate::log::raw("ERROR", &format!("settings.json unreadable: {e}"));
             Settings::default()
@@ -119,14 +135,29 @@ pub fn load_settings() -> Settings {
     };
     crate::theme::migrate(&mut s);
     // Emulators renamed since these settings were saved.
-    s.default_emulator = crate::emu::current_name(&s.default_emulator);
+    let all = crate::emu::list();
+    s.default_emulator = crate::emu::current_name_in(&all, &s.default_emulator);
     for e in s.games.values_mut() {
-        if !e.is_empty() { *e = crate::emu::current_name(e); }
+        if !e.is_empty() { *e = crate::emu::current_name_in(&all, e); }
     }
     s
 }
 
-pub fn save_settings(s: &Settings) -> Result<()> {
+static SETTINGS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Changes the settings: read, changed and written as one step, so that two changes made at the same
+/// time (each request of the page runs on its own thread) both stay. `f` must not change the settings itself.
+/// Nothing is written when `f` fails.
+pub fn update_settings<T>(f: impl FnOnce(&mut Settings) -> Result<T>) -> Result<T> {
+    let _one = SETTINGS.lock().unwrap_or_else(|e| e.into_inner());
+    let mut s = load_settings();
+    let out = f(&mut s)?;
+    write_settings(&s)?;
+    Ok(out)
+}
+
+fn write_settings(s: &Settings) -> Result<()> {
+    *LOADED.lock().unwrap_or_else(|e| e.into_inner()) = None;
     fs::create_dir_all(manager_dir())?;
     let path = manager_dir().join("settings.json");
     let tmp = path.with_extension("json.tmp");
