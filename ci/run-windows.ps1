@@ -18,6 +18,8 @@ function App([string]$root, [string]$cmd, $arg = @{}) {
     Start-Process -FilePath $Bin -ArgumentList '--cli', $cmd, "`"$json`"", "`"$file`"" -Wait -NoNewWindow
     return Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
 }
+# There is no default emulator any more: the roots that launch a game set one, as a player can in Settings.
+function UseDefault([string]$root, [string]$emu = 'Fritchii') { $m = "$root\Manager"; New-Item -ItemType Directory -Force $m | Out-Null; $f = "$m\settings.json"; $c = if (Test-Path $f) { Get-Content $f -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }; $c | Add-Member -Force -NotePropertyName defaultEmulator -NotePropertyValue $emu; [IO.File]::WriteAllText($f, ($c | ConvertTo-Json -Depth 6)) }
 function Check([string]$name, $ok, $detail = '') {
     if ($ok) { "ok   $name" } else { "FAIL $name $detail"; $script:fail = 1 }
 }
@@ -195,6 +197,7 @@ $r = App $rootA 'compat'; Check 'counts read' ($r.ok -and $r.value.stats.v -eq 2
 if ($r.ok) { $v = $r.value; "     carte [$($v.hw.gpu)] $($v.hw.os), jeux $(@($v.games.PSObject.Properties).Count), emulateurs comptes $(@($v.stats.emulators.PSObject.Properties).Count), catalogue $(@($v.catalogue).Count)"; Check 'system named' ($v.hw.os -eq 'Windows'); Check 'game ids given' (@($v.games.'Pokemon Pokopia [0400A3A01EE4C000].nup'.ids) -contains '0400A3A01EE4C000'); Check 'pokopia counted' (@($v.stats.games.'pokemon-pokopia'.cells).Count -ge 1); Check 'emulator addresses' (@($v.stats.emulators.lichii.repos) -contains 'https://github.com/zortos293/lichii') }
 "-- automatic copies and older versions"
 $rootC = "$work\C\Files"; $sc = "$rootC\Data\nand\user\save\0\P\T1\a.bin"; New-Item -ItemType Directory -Force (Split-Path $sc), "$rootC\Roms", "$work\fake" | Out-Null; [IO.File]::WriteAllText($sc, 'one')
+UseDefault $rootC
 $r = App $rootC 'state'; $r = App $rootC 'backup_now'; Check 'copy made' ($r.value.message -match 'enregistr') ($r | ConvertTo-Json -Compress)
 $r = App $rootC 'backup_now'; Check 'unchanged data not copied again' ($r.value.message -match 'Rien')
 Copy-Item "$env:WINDIR\System32\hostname.exe" "$work\fake\fake.exe"; $r = App $rootC 'emu_add_local' @{ name = 'Fake'; exe = "$work\fake\fake.exe" }; Check 'test emulator added' $r.ok $r.error; $r = App $rootC 'set_default_emu' @{ emu = 'Fake' }; [IO.File]::WriteAllText("$rootC\Roms\Game [0400000000000000].nup", 'x'); $r = App $rootC 'set_game_emu' @{ file = 'Game [0400000000000000].nup'; emu = 'Fake' }
@@ -222,6 +225,7 @@ $r = App $rootC 'emu_rollback' @{ name = 'Fake'; version = 'Fake v1' }; Check 'r
 $env:FORKBAY_ROOT = $rootC; $env:FORKBAY_SELFTEST = "$work\sec.txt"; $env:FORKBAY_SECTEST = '1'; $w = Start-Process -FilePath $Bin -PassThru; $sec = ''; for ($i = 0; $i -lt 120 -and $sec -notmatch 'nav=blocked'; $i++) { Start-Sleep -Milliseconds 750; if (Test-Path "$work\sec.txt") { $sec = Get-Content "$work\sec.txt" -Raw } }; Stop-Process -Id $w.Id -Force -ErrorAction SilentlyContinue; Remove-Item Env:\FORKBAY_SELFTEST, Env:\FORKBAY_SECTEST; Check 'page cannot reach or navigate to the web' ($sec -match 'csp=blocked nav=blocked') $sec
 "-- full screen, game folders and images"
 $rootF = "$work\F\Files"; New-Item -ItemType Directory -Force "$rootF\Roms", "$rootF\Fritchii", "$work\games\Sub Folder" | Out-Null
+UseDefault $rootF
 [IO.File]::WriteAllText("$work\games\Sub Folder\Other Game [0400000000000001].nsp", 'x'); [IO.File]::WriteAllText("$work\games\ignored.txt", 'x')
 [IO.File]::WriteAllText("$rootF\Fritchii\args.bat", "@echo %* > ""$work\args.txt""`r`n"); [IO.File]::WriteAllText("$rootF\Fritchii\exe.txt", 'args.bat')
 $r = App $rootF 'state'; $r = App $rootF 'game_dir_add' @{ path = "$work\games" }; Check 'games folder added' ($r.value.message -match '^Dossier ajout.* : 1 ') ($r | ConvertTo-Json -Compress)
@@ -253,6 +257,7 @@ $env:FORKBAY_ROOT = $rootF; $env:FORKBAY_SELFTEST = "$work\ui.txt"; $env:FORKBAY
 Check 'F11 and dropping an image in the window' ($ui -match 'on=true off=false drop=ok') $ui
 "-- emulator settings, running game and image choices"
 $rootG = "$work\G\Files"; New-Item -ItemType Directory -Force "$rootG\Roms", "$rootG\Data\config", "$rootG\Fritchii" | Out-Null
+UseDefault $rootG
 [IO.File]::WriteAllText("$rootG\Roms\Run Game [0400000000000002].nup", 'x'); Copy-Item $Bin "$rootG\Fritchii\emu.exe"; [IO.File]::WriteAllText("$rootG\Fritchii\exe.txt", 'emu.exe')
 $ini = "$rootG\Data\config\qt-config.ini"; [IO.File]::WriteAllText($ini, "[Core]`r`nuse_speed_limit\default=true`r`nuse_speed_limit=true`r`nspeed_limit\default=true`r`nspeed_limit=100`r`n[System]`r`nlanguage_index\default=true`r`nlanguage_index=1`r`nregion_index=1`r`n[UI]`r`nother=keep`r`n")
 $r = App $rootG 'state'; $r = App $rootG 'emu_settings_get'; Check 'settings read' ($r.value.language_index -eq 1 -and $r.value.speed -eq 100 -and $r.value.volume -eq 100) ($r | ConvertTo-Json -Compress)
