@@ -69,7 +69,8 @@ impl Default for Settings {
             steam_grid_key: String::new(),
             data_location: "portable".into(),
             custom_data_path: String::new(),
-            default_emulator: "Fritchii".into(),
+            // None: a game without its own emulator takes the one its reports rate best (games.js), or asks.
+            default_emulator: String::new(),
             games: BTreeMap::new(),
             sync: Sync { provider: "folder".into(), keep_backups: 10, ..Default::default() },
             auto_backup: true,

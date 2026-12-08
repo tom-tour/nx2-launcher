@@ -78,6 +78,10 @@ fn launch(game: Option<&str>, forced: Option<&str>) -> Result<()> {
         (None, Some(g)) => game_emulator(&s, &game_key_for(g)),
         _ => s.default_emulator.clone(),
     };
+    if emu_name.is_empty() {
+        notify("Aucun émulateur choisi pour ce jeu : le choisir sous le jeu, dans NX2 Launcher.");
+        return Ok(());
+    }
     if emu::find_exe(&root().join(&emu_name)).is_none() {
         if !confirm(&format!("{emu_name} n'est pas installé. L'installer maintenant ?")) { return Ok(()); }
         emu::install(&emu_name, "")?;

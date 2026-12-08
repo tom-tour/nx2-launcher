@@ -182,7 +182,7 @@
   "Émulateur": "Emulator",
   "D'autres peuvent être installés plus tard.": "Others can be installed later.",
   "Aucun émulateur installé": "No emulator installed",
-  "Fritchii est le plus polyvalent sous Windows, à essayer en premier.": "Fritchii is the most versatile on Windows: try it first.",
+  "Les rapports de la page Jeux indiquent quel émulateur marche pour chaque jeu.": "The reports on the Games page show which emulator works for each game.",
   "Installer Fritchii": "Install Fritchii",
   "Les jeux": "Games",
   "Ouvrir le dossier": "Open folder",
@@ -680,7 +680,14 @@
   "Après une partie, demander comment elle s'est passée": "After a game, ask how it went",
   "Après 10 minutes de jeu au moins, une fois par semaine au plus pour un même jeu. Le vote est envoyé anonymement à NX2 Compat avec le build, la marque de la carte graphique et le système.": "After at least 10 minutes of play, at most once a week for the same game. The vote is sent anonymously to NX2 Compat with the build, the graphics card maker and the system.",
   "Effacer mes votes de NX2 Compat": "Delete my votes from NX2 Compat",
-  "Arrêter": "Stop"
+  "Arrêter": "Stop",
+  "Choisir un émulateur": "Choose an emulator",
+  "Selon les rapports": "Per the reports",
+  "(selon les rapports)": "(per the reports)",
+  "Choisir d'abord un émulateur pour ce jeu, sous sa jaquette.": "Choose an emulator for this game first, under its cover.",
+  "Pour un jeu sans émulateur choisi. Sans émulateur par défaut, le jeu prend celui que ses rapports donnent jouable sur ce PC.": "For a game with no emulator chosen. With no default emulator, the game uses the one its reports rate playable on this PC.",
+  "Aucun : selon les rapports": "None: per the reports",
+  "Aucun émulateur choisi pour ce jeu : le choisir sous le jeu, dans NX2 Launcher.": "No emulator chosen for this game: choose one under the game, in NX2 Launcher."
  },
  "uiPatterns": [
   [
@@ -760,9 +767,9 @@
    "^(.*) · Installée : (.*?)( · Disponible : (.*))?$",
    "$1 · Installed: $2$3",
    {
-    "Fork Lichii de Frizti : le plus polyvalent": "Frizti's Lichii fork: the most versatile",
-    "Fork Eglantine conseillé pour Mario Kart World": "Eglantine fork recommended for Mario Kart World",
-    "Fork Eglantine optimisé pour les processeurs Zen 3 et pour Zelda Ocarina of Time": "Eglantine fork tuned for Zen 3 processors and for Zelda Ocarina of Time",
+    "Fork Lichii de Frizti": "Frizti's Lichii fork",
+    "Fork Eglantine centré sur Mario Kart World": "Eglantine fork focused on Mario Kart World",
+    "Fork Eglantine ciblant les processeurs Zen 3 et Zelda Ocarina of Time": "Eglantine fork targeting Zen 3 processors and Zelda Ocarina of Time",
     "Eglantine corrigé pour le Steam Deck": "Eglantine with fixes for the Steam Deck",
     "Fork centré sur Pokopia": "Fork focused on Pokopia",
     "Projet Lichii d'origine, sorties fréquentes": "Original Lichii project, frequent releases",
@@ -847,6 +854,10 @@
   [
    "^Comment s'est passé (.+) avec (.+) \\?$",
    "How did $1 go with $2?"
+  ],
+  [
+   "^(.+) · selon les rapports$",
+   "$1 · per the reports"
   ]
  ],
  "messages": [

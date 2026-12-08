@@ -81,6 +81,7 @@ pub fn current_name(name: &str) -> String {
 }
 
 pub fn current_name_in(all: &[Emu], name: &str) -> String {
+    if name.is_empty() { return String::new(); }
     if all.iter().any(|e| e.name == name) || find_exe(&root().join(name)).is_some() {
         return name.to_string();
     }

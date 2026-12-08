@@ -124,7 +124,16 @@ fn run_command(cmd: &str, a: &Value) -> Result<Value> {
         "selftest_crash" => { if std::env::var("FORKBAY_SELFTEST").is_ok() { panic!("test crash in {}", data_path().display()); } json!({}) }
         "quit" => std::process::exit(0),
         "finish_setup" => { update_settings(|s| { s.setup_done = true; Ok(()) })?; json!({}) }
-        "play" => { crate::sdl::stop(); std::process::Command::new(std::env::current_exe()?).arg("--launch").arg(game_arg(&s_arg(a, "file"))).spawn()?; json!({}) }
+        "play" => {
+            crate::sdl::stop();
+            let mut c = std::process::Command::new(std::env::current_exe()?);
+            c.arg("--launch").arg(game_arg(&s_arg(a, "file")));
+            // A game without an emulator of its own is played with the one its reports rate best on this PC.
+            let emu = s_arg(a, "emu");
+            if !emu.is_empty() { c.arg("--emu").arg(emu); }
+            c.spawn()?;
+            json!({})
+        }
         "open_emulator" => { std::process::Command::new(std::env::current_exe()?).arg("--open").arg(s_arg(a, "name")).spawn()?; json!({}) }
         "sources" => import::sources(),
         "inspect" => import::inspect(Path::new(&s_arg(a, "path")))?,

@@ -182,7 +182,7 @@
   "Émulateur": "模拟器",
   "D'autres peuvent être installés plus tard.": "之后可以安装其他模拟器。",
   "Aucun émulateur installé": "未安装模拟器",
-  "Fritchii est le plus polyvalent sous Windows, à essayer en premier.": "Fritchii 在 Windows 上用途最广，建议先试试它。",
+  "Les rapports de la page Jeux indiquent quel émulateur marche pour chaque jeu.": "“游戏”页面中的报告会显示每款游戏适用的模拟器。",
   "Installer Fritchii": "安装 Fritchii",
   "Les jeux": "游戏",
   "Ouvrir le dossier": "打开文件夹",
@@ -680,7 +680,14 @@
   "Après une partie, demander comment elle s'est passée": "游戏结束后询问运行情况",
   "Après 10 minutes de jeu au moins, une fois par semaine au plus pour un même jeu. Le vote est envoyé anonymement à NX2 Compat avec le build, la marque de la carte graphique et le système.": "至少游玩 10 分钟后询问，同一游戏每周最多一次。投票会匿名发送到 NX2 Compat，包含构建版本、显卡厂商和系统。",
   "Effacer mes votes de NX2 Compat": "从 NX2 Compat 删除我的投票",
-  "Arrêter": "停止"
+  "Arrêter": "停止",
+  "Choisir un émulateur": "选择模拟器",
+  "Selon les rapports": "按报告",
+  "(selon les rapports)": "（按报告）",
+  "Choisir d'abord un émulateur pour ce jeu, sous sa jaquette.": "请先在封面下方为此游戏选择模拟器。",
+  "Pour un jeu sans émulateur choisi. Sans émulateur par défaut, le jeu prend celui que ses rapports donnent jouable sur ce PC.": "用于未选择模拟器的游戏。没有默认模拟器时，游戏会使用报告显示在本机可玩的模拟器。",
+  "Aucun : selon les rapports": "无：按报告",
+  "Aucun émulateur choisi pour ce jeu : le choisir sous le jeu, dans NX2 Launcher.": "此游戏尚未选择模拟器：请在 NX2 Launcher 中游戏下方选择。"
  },
  "uiPatterns": [
   [
@@ -760,9 +767,9 @@
    "^(.*) · Installée : (.*?)( · Disponible : (.*))?$",
    "$1 · 已安装：$2$3",
    {
-    "Fork Lichii de Frizti : le plus polyvalent": "Frizti 的 Lichii 分支：功能最全面",
-    "Fork Eglantine conseillé pour Mario Kart World": "Eglantine 分支，推荐用于 Mario Kart World",
-    "Fork Eglantine optimisé pour les processeurs Zen 3 et pour Zelda Ocarina of Time": "针对 Zen 3 处理器和《塞尔达传说 时之笛》优化的 Eglantine 分支",
+    "Fork Lichii de Frizti": "Frizti 的 Lichii 分支",
+    "Fork Eglantine centré sur Mario Kart World": "专注于 Mario Kart World 的 Eglantine 分支",
+    "Fork Eglantine ciblant les processeurs Zen 3 et Zelda Ocarina of Time": "面向 Zen 3 处理器和《塞尔达传说 时之笛》的 Eglantine 分支",
     "Eglantine corrigé pour le Steam Deck": "针对 Steam Deck 修正的 Eglantine",
     "Fork centré sur Pokopia": "专注于 Pokopia 的分支",
     "Projet Lichii d'origine, sorties fréquentes": "Lichii 原版项目，更新频繁",
@@ -847,6 +854,10 @@
   [
    "^Comment s'est passé (.+) avec (.+) \\?$",
    "$1 在 $2 上运行得怎么样？"
+  ],
+  [
+   "^(.+) · selon les rapports$",
+   "$1 · 按报告"
   ]
  ],
  "messages": [

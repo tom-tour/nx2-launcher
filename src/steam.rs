@@ -209,6 +209,7 @@ fn crc32(data: &[u8]) -> u32 {
 fn icon_for(file: &str) -> String {
     if let Some(a) = crate::art::find_art(file, "icon") { return a.to_string_lossy().into_owned(); }
     let emu = game_emulator(&load_settings(), file);
+    if emu.is_empty() { return String::new(); }
     crate::emu::find_exe(&root().join(emu)).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
